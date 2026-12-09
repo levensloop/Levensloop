@@ -14,7 +14,7 @@ const prof=require(path.resolve(process.argv[2]));
       document.querySelector('#t-age').click();await sl(10);await AUTO(30000);let k=0;while(S.alive&&Q.length&&k++<20){document.querySelector('#t-age').click();await sl(10);await AUTO(30000)}}
     let res={ok:true,msg:''};try{res=check?await check(log):res}catch(e){res={ok:false,msg:'check fout: '+e.message}}
     let caught=[];try{caught=JSON.parse(localStorage.getItem('levensloop.errors')||'[]').map(x=>x.m||x.msg||String(x)).slice(-5)}catch(e){}
-    return {age:ageY(),alive:S.alive,res,log:log.slice(-6),caught}},{...P,setup:P.setup&&P.setup.toString(),year:P.year&&P.year.toString(),check:P.check&&P.check.toString()}).catch(e=>({res:{ok:false,msg:'crash '+String(e).slice(0,200)},log:[],caught:[]}));
+    return {age:ageY(),alive:S.alive,res,log:log.slice(-(P.nlog||6)),caught}},{...P,setup:P.setup&&P.setup.toString(),year:P.year&&P.year.toString(),check:P.check&&P.check.toString()}).catch(e=>({res:{ok:false,msg:'crash '+String(e).slice(0,200)},log:[],caught:[]}));
   await p.close();return {name:P.name,errs,...r}}
  await Promise.all([...Array(PAR)].map(async()=>{while(i<prof.length){const P=prof[i++];const r=await one(P);out.push(r);const ok=r.res.ok&&!r.errs.length&&!(r.caught||[]).length;if(!ok)bad++;
    console.log(`${ok?'✓':'✗'} ${r.name} (tot ${r.age}${r.alive===false?', overleden':''}): ${r.res.msg}${r.errs.length?' · JS-fouten: '+r.errs.slice(0,3).join(' | '):''}${(r.caught||[]).length?' · opgevangen: '+r.caught.join(' | '):''}${r.log&&r.log.length?' · '+r.log.join(' / '):''}`)}}));
