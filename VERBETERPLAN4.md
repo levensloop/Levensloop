@@ -42,4 +42,5 @@ Ontwerpregel: alles blijft op spelniveau (keuzes, kansen, minigames). Geen echte
 
 | Fase | Stand |
 |---|---|
-| Plan | Klaar, wacht op "begin" |
+| Plan | Klaar; Thijmen zei "begin" op 9 december. Werkwijze: na elke fase vijf levens met elk een eigen invalshoek (`tests/review/lives.js` met `livesNN.js`), dan online, melding, en door naar de volgende. |
+| 24 Misdaadcarrière | Klaar en online (`crime24.js`). Rang (`RANK24`, reputatie `S.crim.cr.rep`, `repAdd`), straatnaam (`c24_nick`), vaardigheden sluipen/rijden/kraken/intimideren (`CSK24`, `skUp`; verlagen de pakkans in `resolveCrime`), zes contacten (`CON24`, `c24_contact`, `conMenu`: heler wisselt zwart geld, vervalser vals paspoort, vaste advocaat −20% straf, corrupte agent −30 heat), misdaadscherm opnieuw ingedeeld. Oude levens krijgen een rang uit hun strafblad en overvallen. Vijf levens (`lives24.js`): kruimeldief, inbreker, witteboord, zware jongen, oud leven: in orde. |
