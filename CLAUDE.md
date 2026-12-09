@@ -17,6 +17,7 @@ Levensloop is een persoonlijke, Nederlandstalige BitLife-kloon van Thijmen. Eén
 - `VERBETERPLAN.md`: fase 0 tot en met 8 (klaar), met de vaste werkwijze per fase.
 - `VERBETERPLAN2.md`: fase 9 tot en met 16 (dieper en beter), klaar.
 - `VERBETERPLAN3.md`: fase 18 tot en met 23 (realisme, liefde, wonen, minigames, huisdieren, bedrijf), klaar op 18 november 2026.
+- `VERBETERPLAN4.md`: fase 24 tot en met 31, overhaul van misdaad (carrière, overvallen, kruimeldiefstal, drugs, politie, bendes, witwassen, gevangenis). Daar gaat het werk verder.
 
 ## Waar alles staat
 
