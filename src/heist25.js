@@ -207,7 +207,7 @@ function h25End(st,how,mult=1){if(ST25!==st)return;ST25=null;const H=st.H;
   if(how==='dead'){doAct('Overval',()=>{L(`Tijdens de ${h25Who(st)} kom je om in een vuurgevecht met de politie.`,'bad big');die('een vuurgevecht met de politie');return 'Het vuurgevecht duurt maar een paar tellen. Voor jou is het voorbij.'},false,'💀');return}
   if(how==='caught'){repAdd(2);skUp(['intim'],1);for(const x of crew){if(x.src==='vriend')x.p.rel=clamp((x.p.rel||50)-15)}
     const m=Math.round(ri(H.jail[0],H.jail[1])*mult+st.dead*ri(96,180)*(st.copdown?1.5:1)+(st.wap||st.gear.wap?ri(6,24):0));
-    L(`De ${h25Who(st)} mislukt. Je wordt opgepakt.`,'bad');Q.push({id:'s_arrest',c:{w:h25Who(st),m,minor:false,fine:0}});processQ();return}
+    L(`De ${h25Who(st)} mislukt. Je wordt opgepakt.`,'bad');if(typeof crewCaught32==='function')crewCaught32(st,crew,H);Q.push({id:'s_arrest',c:{w:h25Who(st),m,minor:false,fine:0}});processQ();return}
   // gelukt: eerst de buit
   const g=GOODS25[H.goods];const val=Math.round(ri(H.loot[0],H.loot[1])*Math.min(1.8,st.loot)*(S.cpi||1)*(st.plan==='luid'?.9:st.plan==='list'?1.08:1));
   let cash_=val,conv='';if(g){const by=H.goods==='drugs'||H.goods==='lading'?(hasCon('smokkelaar')?['smokkelaar',g[1]+.05]:hasCon('heler')?['heler',g[1]]:null):hasCon('heler')?['heler',g[1]]:null;
@@ -221,7 +221,7 @@ function h25End(st,how,mult=1){if(ST25!==st)return;ST25=null;const H=st.H;
       const bt=H25().bt;for(const x of crew){const risk=(share>=1?.04:share>0?.22:.5)+(x.src==='huur'?.08:x.src==='vriend'?-.02:-.04)+(st.dead?.05:0)+(st.skim===x?.1:0);bt.push({id:x.p.id,n:x.p.first,y:year(),risk:Math.round(risk*100)/100,w:h25Who(st),src:x.src})}
       for(const x of st.leak||[])bt.push({id:x.p.id,n:x.p.first,y:year(),risk:.35,w:h25Who(st),src:x.src,ran:1});
       if(st.mateCaught)bt.push({id:st.mateCaught.p.id,n:st.mateCaught.p.first,y:year(),risk:.6,w:h25Who(st),src:st.mateCaught.src,vast:1});
-      if(st.p.ins)bt.push({id:0,n:'de insider',y:year(),risk:.15,w:h25Who(st),src:'huur'});
+      if(st.p.ins)bt.push({id:0,n:'de insider',y:year(),risk:.15,w:h25Who(st),src:'huur'});if(typeof crewAfter32==='function')crewAfter32(st,crew,share);
       if(['groot','overheid'].includes(H.cls))MS(`Pleegde een overval op ${lw25(st.tk)}`,2);hap(st.dead?-4:8);if(st.dead)kar(-10);
       if(S.crim.heists>=1&&!S.crim.org&&H.cls!=='klein'&&chance(.3))Q.push({id:'c_maffia',c:EV.c_maffia.ctx()});
       return `${H.cls==='klein'?`Je bent binnen ${st.min} minuten weer buiten.`:`Na ${st.min} minuten staan jullie weer buiten.`}${st.dead?' Er is iemand omgekomen. Dit gaat de recherche niet loslaten.':''}${conv} ${g?'':`Buit: ${fmt(cash_)}.`}${crew.length?` Je crew krijgt ${fmt(crewG)}${share<1?` (afgesproken was ${pct}%)`:` (${pct}%)`}.`:''} Jouw deel: ${fmt(mine)} zwart geld.${st.mateCaught?` ${st.mateCaught.p.first} is onderweg opgepakt.`:''}`.replace(/\s+/g,' ').trim()},true,H.em)};
