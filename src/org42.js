@@ -44,7 +44,7 @@ const ld42=id=>LD42().find(e=>e.p.id===id);
 function newMem42(src,r,ar){const MEM=ens42();const age={straat:[17,28],prof:[26,50]}[src]||[18,35];
   const p=mkPerson('bendelid',pick(['m','m','v']),S.m-ri(age[0],age[1])*12);const k=crewSk(p);const sk=SK42[r];if(sk)k[sk]=src==='prof'?ri(72,92):ri(30,55);
   g29p(p).loy=src==='prof'?ri(42,58):ri(50,70);if(r==='lt')g29p(p).rk=Math.max(1,g29p(p).rk);
-  p.o42={r,ar:ar||null,sal:Math.round(R42[r][3]*1000*(src==='prof'?1.8:1)*(S.cpi||1)),src,y:year()};MEM.push(p);return p}
+  p.o42={r,ar:ar||null,sal:Math.round(R42[r][3]*1000*(src==='prof'?1.8:1)*(S.cpi||1)),src,y:year()};if(r==='boekhouder')p.o42.bk=src==='prof'?ri(72,90):ri(25,50);MEM.push(p);return p}
 function rm42(e){const id=e.p.id;for(const a of AR42())if(a.lt===id)a.lt=null;
   if(e.k==='eigen'){const o=S.crim.org;if(o&&o.type==='bende'){o.mem=o.mem.filter(x=>x!==e.p);if(o.succ===id)o.succ=null}else if(S.crim.org41&&S.crim.org41.pp)S.crim.org41.pp=S.crim.org41.pp.filter(x=>x!==e.p);
     if(rol42(e)==='loper'&&S.crim.dr)S.crim.dr.run=Math.max(0,(S.crim.dr.run||0)-1)}
@@ -176,11 +176,11 @@ function pickRole42(then,src){const d=S.crim.dr;const rs=Object.keys(R42).filter
 // ---------- een lid ----------
 function memMenu42(e){const p=e.p,r=rol42(e),a=e.m.ar&&ar42(e.m.ar),cw=CW(),inCw=cw&&cwOf(p.id);const lead=AR42().find(x=>x.lt===p.id);
   if(e.k==='fam'){modal({title:nm42(p),em:faceOf(p),cat:name41(),text:`${R42[r][0]} ${R42[r][1]} · familie · trouw ${loy42(e)}%${a?' · '+a.n:''}${lead?' · leidt '+lead.n:''}`,choices:opts([
-      ...(r==='boekhouder'&&!vast42(e)?[{t:'🧼 Geld laten witwassen',s:`Nog ${fmt(Math.max(0,bkCap42(e)-bkUsed42(e)))} dit jaar · kost ${Math.round(bkFee42(e)*100)}%`,dis:inJail(),on:()=>{closeModal();wash42(e)}}]:[]),
+      ...(r==='boekhouder'&&!vast42(e)?[{t:'🧼 Geld laten witwassen',s:`Nog ${fmt(bkLeft42(e))} dit jaar · ${bkTxt42(e)}`,dis:inJail(),on:()=>{closeModal();wash42(e)}},{t:`🔁 Elk jaar automatisch: ${e.m.auto?'aan':'uit'}`,s:e.m.auto?'Tik om uit te zetten':'Ze wast elk jaar vanzelf het maximum',on:()=>{closeModal();autoSet42(e,!e.m.auto)}}]:[]),
       {t:'👪 Rol in de familiezaak',s:'Een andere taak, of stoppen',on:()=>{closeModal();memMenu39(p)}},
       {t:'🗺️ Naar een gebied sturen',s:a?`Nu: ${a.n}`:'Nog geen gebied',dis:!['dealer','spierballen'].includes(r)||!AR42().length,on:()=>{closeModal();areaMenu42(e)}}])});return}
   const raise=Math.round(Math.max(e.m.sal||0,cpiK(8000))*.25);const sk=SK42[r]||defR42(p)&&SK42[defR42(p)];
-  const ch=[...(r==='boekhouder'&&!vast42(e)?[{t:'🧼 Geld laten witwassen',s:`Nog ${fmt(Math.max(0,bkCap42(e)-bkUsed42(e)))} dit jaar · kost ${Math.round(bkFee42(e)*100)}%`,dis:inJail(),on:()=>{closeModal();wash42(e)}}]:[]),
+  const ch=[...(r==='boekhouder'&&!vast42(e)?[{t:'🧼 Geld laten witwassen',s:`Nog ${fmt(bkLeft42(e))} dit jaar · ${bkTxt42(e)}`,dis:inJail(),on:()=>{closeModal();wash42(e)}},{t:`🔁 Elk jaar automatisch: ${e.m.auto?'aan':'uit'}`,s:e.m.auto?'Tik om uit te zetten':'Hij wast elk jaar vanzelf het maximum',on:()=>{closeModal();autoSet42(e,!e.m.auto)}}]:[]),
     {t:'🎭 Een andere rol',s:R42[r][2],on:()=>{closeModal();roleMenu42(e)}},
     {t:'🗺️ Naar een gebied sturen',s:a?`Nu: ${a.n}`:r==='dealer'?'⚠️ Nog geen gebied: hij verdient niets':'Nog geen gebied',dis:!['dealer','spierballen'].includes(r)||!AR42().length,on:()=>{closeModal();areaMenu42(e)}},
     {t:'💶 Opslag geven',s:`${fmt(raise)} per jaar erbij · trouw omhoog`,on:()=>{closeModal();e.m.sal=(e.m.sal||0)+raise;loyAdd42(e,15);toast(`${p.first} verdient nu ${fmt(e.m.sal)}`);refreshSheet()}},
@@ -239,7 +239,7 @@ sheetMen41=function(el){mig42();const LD=LD42(),l=lvl41();const pay=LD.filter(e=
   const ord=Object.keys(R42);const L_=LD.filter(e=>F42==='all'||rol42(e)===F42).sort((a,b)=>(rol42(a)==='lt'?-1:0)-(rol42(b)==='lt'?-1:0)||ord.indexOf(rol42(a))-ord.indexOf(rol42(b))||loy42(b)-loy42(a));
   {const s=sec(el,LD.length?'':'Nog niemand');if(!LD.length)empty(s,'Neem hieronder mensen aan: dealers voor je gebieden, lopers voor je straathandel, spierballen tegen je rivalen.');
     for(const e of L_.slice(0,40)){const r=rol42(e),a=e.m.ar&&ar42(e.m.ar),lead=AR42().find(x=>x.lt===e.p.id),cw=CW()&&cwOf(e.p.id),lo=loy42(e);
-      const bits=[lead?`leidt ${lead.n}`:a?a.n:r==='dealer'?'⚠️ nog geen gebied':r==='loper'?'je eigen straathandel':'',e.k==='fam'?'👪 familie':SRC42[e.m.src]||'',cw?'🦅 crew':'',vast42(e)?'🔒 zit vast':'',lo<30?`⚠️ trouw ${lo}%`:`trouw ${lo}%`].filter(Boolean);
+      const bits=[lead?`leidt ${lead.n}`:a?a.n:r==='dealer'?'⚠️ nog geen gebied':r==='loper'?'je eigen straathandel':r==='boekhouder'?`kunde ${bkSk42(e)}%${e.m.auto?' · 🔁 wast elk jaar':''}`:'',e.k==='fam'?'👪 familie':SRC42[e.m.src]||'',cw?'🦅 crew':'',vast42(e)?'🔒 zit vast':'',lo<30?`⚠️ trouw ${lo}%`:`trouw ${lo}%`].filter(Boolean);
       row(s,{ic:faceOf(e.p),t:`${e.p.first} · ${R42[r][0]} ${R42[r][1].toLowerCase()}`,s:bits.join(' · '),r:e.m.sal?fmt(e.m.sal):'',dots:true,on:()=>memMenu42(e)})}
     if(L_.length>40)empty(s,`… en nog ${L_.length-40} leden`)}
   {const s=sec(el,'Mensen aannemen');const full=LD.length>=CAP42[l];const many=(S.acts.h42||0)>=5;const why=full?`Vol: klim op de ladder voor meer plek`:many?'Genoeg voor dit jaar':null;
@@ -359,17 +359,29 @@ sheetDrugs=(f=>function(el){const r=f.apply(this,arguments);try{const d=S.crim.d
 sheetBuy42=(f=>function(el){const r=f.apply(this,arguments);try{const d=S.crim.dr;const s=[...el.querySelectorAll('.shead')].find(x=>x.textContent==='Inkoop');if(d&&d.on&&s){const n=Object.keys(DRUG27).filter(k=>(d.inv[k]||0)>0).length;row(s.parentNode,{ic:'📦',t:'In het groot verkopen',s:!n?'Je voorraad is leeg':(S.acts.gh42||0)>=2?'Dit jaar al twee keer gedaan':'Je voorraad in één keer kwijt',dis:!n||(S.acts.gh42||0)>=2||inJail(),dots:true,on:bulk42})}}catch(e){}return r})(sheetBuy42);
 
 // ---------- witwassen via je boekhouder (vraag Thijmen 10 dec) ----------
-// Elke boekhouder in je organisatie wast per jaar een bedrag voor je wit, tegen een vergoeding. Weinig verdenking, maar wie weinig trouw is, roomt af of praat.
-var bkCap42=e=>cpiK(e.m.src==='prof'?300000:e.k==='fam'?200000:150000);
-var bkFee42=e=>e.k==='fam'?.1:e.m.src==='prof'?.12:.15;
+// Elke boekhouder wast per jaar een bedrag voor je wit, tegen een vergoeding. Hoe beter hij is (kunde e.m.bk, 5–95), hoe meer hij per jaar
+// aankan en hoe minder hij vraagt; hij wordt beter van elk jaar werk. Met e.m.auto wast hij elk jaar vanzelf het maximum.
+// Weinig verdenking, maar wie weinig trouw is, roomt af of praat.
+var bkSk42=e=>{if(e.m.bk==null)e.m.bk=e.m.src==='prof'?ri(72,90):e.k==='fam'?ri(40,65):e.m.src==='celmaat'?ri(30,55):ri(25,50);return e.m.bk};
+var bkCap42=e=>cpiK(50000+bkSk42(e)*4000);
+var bkFee42=e=>Math.max(.06,.2-bkSk42(e)/1000-(e.k==='fam'?.03:0));
 var bkUsed42=e=>S.acts['bk42'+e.p.id]||0;
-function wash42(e){const d=Math.round(S.crim.dirty||0);const left=Math.max(0,bkCap42(e)-bkUsed42(e));if(!left||d<100){toast(left?'Je hebt geen zwart geld':'Hij heeft dit jaar genoeg gedaan');return}const fee=bkFee42(e),p=e.p;
-  amountModal(`Witwassen via ${p.first}`,Math.min(d,left),x=>doAct('Witwassen',()=>{x=Math.round(Math.min(x,left,S.crim.dirty||0));if(x<=0)return 'Er is niets om wit te wassen.';S.crim.dirty-=x;S.acts['bk42'+p.id]=bkUsed42(e)+x;const w=WW();
-    const lo=loy42(e);if(lo<35&&chance(.3)){const got=Math.round(x*(1-fee-.25));cash(got);w.tot+=got;wwSusp(3+x/120000/(S.cpi||1),'boekhouder');loyAdd42(e,-5);return `${p.first} levert ${fmt(got)} schoon geld af. Er ontbreekt een flink stuk. "Kosten," zegt hij, en hij kijkt je niet aan.`}
-    if(lo<25&&chance(.15)){const v=dosAdd('informant','je boekhouder praat');wwSusp(25,'boekhouder');return `${p.first} wast het geld wit, maar de FIOD heeft hem al een tijdje in het vizier. Hij vertelt ze meer dan je lief is. Je dossier groeit: +${v}%.`}
-    const got=Math.round(x*(1-fee));cash(got);w.tot+=got;wwSusp(2+x/150000/(S.cpi||1),'boekhouder');loyAdd42(e,1);
-    return `${p.first} ${pick(['schuift het door een paar bv\'s op Cyprus.','boekt het als advieswerk voor een stichting.','verdeelt het over een snackbar, een autobedrijf en een nagelstudio.','maakt er leningen van een neef in Dubai van.'])} ${fmt(x)} zwart geld wordt ${fmt(got)} schoon geld.`},true,'🧮'))}
+var bkLeft42=e=>Math.max(0,bkCap42(e)-bkUsed42(e));
+function washDo42(e,x){const p=e.p,fee=bkFee42(e);x=Math.round(Math.min(x,bkLeft42(e),S.crim.dirty||0));if(x<=0)return '';S.crim.dirty-=x;S.acts['bk42'+p.id]=bkUsed42(e)+x;const w=WW();
+  if(!e.m.bky||e.m.bky<year()){e.m.bky=year();e.m.bk=Math.min(95,bkSk42(e)+ri(1,3))}
+  const lo=loy42(e);if(lo<35&&chance(.3)){const got=Math.round(x*(1-fee-.25));cash(got);w.tot+=got;wwSusp(3+x/120000/(S.cpi||1),'boekhouder');loyAdd42(e,-5);return `${p.first} levert ${fmt(got)} schoon geld af voor ${fmt(x)} zwart geld. Er ontbreekt een flink stuk. "Kosten," zegt hij, en hij kijkt je niet aan.`}
+  if(lo<25&&chance(.15)){const v=dosAdd('informant','je boekhouder praat');wwSusp(25,'boekhouder');return `${p.first} wast ${fmt(x)} wit, maar de FIOD heeft hem al een tijdje in het vizier. Hij vertelt ze meer dan je lief is. Je dossier groeit: +${v}%.`}
+  const got=Math.round(x*(1-fee));cash(got);w.tot+=got;wwSusp(Math.max(1,2+x/150000/(S.cpi||1)-bkSk42(e)/50),'boekhouder');loyAdd42(e,1);
+  return `${p.first} ${pick(['schuift het door een paar bv\'s op Cyprus.','boekt het als advieswerk voor een stichting.','verdeelt het over een snackbar, een autobedrijf en een nagelstudio.','maakt er leningen van een neef in Dubai van.'])} ${fmt(x)} zwart geld wordt ${fmt(got)} schoon geld.`}
+function wash42(e){const d=Math.round(S.crim.dirty||0);const left=bkLeft42(e);if(!left||d<100){toast(left?'Je hebt geen zwart geld':'Hij heeft dit jaar genoeg gedaan');return}
+  amountModal(`Witwassen via ${e.p.first}`,Math.min(d,left),x=>doAct('Witwassen',()=>washDo42(e,x)||'Er is niets om wit te wassen.',true,'🧮'))}
+function autoSet42(e,on){e.m.auto=on?1:0;toast(on?`${e.p.first} wast voortaan elk jaar vanzelf het maximum`:`${e.p.first} wast alleen nog als jij het vraagt`);refreshSheet()}
+const bkTxt42=e=>`kunde ${bkSk42(e)}% · ${fmt(bkCap42(e))} per jaar · kost ${Math.round(bkFee42(e)*100)}%`;
+// elk jaar vanzelf: aan het begin van het jaar, als je niet vastzit
+F8.year.push(()=>{try{if(!S.alive||!S.crim||inJail()||!(S.crim.org41||S.crim.fam39))return;for(const e of LD42()){if(rol42(e)!=='boekhouder'||!e.m.auto||vast42(e))continue;if((S.crim.dirty||0)<100)break;
+  const t=washDo42(e,bkLeft42(e));if(t)L(`🧮 ${t}`,'sys')}}catch(x){}});
 sheetLaunder=(f=>function(el){const r=f.apply(this,arguments);try{if(!S.crim.org41&&!S.crim.fam39)return r;const B=LD42().filter(e=>rol42(e)==='boekhouder');
   const s=document.createElement('div');const h=document.createElement('div');h.className='shead';h.textContent='Via je boekhouder';s.appendChild(h);const ref=el.children[1]||null;el.insertBefore(s,ref);
-  if(!B.length){row(s,{ic:'🧮',t:'Je hebt geen boekhouder',s:'Neem er een aan bij Leden (prof), of geef een lid of familielid die rol',dis:true});return r}
-  for(const e of B){const left=Math.max(0,bkCap42(e)-bkUsed42(e));row(s,{ic:faceOf(e.p),t:`${e.p.first} · 🧮 boekhouder`,s:vast42(e)?'🔒 Zit vast':`Nog ${fmt(left)} dit jaar · kost ${Math.round(bkFee42(e)*100)}% · weinig verdenking${loy42(e)<35?' · ⚠️ trouw '+loy42(e)+'%':''}`,dis:vast42(e)||!left||(S.crim.dirty||0)<100||inJail(),dots:true,on:()=>wash42(e)})}}catch(x){}return r})(sheetLaunder);
+  if(!B.length){row(s,{ic:'🧮',t:'Je hebt geen boekhouder',s:'Neem er een aan bij Leden (een prof is het best), of geef een lid of familielid die rol',dis:true});return r}
+  for(const e of B){const left=bkLeft42(e);row(s,{ic:faceOf(e.p),t:`${e.p.first} · 🧮 boekhouder`,s:vast42(e)?'🔒 Zit vast':`Nog ${fmt(left)} dit jaar · ${bkTxt42(e)}${loy42(e)<35?' · ⚠️ trouw '+loy42(e)+'%':''}`,dis:vast42(e)||!left||(S.crim.dirty||0)<100||inJail(),dots:true,on:()=>wash42(e)});
+    row(s,{ic:'🔁',t:`Automatisch: ${e.m.auto?'aan':'uit'}`,s:e.m.auto?`${e.p.first} wast elk jaar vanzelf het maximum · tik om uit te zetten`:`Laat ${e.p.first} elk jaar vanzelf het maximum wassen`,cls:e.m.auto?'cur':'',on:()=>autoSet42(e,!e.m.auto)})}}catch(x){}return r})(sheetLaunder);
