@@ -1,0 +1,28 @@
+// Fase 31, de gevangenis: vijf levens met elk een eigen invalshoek. Gebruik: URL=... node lives.js lives31.js
+const BASE=`window.DRV=async(kies,max=30)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const seen=[];for(let k=0;k<max;k++){await sl(20);const m=document.querySelector('#modal');if(m.hidden)break;const t=((m.querySelector('.ptitle')||{}).textContent||'').trim();const bs=[...m.querySelectorAll('#mch button')].filter(b=>!b.disabled&&!/Annuleren/.test(b.textContent));if(!bs.length)continue;seen.push(t);const b=(kies&&kies(t,bs,m.textContent))||bs[Math.floor(Math.random()*bs.length)];b.click()}return seen};
+  window.ACT=async re=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));openSheet('Activiteiten',sheetAct,true);await sl(200);const r=[...document.querySelectorAll('#sheet *')].filter(x=>x.onclick&&re.test(x.textContent)&&!x.disabled).pop();if(r)r.click();return !!r};
+  window.CEL=(m,t)=>{S.crim.jail=null;jail(m,'Overval op een bank');const J=prisonPeople(S.crim.jail);if(t)J.type=t;J31();return J};
+  window.W={ev:{}};const op=Q.push;Q.push=function(...a){for(const x of a)if(x&&/^j31_/.test(x.id))W.ev[x.id]=(W.ev[x.id]||0)+1;return op.apply(this,a)};S.settings.mg=0;`;
+const SETUP=(extra='')=>`async()=>{${BASE};${extra}}`;
+const CLOSE=`try{closeSheet()}catch(e){}`;
+module.exports=[
+ {name:'Bendelid in de cel (NL): aansluiten, respect verdienen, opklimmen tot leider',cc:'NL',start:25,years:8,setup:SETUP("CEL(130,'gesloten');S.crim.jail.resp=35;"),
+  year:async(y,log)=>{const J=S.crim.jail;if(!J)return;if(!J.gang){await ACT(/Bij een bende gaan/);await DRV();try{closeSheet()}catch(e){}}for(let i=0;i<3;i++){await ACT(/Sporten op de luchtplaats/);await DRV();try{closeSheet()}catch(e){}}J31();if(J.gang&&J.resp>=[0,30,55,80][J.g31.rk+1]){await ACT(/Je rang/);await DRV();try{closeSheet()}catch(e){}}W.rk=Math.max(W.rk||0,J.g31?J.g31.rk:0);W.gang=W.gang||J.gang},
+  check:async()=>({ok:!!W.gang&&(W.rk||0)>=2,msg:`bende ${W.gang}, hoogste rang ${PRK31[W.rk||0]}, bendestrijd ${W.ev.j31_strijd||0}×, ${S.crim.jail?'zit nog':'vrij'}`})},
+ {name:'Smokkelkoning (BE): spullen naar binnen, verkopen, celinspecties',cc:'BE',start:30,years:7,setup:SETUP("CEL(110,'gesloten');S.money=3000;"),
+  year:async(y,log)=>{const J=S.crim.jail;if(!J)return;const m0=S.money;for(let i=0;i<3;i++){S.acts.smok31=i;smuggle31();await DRV((t,bs,tx)=>/Wat wil je/.test(tx)?bs[y%4]:bs.find(b=>/pakket|bezoek/.test(b.textContent)))}W.l=(W.l||0)+1},
+  check:async()=>{const inc=S.log.filter(x=>/Je handel in de gevangenis levert/.test(x.t)).length;return {ok:inc>=2,msg:`${inc} jaar handel verkocht, celinspecties ${W.ev.j31_inspectie||0}, ${S.crim.jail?'zit nog':'vrij'}`}}},
+ {name:'Uitbreker (US, zwaarbeveiligd): bende buiten, plan met uniform, medestanders',cc:'US',start:30,years:8,setup:SETUP("CEL(240,'zwaar');S.crim.org={type:'bende',name:'Los Reyes',rep:50,turf:2,mem:[]};"),
+  year:async(y,log)=>{const J=S.crim.jail;if(!J||W.done)return;J.ppl.forEach(p=>p.rel=Math.max(p.rel,70));if(!J.esc){J.esc={plan:'uniform',crew:[],prep:0}}const E_=J.esc;
+    if(E_.crew.length<2){escCrew();await DRV((t,bs)=>bs[0])}for(let i=0;i<3&&J.esc&&J.esc.prep<100;i++){S.acts.esc31=i;escPrep();await DRV()}
+    if(J.esc&&J.esc.prep>=100&&J.esc.crew.length>=2&&!S.acts.escape){escGo();await DRV((t,bs)=>bs.find(b=>/Gaan/.test(b.textContent)));W.try=(W.try||0)+1;if(!S.crim.jail)W.done=1}},
+  check:async()=>({ok:(W.try||0)>=1||S.log.some(x=>/vinden ze je plannen/.test(x.t)),msg:`${W.try||0} uitbraakpogingen, ontsnapt ${!!W.done}, plannen ontdekt ${S.log.filter(x=>/vinden ze je plannen/.test(x.t)).length}×, nu ${S.crim.jail?'in de cel':S.crim.wanted?'voortvluchtig':'vrij'}`})},
+ {name:'Modelgevangene (UK): werk, studie, goed gedrag, verlof en enkelband',cc:'UK',start:28,years:7,setup:SETUP("const J=CEL(72,'gesloten');J.gb=75;W.total=J.total;W.start=S.m;"),
+  year:async(y,log)=>{const J=S.crim.jail;if(!J){W.out=W.out||S.m;return}if(!J.work){await ACT(/Werken in de werkplaats/);await DRV();try{closeSheet()}catch(e){}}for(let i=0;i<3;i++){await ACT(/Goed gedrag tonen/);await DRV();try{closeSheet()}catch(e){}}
+    if(J.study===0){await ACT(/Opleiding aanvragen/);await DRV();try{closeSheet()}catch(e){}}else if(J.study>0&&J.study<100){await ACT(/Studeren/);await DRV();try{closeSheet()}catch(e){}}if(S.crim.jail){await ACT(/Verlof aanvragen/);await DRV();try{closeSheet()}catch(e){}}if(S.crim.jail&&S.crim.jail.left<=6){await ACT(/Enkelband aanvragen/);await DRV();try{closeSheet()}catch(e){}}},
+  check:async()=>{const cuts=S.log.filter(x=>/Strafkorting/.test(x.t)).length;const served=((W.out||S.m)-W.start);return {ok:cuts>=2&&!!W.out&&served<W.total,msg:`${cuts}× strafkorting, vrij na ${W.out?served:'-'} van ${W.total} maanden, verlof ${S.log.filter(x=>/weekend thuis/i.test(x.t)).length}×, enkelband ${S.log.filter(x=>/enkelband/i.test(x.t)).length}×${S.crim.jail?', later opnieuw vast':''}`}}},
+ {name:'Oud leven (NL), al in de cel van vóór fase 31, minigames aan',cc:'NL',start:35,years:6,setup:SETUP("S.settings.mg=1;S.crim.jail={left:60,total:80,resp:45,gb:50,gang:'De Havenjongens',work:false,tunnel:0,study:0,cell:null,contra:0};"),
+  year:async(y,log)=>{const J=S.crim.jail;if(!J)return;const el=document.createElement('div');sheetAct(el);W.ok=(W.ok||0)+(/Ontsnapping plannen/.test(el.textContent)?1:0);J31();if(y===0){J.ppl.forEach(p=>p.rel=95);J.esc={plan:'zh',crew:[J.ppl[0].id],prep:100}}
+    if(J.esc&&J.esc.prep>=100&&!S.acts.escape){escGo();for(let k=0;k<8;k++){await AUTO(15000);if(document.querySelector('#modal').hidden)break}W.go=1}},
+  check:async()=>({ok:(W.ok||0)>=1&&W.go,msg:`scherm ${W.ok}× goed, ontsnapping met echte minigames gespeeld: ${S.crim.jail?'gepakt, zit nog':S.crim.wanted?'ontsnapt':'vrij'}`})},
+];

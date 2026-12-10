@@ -17,7 +17,7 @@ Levensloop is een persoonlijke, Nederlandstalige BitLife-kloon van Thijmen. Eén
 - `VERBETERPLAN.md`: fase 0 tot en met 8 (klaar), met de vaste werkwijze per fase.
 - `VERBETERPLAN2.md`: fase 9 tot en met 16 (dieper en beter), klaar.
 - `VERBETERPLAN3.md`: fase 18 tot en met 23 (realisme, liefde, wonen, minigames, huisdieren, bedrijf), klaar op 18 november 2026.
-- `VERBETERPLAN4.md`: fase 24 tot en met 31, overhaul van misdaad (carrière, overvallen, kruimeldiefstal, drugs, politie, bendes, witwassen, gevangenis). Daar gaat het werk verder.
+- `VERBETERPLAN4.md`: fase 24 tot en met 31, overhaul van misdaad (carrière, overvallen, kruimeldiefstal, drugs, politie, bendes, witwassen, gevangenis), klaar op 10 december 2026.
 
 ## Waar alles staat
 
@@ -64,7 +64,7 @@ bash deploy-app.sh                 # bouwt, kopieert pwa/ naar de GitHub-clone e
 
 `build.sh` plakt `src/head.html`, `src/theme.css`, `src/body.html` en alle JS-bestanden in vaste volgorde achter elkaar. Alles is globaal (ongeveer 800 functies), dus de volgorde in `build.sh` telt en namen mogen niet botsen.
 
-Volgorde: data, loc, events, engine, career, sectors, icons, avatar, house, choices, create, circle, fight, celeb, ui, store, backup, assets, finance, debt, family, minigames, crime2, health, leisure, acts, events2, events3, prison, biz, social, realty, school, legacy, politics, polsys, prlite, politics2, politics3, pres, reg, mil, mil2, war, mil3, occ, eco, eco2, eco3, coup, coup2, f8, royal, careers8, school2, ident, heir, haunt, god, people9, family9, calm9, work10, health11, acts12, money13, fame14, sport15, crime16, looks17, vote17, real18, love19, home20, mg21, pets22, biz23, crime24, heist25, petty26, drugs27, police28, gang29, launder30, diag, vangnet, boot. `boot.js` start het spel en moet altijd als laatste.
+Volgorde: data, loc, events, engine, career, sectors, icons, avatar, house, choices, create, circle, fight, celeb, ui, store, backup, assets, finance, debt, family, minigames, crime2, health, leisure, acts, events2, events3, prison, biz, social, realty, school, legacy, politics, polsys, prlite, politics2, politics3, pres, reg, mil, mil2, war, mil3, occ, eco, eco2, eco3, coup, coup2, f8, royal, careers8, school2, ident, heir, haunt, god, people9, family9, calm9, work10, health11, acts12, money13, fame14, sport15, crime16, looks17, vote17, real18, love19, home20, mg21, pets22, biz23, crime24, heist25, petty26, drugs27, police28, gang29, launder30, prison31, diag, vangnet, boot. `boot.js` start het spel en moet altijd als laatste.
 
 | Bestand | Inhoud |
 |---|---|
@@ -120,6 +120,7 @@ Volgorde: data, loc, events, engine, career, sectors, icons, avatar, house, choi
 | `police28.js` | fase 28 politie: `POL28`/`pol28()` per land; de pakkans `p` van elk misdrijf in `CRIMES` is een getter (basis × `pol28().pak`; toewijzen blijft werken); `jail` omwikkeld (land, drugs, advocaat `S.crim.adv28`, gebruikt dossierbewijs op). Dossier `DOS()`/`dosAdd`/`DOS28`, jaarhaak, `p28_inval`, `sheetDossier`, `fix28`; kroongetuige als keuze in `EV.s_trial` → `p28_bescherming`/`p28_wraak` (`S.crim.krg`); vluchten `flee28`/`move28` (`S.crim.fled`), `alias28`, `p28_interpol`/`ext28`. Rij in het misdaadscherm via een wrapper om `sheetCrime`. |
 | `gang29.js` | fase 29 bendes: wijken en rivalen `G29()` (= `S.crim.g29`, opnieuw per stad), `myWk`, `rvOf`, `sync29` (laat wijken volgen op `o.turf`), `str29`, `take29`, `truce29`, leden `g29p`/`memMenu` (`o.succ`), gebeurtenissen `g29_aanval`, `g29_verraad`, `g29_maffia` (`o.fam`), jaarhaak (hooguit één bendegebeurtenis); extra secties via een wrapper om `sheetOrg`. |
 | `launder30.js` | fase 30 witwassen: `sheetLaunder` vervangen; `WW()` (= `S.crim.ww`: verdenking `v`, `cry`, `vg`, `art`, `tot`), grens per bedrijf `wwLim` (`CASHBIZ`, gebruikt in `S.acts['ww'+b.id]`), `wwSusp`, onderzoek `w30_onderzoek` met `seize30`; `netWorth` omwikkeld. |
+| `prison31.js` | fase 31 gevangenis (bovenop prison.js): `J31()` vult `J.g31` (bende-rang, vijand) en `J.tr` (handel); `gangUp31`, `smuggle31` (`TR31`, `CH31`), ontsnappen in stappen `escMenu`/`escCrew`/`escPrep`/`escGo` (`J.esc`, `ESC31`), `shorten31`; gebeurtenissen `j31_strijd`, `j31_bedreigd`, `j31_inspectie`; extra secties via een wrapper om `jailActs`. |
 | `src/pwa/` | iPhone-app: `meta.html`, `fix.css`, `pwa.js` (updatebalk), `sw.tpl.js` (service worker), manifest |
 
 ## Belangrijkste bouwstenen
