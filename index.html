@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-1933';
+const APP_VERSION='20261210-2252';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13403,7 +13403,8 @@ const R42={dealer:['💊','Dealer','Verkoopt in een gebied',10],loper:['🏃','L
 const FAM42={loopjongen:'loper',dealer:'dealer',spierballen:'spierballen',boekhouder:'boekhouder',rechterhand:'lt'};
 const SK42={chauffeur:'rijden',kraker:'kraken',spierballen:'kracht',hacker:'hack'};
 const SRC42={straat:'🧢 van de straat',prof:'💼 prof',celmaat:'⛓️ oude celmaat',bende:'🏴 van het eerste uur'};
-const CAP42=[5,12,25,40,60];
+const CAP42=[5,12,25,40,Infinity]; // Kartelbaas: geen limiet (vraag Thijmen 10 dec)
+let ALL42=false;
 const PMUL42=[.75,1,1.35],PGROW42=[1.5,1,.6],PSTEAL42=[.5,1,1.6],PTXT42=['Goedkoop','Normaal','Duur'];
 const PUIT42=['Meer klanten, minder winst per verkoop. Je rivaal voelt het.','Gewone straatprijs.','Minder klanten, meer winst. Klanten lopen sneller over naar je rivaal.'];
 const DMIX42={wiet:1,hasj:1,pillen:1.15,coke:1.8,heroine:1.6};
@@ -13616,17 +13617,17 @@ sheetOrg41=function(el){const o=ORG(),l=o.lvl,E_=S.crim.emp40,y=(E_&&E_.y)||{},d
 // de leden
 let F42='all';
 sheetMen41=function(el){mig42();const LD=LD42(),l=lvl41();const pay=LD.filter(e=>e.k!=='fam').reduce((s,e)=>s+(e.m.sal||0),0);const avg=LD.length?Math.round(LD.reduce((s,e)=>s+loy42(e),0)/LD.length):0;
-  card(el,`<h3>👥 Leden · ${LD.length}</h3><span class="muted">${pay?`Lonen ${fmt(pay)} per jaar`:'Nog geen lonen'}${LD.length?` · trouw ${avg}%`:''} · plek voor ${CAP42[l]} mensen op deze trede</span>`);
+  card(el,`<h3>👥 Leden · ${LD.length}</h3><span class="muted">${pay?`Lonen ${fmt(pay)} per jaar`:'Nog geen lonen'}${LD.length?` · trouw ${avg}%`:''} · ${isFinite(CAP42[l])?`plek voor ${CAP42[l]} mensen op deze trede`:'geen limiet aan je leden'}</span>`);
   const cnt={};for(const e of LD){const r=rol42(e);cnt[r]=(cnt[r]||0)+1}if(F42!=='all'&&!cnt[F42])F42='all';
   if(LD.length){const box=document.createElement('div');box.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px';
     for(const [k,t] of [['all',`Iedereen ${LD.length}`]].concat(Object.keys(R42).filter(r=>cnt[r]).map(r=>[r,`${R42[r][0]} ${cnt[r]}`]))){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',F42===k?'true':'false');
       b.style.cssText=`min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid ${F42===k?'#2b9cf2':'#dbe6f1'};background:${F42===k?'#2b9cf2':'#fff'};color:${F42===k?'#fff':'#1f2a3c'};font-weight:800;font-family:inherit;font-size:14px`;b.onclick=()=>{F42=k;refreshSheet()};box.appendChild(b)}el.appendChild(box)}
   const ord=Object.keys(R42);const L_=LD.filter(e=>F42==='all'||rol42(e)===F42).sort((a,b)=>(rol42(a)==='lt'?-1:0)-(rol42(b)==='lt'?-1:0)||ord.indexOf(rol42(a))-ord.indexOf(rol42(b))||loy42(b)-loy42(a));
   {const s=sec(el,LD.length?'':'Nog niemand');if(!LD.length)empty(s,'Neem hieronder mensen aan: dealers voor je gebieden, lopers voor je straathandel, spierballen tegen je rivalen.');
-    for(const e of L_.slice(0,40)){const r=rol42(e),a=e.m.ar&&ar42(e.m.ar),lead=AR42().find(x=>x.lt===e.p.id),cw=CW()&&cwOf(e.p.id),lo=loy42(e);
+    for(const e of (ALL42?L_:L_.slice(0,40))){const r=rol42(e),a=e.m.ar&&ar42(e.m.ar),lead=AR42().find(x=>x.lt===e.p.id),cw=CW()&&cwOf(e.p.id),lo=loy42(e);
       const bits=[lead?`leidt ${lead.n}`:a?a.n:r==='dealer'?'⚠️ nog geen gebied':r==='loper'?'je eigen straathandel':r==='boekhouder'?`kunde ${bkSk42(e)}%${e.m.auto?' · 🔁 wast elk jaar':''}`:'',e.k==='fam'?'👪 familie':SRC42[e.m.src]||'',cw?'🦅 crew':'',vast42(e)?'🔒 zit vast':'',lo<30?`⚠️ trouw ${lo}%`:`trouw ${lo}%`].filter(Boolean);
       row(s,{ic:faceOf(e.p),t:`${e.p.first} · ${R42[r][0]} ${R42[r][1].toLowerCase()}`,s:bits.join(' · '),r:e.m.sal?fmt(e.m.sal):'',dots:true,on:()=>memMenu42(e)})}
-    if(L_.length>40)empty(s,`… en nog ${L_.length-40} leden`)}
+    if(L_.length>40&&!ALL42)row(s,{ic:'👥',t:`Toon alle ${L_.length} leden`,s:`… en nog ${L_.length-40} leden`,on:()=>{ALL42=true;refreshSheet()}})}
   {const s=sec(el,'Mensen aannemen');const full=LD.length>=CAP42[l];const many=(S.acts.h42||0)>=5;const why=full?`Vol: klim op de ladder voor meer plek`:many?'Genoeg voor dit jaar':null;
     row(s,{ic:'🧢',t:'Op straat',s:why||'Goedkoop en onervaren: dealers, lopers, spierballen, chauffeurs',dis:!!why||inJail(),dots:true,on:()=>hire42('straat')});
     row(s,{ic:'👪',t:'Familie',s:'Trouw, vanaf 16 jaar',dis:inJail(),on:()=>hire42('familie')});
