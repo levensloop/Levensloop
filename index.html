@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261211-0026';
+const APP_VERSION='20261211-0035';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13654,14 +13654,14 @@ function sheetAreas42(el){mig42();const A=AR42(),LD=LD42(),d=S.crim.dr||{},l=lvl
     else if(free.length)row(s,{ic:'➕',t:'Een nieuwe stad openen',s:S.acts.st42?'Dit jaar al gedaan':`${free.slice(0,3).join(', ')}${free.length>3?' …':''} · een luitenant en dealers nodig`,dis:!!S.acts.st42||inJail(),dots:true,on:()=>newCity42(free)})}
   {const s=sec(el,'🌍 Buitenland');const ld=A.filter(a=>a.k==='land');for(const a of ld)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
     if(l<4)row(s,{ic:'🔒',t:'Het buitenland',s:'Open vanaf trede 5: Kartelbaas',dis:true});
-    else if(ld.length<4)row(s,{ic:'➕',t:'Een land openen',s:S.acts.ab42?'Dit jaar al gedaan':`${fmt(cpiK(500000))} · een luitenant of een lokale partner`,dis:!!S.acts.ab42||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}}
+    else if(Object.keys(COUNTRIES).some(cc=>cc!==S.p.country&&!ld.some(a=>a.cc===cc)))row(s,{ic:'➕',t:'Een land openen',s:(+S.acts.ab42||0)>=4?'Dit jaar al 4 landen geopend':`${fmt(cpiK(500000))} · een luitenant of een lokale partner${S.acts.ab42?` · nog ${4-S.acts.ab42} dit jaar`:''}`,dis:(+S.acts.ab42||0)>=4||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}}
 const o41St=()=>{const o=S.crim.org41;return o&&o.st?fmt(o.st):''};
 function newCity42(free){const k=cpiK(40000);modal({title:'Een nieuwe stad',em:'🏙️',cat:name41(),text:`Een eigen plek in een andere stad kost ${fmt(k)}: een pand, wat spullen en een eerste voorraad. Daarna heb je een luitenant nodig die het leidt, en dealers.`,choices:opts(free.slice(0,6).map(c=>({t:c,ic:'🏙️',s:canPay(k)?'Openen':'Te weinig geld',dis:!canPay(k),on:()=>{closeModal();
   const a=mkAr42('stad',c,'🏙️',{cc:S.p.country,rv:newRv42(),pol:30,gr:35,kl:ri(8,15)});pickLt42(a,e=>doAct('Een nieuwe stad',()=>{S.acts.st42=1;payDirty(k);a.lt=e.p.id;e.m.ar=a.id;AR42().push(a);repAdd(6);MS(`Opende ${name41()} in ${c}`,1);return `${e.p.first} vertrekt naar ${c} met een tas geld en een telefoon vol nummers. ${a.rv.em} ${a.rv.n} zit daar al, en heeft je gezien. Stuur er nu dealers heen.`},true,'🏙️'))}})))})}
-function newLand42(){const own=S.p.country;const pool=Object.keys(COUNTRIES).filter(cc=>cc!==own&&!AR42().some(a=>a.k==='land'&&a.cc===cc)).sort(()=>Math.random()-.5).slice(0,4);const k=cpiK(500000);
+function newLand42(){const own=S.p.country;const pool=Object.keys(COUNTRIES).filter(cc=>cc!==own&&!AR42().some(a=>a.k==='land'&&a.cc===cc)).sort((a,b)=>COUNTRIES[a].n.localeCompare(COUNTRIES[b].n));const k=cpiK(500000);
   modal({title:'Een land openen',em:'🌍',cat:name41(),text:'Jouw naam opent daar deuren, en maakt vijanden.',choices:opts(pool.map(cc=>({t:COUNTRIES[cc].n,ic:flagOf(cc),s:['BR','MX','ZA','ID','MA','TR'].includes(cc)?'Veel geld, veel geweld':['US','UK','AU','CA','JP'].includes(cc)?'Strenge politie':'Een rustige markt',on:()=>{closeModal();
     const a=mkAr42('land',COUNTRIES[cc].n,flagOf(cc),{cc,rv:newRv42(true),pol:['US','UK','AU','CA','JP'].includes(cc)?45:30,gr:40,dr:['coke']});
-    const go=(fn,txt)=>doAct('Een nieuw land',()=>{S.acts.ab42=1;payDirty(k);fn();AR42().push(a);repAdd(15);MS(`Opende een kartelfiliaal in ${COUNTRIES[cc].n}`,1);return txt},true,flagOf(cc));
+    const go=(fn,txt)=>doAct('Een nieuw land',()=>{S.acts.ab42=(+S.acts.ab42||0)+1;payDirty(k);fn();AR42().push(a);repAdd(15);MS(`Opende een kartelfiliaal in ${COUNTRIES[cc].n}`,1);return txt},true,flagOf(cc));
     modal({title:`Wie leidt het in ${COUNTRIES[cc].n}?`,em:flagOf(cc),cat:name41(),text:'Iemand van jou is trouw, maar kent er niemand. Een lokale partner kent iedereen, maar houdt een deel en werkt misschien ook voor een ander.',choices:opts([
       {t:'⭐ Iemand van je eigen mensen',s:'Trouw, maar alles moet nog opgebouwd worden',on:()=>{closeModal();pickLt42(a,e=>go(()=>{a.lt=e.p.id;e.m.ar=a.id},`${e.p.first} vliegt naar ${COUNTRIES[cc].n}. Vanaf nu ben je internationaal.`))}},
       {t:'🤝 Een lokale partner',s:'Met zijn eigen dealers en klanten',on:()=>{closeModal();const q=mkPerson('partner',pick(['m','v']),S.m-ri(30,50)*12);go(()=>{a.pn=`${q.first} ${q.last}`;a.ldl=ri(6,10);a.kl=ri(40,80);a.gr=55},`${q.first} ${q.last} wordt je partner in ${COUNTRIES[cc].n}, met zijn eigen mensen.`)}}])})}})))})}
@@ -13927,7 +13927,7 @@ sheetAreas42=function(el){mig42();const A=AR42();const st=A.filter(a=>a.k==='sta
     else if(free.length)row(s,{ic:'➕',t:'Een nieuwe stad openen',s:S.acts.st42?'Dit jaar al gedaan':`${free.slice(0,3).join(', ')}${free.length>3?' …':''} · een luitenant en dealers nodig`,dis:!!S.acts.st42||inJail(),dots:true,on:()=>newCity42(free)})}
   {const s=sec(el,'🌍 Buitenland');const ld=A.filter(a=>a.k==='land');for(const a of ld)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
     if(l<4)row(s,{ic:'🔒',t:'Het buitenland',s:'Open vanaf trede 5: Kartelbaas',dis:true});
-    else if(ld.length<4)row(s,{ic:'➕',t:'Een land openen',s:S.acts.ab42?'Dit jaar al gedaan':`${fmt(cpiK(500000))} · een luitenant of een lokale partner`,dis:!!S.acts.ab42||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}};
+    else if(Object.keys(COUNTRIES).some(cc=>cc!==S.p.country&&!ld.some(a=>a.cc===cc)))row(s,{ic:'➕',t:'Een land openen',s:(+S.acts.ab42||0)>=4?'Dit jaar al 4 landen geopend':`${fmt(cpiK(500000))} · een luitenant of een lokale partner${S.acts.ab42?` · nog ${4-S.acts.ab42} dit jaar`:''}`,dis:(+S.acts.ab42||0)>=4||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}};
 
 // ---------- 42.6.6 tevredenheid in één keer (vraag Thijmen 11 dec: zoals bij ondernemen, een feest of een bonus) ----------
 // Elk één keer per jaar, voor iedereen tegelijk: een feest, een bonus, of je luitenants verwennen. Kosten groeien mee met hoeveel mensen je hebt.
@@ -14436,12 +14436,12 @@ function erfPick45(){const own=S.p.country;const cities=((COUNTRIES[own]||{}).ci
   const chip=(k,v,t)=>`<button type="button" data-k="${k}" data-v="${he(v)}" aria-pressed="false" style="min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid #dbe6f1;background:#fff;color:#1f2a3c;font-weight:800;font-family:inherit;font-size:14px">${t}</button>`;
   const box=(h,inner)=>`<div style="text-align:left;margin:10px 0 4px;font-weight:800">${h}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${inner}</div>`;
   modal({title:'Wat had je?',em:'👑',cat:'Je erfenis',text:'Tik aan wat bij je kartel hoorde. Je kunt later altijd nog meer openen.',
-    html:box(`🏙️ Steden naast ${he(S.p.city)} (hooguit 8)`,cities.map(c=>chip('c',c,he(c))).join(''))+box('🌍 Landen (hooguit 4)',lands.map(cc=>chip('l',cc,`${flagOf(cc)} ${he(COUNTRIES[cc].n)}`)).join(''))+box('🚢 Smokkelroutes',[0,1,2,3,4].map(n=>chip('r',n,String(n))).join(''))+box('🏰 Compounds',[0,1,2,3,4].map(n=>chip('k',n,String(n))).join('')),
+    html:box(`🏙️ Steden naast ${he(S.p.city)} (hooguit 8)`,cities.map(c=>chip('c',c,he(c))).join(''))+box('🌍 Landen',lands.map(cc=>chip('l',cc,`${flagOf(cc)} ${he(COUNTRIES[cc].n)}`)).join(''))+box('🚢 Smokkelroutes',[0,1,2,3,4].map(n=>chip('r',n,String(n))).join(''))+box('🏰 Compounds',[0,1,2,3,4].map(n=>chip('k',n,String(n))).join('')),
     choices:[{t:'Terugzetten',cls:'go',on:()=>{closeModal();doAct('Je erfenis',()=>erfApply45([...sel.c],[...sel.l],sel.r,sel.k),true,'👑')}},{t:'Annuleren',cls:'ghost',on:closeModal}],
     after:()=>{const paint=b=>{const on=b.getAttribute('aria-pressed')==='true';b.style.background=on?'#2b9cf2':'#fff';b.style.color=on?'#fff':'#1f2a3c';b.style.borderColor=on?'#2b9cf2':'#dbe6f1'};
       const all=[...document.querySelectorAll('#modal [data-k]')];const one=k=>all.filter(b=>b.dataset.k===k);for(const k of ['r','k']){const b=one(k)[0];if(b){b.setAttribute('aria-pressed','true');paint(b)}}
       for(const b of all)b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
-        if(k==='c'||k==='l'){const set=k==='c'?sel.c:sel.l,max=k==='c'?8:4;if(set.has(v))set.delete(v);else{if(set.size>=max){toast(`Hooguit ${max}`);return}set.add(v)}b.setAttribute('aria-pressed',set.has(v)?'true':'false');paint(b)}
+        if(k==='c'||k==='l'){const set=k==='c'?sel.c:sel.l,max=k==='c'?8:16;if(set.has(v))set.delete(v);else{if(set.size>=max){toast(`Hooguit ${max}`);return}set.add(v)}b.setAttribute('aria-pressed',set.has(v)?'true':'false');paint(b)}
         else{sel[k]=+v;for(const x of one(k)){x.setAttribute('aria-pressed',x===b?'true':'false');paint(x)}}}}})}
 E('k45_erf',{sys:1,need:()=>erfOk45(),t:'Je erfenis',x:()=>{const o=S.crim.org;return `Toen je ${S.crim.heir39} opvolgde, ging alleen ${o.name} mee: ${o.mem.length.toLocaleString('nl-NL')} leden, maar niet de trede, de steden en landen, de routes en het kartel. Tik hieronder aan wat je had, dan zet ik het terug en ben je weer kartelbaas. Wil je dat nu niet, tik dan op Annuleren: de knop Je erfenis herstellen staat bovenaan je organisatie.`},ch:[
  ['👑 Kiezen wat je had',()=>({go:erfPick45})]]});
