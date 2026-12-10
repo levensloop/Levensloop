@@ -19,20 +19,20 @@ const repE=()=>CR().rep||0;
 // ---------- het scherm ----------
 function sheetEmp40(el){const E_=EMP(),y=E_.y||{};const tot=(y.rt||0)+(y.gk||0)+(y.bg||0)+(y.ab||0);
   card(el,`<h3>👑 Je imperium</h3><span class="muted">Vorig jaar: ${fmt(tot)} zwart geld${tot?` (routes ${fmt(y.rt||0)}, gokken ${fmt(y.gk||0)}, beschermgeld ${fmt(y.bg||0)}, buitenland ${fmt(y.ab||0)})`:''}. In totaal verdiend: ${fmt(E_.tot||0)}.</span>`);
-  // routes
-  {const s=sec(el,'🚢 Smokkelroutes');for(const r of E_.rt){const W=WAY40[r.w],G=LAD40[r.l];row(s,{ic:W[0],t:`${G[1]} uit ${G[2]} → ${r.port}`,s:`${W[1]}${r.ins?' · havenmedewerker omgekocht':''}${r.stil>=year()?' · ligt stil':''} · ${r.v} vangsten`,dots:true,on:()=>rtMenu40(r)})}
-    if(!E_.rt.length)empty(s,repE()<120?'Pas als je bekend genoeg bent (reputatie 120).':'Nog geen eigen route.');
-    if(repE()>=120&&E_.rt.length<4)row(s,{ic:'➕',t:'Een nieuwe route opzetten',s:S.acts.rt40?'Dit jaar al gedaan':`Via de haven van ${PORT40[S.p.country]||'de stad'}`,dis:!!S.acts.rt40,dots:true,on:newRt40})}
-  // gokhallen
+  empRt40(el);empGk40(el);empAb40(el)}
+function empRt40(el){const E_=EMP();
+  {const s=sec(el,'🚢 Smokkelroutes');for(const r of E_.rt){const W=WAY40[r.w],G=LAD40[r.l];row(s,{ic:W[0],t:`${G[1]} uit ${G[2]} → ${r.port}`,s:`${W[1]}${r.ins?' · havenmedewerker omgekocht':''}${r.stil>=year()?' · ligt stil':''} · ${r.v} vangsten`,dots:true,on:()=>typeof sheetRoute41==='function'?openSheet('Smokkelroute',el=>sheetRoute41(el,r),true):rtMenu40(r)})}
+    if(!E_.rt.length)empty(s,(typeof lvl41==='function'?lvl41():9)<3?'Open vanaf trede 4: Drugsbaron. Haal eerst de klus De eerste container.':'Nog geen eigen route.');
+    if((typeof lvl41==='function'?lvl41():9)>=3&&E_.rt.length<4)row(s,{ic:'➕',t:'Een nieuwe route opzetten',s:S.acts.rt40?'Dit jaar al gedaan':`Via de haven van ${PORT40[S.p.country]||'de stad'}`,dis:!!S.acts.rt40,dots:true,on:newRt40})}}
+function empGk40(el){const E_=EMP();
   {const s=sec(el,'🎰 Gokhallen');for(const g of E_.gk){const T=GOK40[g.k];row(s,{ic:T[0],t:g.n,s:`${T[1].replace(/^Een /,'')}${g.dicht>=year()?' · gesloten na een inval':''}`})}
-    if(repE()>=120)row(s,{ic:'➕',t:'Een gokhal openen',s:S.acts.gk40?'Dit jaar al gedaan':'Een achterkamer, een gokhal of een casino',dis:!!S.acts.gk40,dots:true,on:newGk40});else if(!E_.gk.length)empty(s,'Pas als je bekend genoeg bent (reputatie 120).')}
-  // beschermgeld
+    if((typeof lvl41==='function'?lvl41():9)>=2)row(s,{ic:'➕',t:'Een gokhal openen',s:S.acts.gk40?'Dit jaar al gedaan':'Een achterkamer, een gokhal of een casino',dis:!!S.acts.gk40,dots:true,on:newGk40});else if(!E_.gk.length)empty(s,'Open vanaf trede 3: Groothandelaar.')}
   {const s=sec(el,'🛡️ Beschermgeld');const pay=E_.bg.filter(z=>z.st==='betaalt');row(s,{ic:'🏪',t:`${pay.length} ${pay.length===1?'zaak betaalt':'zaken betalen'}`,s:pay.length?pay.map(z=>z.n).slice(0,4).join(', ')+(pay.length>4?' …':''):'Nog niemand',dots:!!E_.bg.length,on:E_.bg.length?()=>bgList40():null});
-    const ok=repE()>=100&&(CW()||S.crim.org||famIn39().some(y=>y.x.r==='spierballen'));
-    row(s,{ic:'🚪',t:'Een zaak in je buurt bezoeken',s:!ok?'Je hebt een crew, bende of spierballen nodig (reputatie 100)':S.acts.bg40>=2?'Genoeg voor dit jaar':'Ze betalen voor "bescherming"',dis:!ok||(S.acts.bg40||0)>=2||E_.bg.length>=10,on:newBg40})}
-  // buitenland
+    const ok=(typeof lvl41==='function'?lvl41():9)>=2&&(CW()||S.crim.org||famIn39().some(y=>y.x.r==='spierballen'));
+    row(s,{ic:'🚪',t:'Een zaak in je buurt bezoeken',s:!ok?(typeof lvl41==='function'?lvl41():9)<2?'Open vanaf trede 3: Groothandelaar':'Je hebt een crew, bende of spierballen nodig':S.acts.bg40>=2?'Genoeg voor dit jaar':'Ze betalen voor "bescherming"',dis:!ok||(S.acts.bg40||0)>=2||E_.bg.length>=10,on:newBg40})}}
+function empAb40(el){const E_=EMP();
   {const s=sec(el,'🌍 Het kartel in het buitenland');for(const a of E_.ab)row(s,{ic:flagOf(a.cc),t:`${COUNTRIES[a.cc].n}`,s:`Partner ${a.p} · ${a.st==='actief'?'actief':a.st}`});
-    if(repE()>=400&&E_.rt.length)row(s,{ic:'➕',t:'Een filiaal openen in het buitenland',s:S.acts.ab40?'Dit jaar al gedaan':`${fmt(cpiK(500000))} · een lokale partner`,dis:!!S.acts.ab40||!canPay(cpiK(500000))||E_.ab.length>=3,dots:true,on:newAb40});else if(!E_.ab.length)empty(s,'Pas voor de grote jongens: reputatie 400 en een eigen smokkelroute.')}}
+    if((typeof lvl41==='function'?lvl41():9)>=4)row(s,{ic:'➕',t:'Een filiaal openen in het buitenland',s:S.acts.ab40?'Dit jaar al gedaan':`${fmt(cpiK(500000))} · een lokale partner`,dis:!!S.acts.ab40||!canPay(cpiK(500000))||E_.ab.length>=3,dots:true,on:newAb40});else if(!E_.ab.length)empty(s,'Open vanaf trede 5: Kartelbaas.')}}
 const flagOf=cc=>{try{return flag(cc)}catch(e){return '🏳️'}};
 
 // ---------- 40.1 routes ----------
@@ -82,7 +82,7 @@ E('e40_buitenland',{sys:1,need:c=>EMP().ab.some(a=>a.cc===c.cc&&a.st==='actief')
 
 // ---------- 40.5 de jaarhaak ----------
 F8.year.push(()=>{if(!S.alive||!S.crim.emp40)return;const E_=EMP();const y={rt:0,gk:0,bg:0,ab:0};const sp=S.crim.fam39&&S.crim.fam39.succ&&P(S.crim.fam39.succ);const jl=inJail();const mul=jl?(sp&&sp.alive?.6:.25):1;
-  for(const r of E_.rt){if(r.stil>=year())continue;const W=WAY40[r.w],G=LAD40[r.l];if(!jl&&chance(rtRisk40(r))&&!Q.some(q=>/^e40_/.test(q.id))){Q.push({id:'e40_vangst',c:{id:r.id}});continue}y.rt+=cpiK(ri(W[3][0],W[3][1])*1000*G[3])}
+  for(const r of E_.rt){if(r.stil>=year())continue;const W=WAY40[r.w],G=LAD40[r.l];if(!jl&&chance(rtRisk40(r))&&!Q.some(q=>/^e40_/.test(q.id))){Q.push({id:'e40_vangst',c:{id:r.id}});continue}const v=cpiK(ri(W[3][0],W[3][1])*1000*G[3]);const kp=(DRUG27[r.l]&&S.crim.dr&&S.crim.dr.on)?(r.keep||0)/100:0;y.rt+=Math.round(v*(1-kp));if(kp){const d=D27(),gp=DRUG27[r.l][3]*1.1*(S.cpi||1),u=Math.round(v*kp/gp);d.inv[r.l]=(d.inv[r.l]||0)+u;d.q[r.l]=Math.max(d.q[r.l]||0,80);y.kg=(y.kg||0)+u}}
   for(const g of E_.gk){if(g.dicht>=year())continue;const T=GOK40[g.k];y.gk+=cpiK(ri(T[3][0],T[3][1])*1000);if(!jl&&chance(T[4]*(hasNet('wethouder')?.5:1))&&!Q.some(q=>/^e40_/.test(q.id)))Q.push({id:'e40_gokinval',c:{id:g.id}})}
   for(const z of E_.bg)if(z.st==='betaalt')y.bg+=z.pay;
   for(const a of E_.ab)if(a.st==='actief')y.ab+=cpiK(ri(200,600)*1000);
@@ -93,14 +93,5 @@ F8.year.push(()=>{if(!S.alive||!S.crim.emp40)return;const E_=EMP();const y={rt:0
   const pay=E_.bg.filter(z=>z.st==='betaalt');if(pay.length&&chance(.18)){Q.push({id:'e40_zaak',c:{n:pick(pay).n}});return}
   if(E_.gk.length&&chance(.12)){Q.push({id:'e40_gokschuld',c:{n:mkPerson('klant',pick(['m','v']),S.m-ri(30,60)*12).first,d:cpiK(ri(5,40)*1000)}});return}
   const ab=E_.ab.filter(a=>a.st==='actief');if(ab.length&&chance(.15))Q.push({id:'e40_buitenland',c:{cc:pick(ab).cc,k:pick(['oorlog','politie'])}})});
-sheetCrime=(f=>function(el){const r=f.apply(this,arguments);try{if(ageY()>=18&&(repE()>=100||S.crim.emp40)){const s=[...el.querySelectorAll('.shead')].find(h=>/Vijanden/.test(h.textContent));const box=s?s.parentNode:sec(el,'👑 Imperium');const E_=S.crim.emp40;const n=E_?E_.rt.length+E_.gk.length+E_.bg.filter(z=>z.st==='betaalt').length+E_.ab.filter(a=>a.st==='actief').length:0;
-  row(box,{ic:'👑',t:'Je imperium',s:n?`${n} onderdelen · vorig jaar ${fmt(Object.values(E_.y||{}).reduce((a,b)=>a+b,0))}`:'Smokkelroutes, gokhallen, beschermgeld, het buitenland',on:()=>{EMP();openSheet('Je imperium',sheetEmp40,true)}})}}catch(e){}return r})(sheetCrime);
+// (de rij Je imperium in het misdaadscherm is opgegaan in Je organisatie, org41.js)
 EVMETA.e40_vangst=['Imperium','🚢'];EVMETA.e40_gokinval=['Imperium','🎰'];EVMETA.e40_gokschuld=['Imperium','🃏'];EVMETA.e40_zaak=['Imperium','🏪'];EVMETA.e40_buitenland=['Imperium','🌍'];
-
-// ---------- 40.6 je drugshandel telt als werk (vraag Thijmen 10 dec) ----------
-// staat onder Werk, geeft je titel onder je naam (als je geen gewone baan hebt) en telt als baan (geen uitkering, niet "werkzoekend")
-const drugJob40=()=>!!(S.alive&&S.crim&&S.crim.dr&&S.crim.dr.on&&!inJail()&&ageY()>=16);
-function drugTitle40(){const d=S.crim.dr,kl=d.kl||0;const route=S.crim.emp40&&S.crim.emp40.rt.some(r=>r.l==='coke');return route||kl>=80?'Drugsbaron':kl>=30?'Groothandelaar':kl>=10?'Drugshandelaar':'Dealer'}
-F8.sub.push(()=>{if(!drugJob40()||S.job)return '';const A=AREA27[S.crim.dr.area];return `${drugTitle40()}${A?' · '+A[0].toLowerCase():''}`});
-F8.job.push(el=>{if(!drugJob40())return false;const d=S.crim.dr,A=AREA27[d.area];row(el,{ic:'💊',t:drugTitle40(),s:`Eigen drugshandel · ${d.kl||0} vaste klanten${A?' · '+A[0].toLowerCase():''}`,cls:'cur',on:()=>openSheet('Drugshandel',sheetDrugs,true)});return true});
-F8.busy.push(()=>drugJob40());

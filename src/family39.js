@@ -41,7 +41,7 @@ F8.year.push(()=>{if(!S.alive||!S.crim.fam39)return;const F=F39(),list=famIn39()
     if(x.loy<30&&chance(.35)&&!Q.some(q=>q.id==='f39_eruit'))Q.push({id:'f39_eruit',c:{id:p.id}})}
   if(inc){dirtyIn(inc,1);lines.push(`${F.n} verdient dit jaar ${fmt(inc)} zwart geld met de klusjes van de familie.`)}
   // in de cel: de opvolger houdt de zaak draaiende
-  const sp=F.succ&&P(F.succ);if(inJail()&&sp&&sp.alive&&F.m[sp.id]){const d=S.crim.dr;if(d&&d.on){d.kl=Math.round((d.kl39||d.kl)*.95);const g=Math.round(d.kl*ri(500,800)*(S.cpi||1));if(g){dirtyIn(g,1);lines.push(`${sp.first} houdt je drugshandel draaiende terwijl jij vastzit: ${fmt(g)} zwart geld.`)}}}
+  const sp=F.succ&&P(F.succ);if(inJail()&&sp&&sp.alive&&F.m[sp.id]){const d=S.crim.dr;if(d&&d.on){d.kl=Math.round((d.kl39||d.kl)*.95);const g=Math.round(d.kl*ri(500,800)*(S.cpi||1));if(g){dirtyIn(g,1);d.tot=(d.tot||0)+g;lines.push(`${sp.first} houdt je drugshandel draaiende terwijl jij vastzit: ${fmt(g)} zwart geld.`)}}}
   if(lines.length)L(lines.join(' '),'sys');
   // familiemomenten, hooguit één per jaar
   if(Q.some(q=>/^f39_/.test(q.id)))return;if(!crimOn39()||inJail())return;
@@ -79,8 +79,7 @@ function sheetFam39(el){const F=F39(),list=famIn39();
   for(const {p,x} of list)row(s,{ic:faceOf(p),t:p.first,role:`${roleLabel(p).toLowerCase()}${F.succ===p.id?' · opvolger 👑':''}`,s:`${ROL39[x.r][0]} ${ROL39[x.r][1]} · trouw ${x.loy}%`,dots:true,on:()=>memMenu39(p)});
   const outs=famPool39().filter(p=>!F.m[p.id]);if(outs.length&&!inJail()){const o=sec(el,'Vragen om mee te doen');for(const p of outs)row(o,{ic:faceOf(p),t:p.first,role:`${roleLabel(p).toLowerCase()} · ${pAge(p)}`,s:S.acts['f39'+p.id]?'Dit jaar al gevraagd':pAge(p)<18?'Kleine klusjes (16–17)':'Een rol in de zaak',dis:!!S.acts['f39'+p.id],dots:true,on:()=>ask39(p)})}
   const young=living('kind').filter(k=>pAge(k)<16);if(young.length)empty(sec(el,''),`${young.map(k=>k.first).join(', ')} ${young.length===1?'is':'zijn'} nog te jong. Ze merken wel dat er iets speelt.`)}
-sheetCrime=(f=>function(el){const r=f.apply(this,arguments);try{if(ageY()>=18&&crimOn39()&&living(['partner','kind','broer','zus']).length){const s=[...el.querySelectorAll('.shead')].find(h=>/Vijanden/.test(h.textContent));const box=s?s.parentNode:sec(el,'👪 Familie');const n=famIn39().length;
-  row(box,{ic:'👪',t:'De familiezaak',s:n?`${n} ${n===1?'familielid doet':'familieleden doen'} mee${S.crim.fam39.succ?' · opvolger gekozen':''}`:'Partner, kinderen (vanaf 16), broers en zussen',on:()=>openSheet('De familiezaak',sheetFam39,true)})}}catch(e){}return r})(sheetCrime);
+// (de rij De familiezaak staat nu onder Mensen in Je organisatie, org41.js)
 
 // ---------- 39.3 verder als je opvolger ----------
 F8.inherit.push((old,n,ch,age)=>{const OF=old.crim&&old.crim.fam39;if(!OF||!ch)return;const was=OF.m[ch.id];if(!was&&OF.succ!==ch.id)return;

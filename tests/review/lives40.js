@@ -2,7 +2,7 @@
 const BASE=`window.W={q:{}};const op=Q.push;Q.push=function(...a){for(const x of a)if(x)W.q[x.id]=(W.q[x.id]||0)+1;return op.apply(this,a)};S.settings.mg=0;
   window.CLK=async(build,re)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const el=document.createElement('div');build(el);const b=[...el.querySelectorAll('.mrow')].find(x=>re.test(x.textContent));if(!b||b.disabled)return false;b.click();await sl(40);return true};
   window.PICK=async re=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));await sl(20);const b=[...document.querySelectorAll('#mch button')].find(x=>(!re||re.test(x.textContent))&&!x.disabled);if(b){b.click();await sl(40)}try{closeModal()}catch(e){}return !!b};
-  window.TOT=()=>fmt((S.crim.emp40&&S.crim.emp40.tot)||0);`;
+  window.TOT=()=>fmt((S.crim.emp40&&S.crim.emp40.tot)||0);S.crim.org41={n:'Test',em:'🦈',lvl:4,y0:year(),om:0,kl:{}};`;
 const SETUP=(extra='')=>`async()=>{${BASE};${extra}}`;
 module.exports=[
  {name:'Havenbaron (NL): een containerroute met cocaïne en een omgekochte havenmedewerker',cc:'NL',start:38,years:8,nlog:5,setup:SETUP("CR().rep=320;S.money=3e6;"),
