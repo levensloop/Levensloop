@@ -174,6 +174,7 @@ const M25={
   return h25M(st,{t:'Iemand stopt iets in zijn eigen zak',em:'🤨',x:`Je ziet hoe ${m.p.first} stiekem een stapel ${st.H.goods?st.H.goods:'geld'} in zijn eigen tas stopt.`,ch:[
    {t:'😠 Hem er meteen op aanspreken',s:'Kan uit de hand lopen',f:st=>{h25Tick(st,1);if(chance(.6)){st.last=`${m.p.first} legt het terug. "Grapje, man."`;m.p.rel=clamp((m.p.rel||50)-10)}else{st.hurt+=ri(4,12);st.loot*=.9;st.last=`Jullie krijgen ruzie, midden in de overval. Het kost tijd en hij houdt een deel.`;h25Tick(st,2);m.p.rel=clamp((m.p.rel||50)-25)}}},
    {t:'🤐 Niets zeggen, later afrekenen',s:'Bij het verdelen pak je het terug',f:st=>{st.skim=m;st.loot*=.92;st.last='Je onthoudt het.'}},
+   {t:'🔫 Hem ter plekke omleggen',s:'Spelregel: niemand steelt van jou, maar er komt een moordonderzoek',f:st=>{h25Tick(st,1);m.dead=1;st.kill39=(st.kill39||[]).concat(m);st.ev+=.15;st.mates=st.mates.filter(x=>x!==m);st.last=`Eén schot in de achterkamer. ${m.p.first} staat niet meer op. De rest van de crew werkt ineens heel snel en heel stil.`}},
    {t:'🤷 Negeren',s:'Het is niet de moeite',f:st=>{st.loot*=.9;st.last='Je laat het gaan.'}}]})},
  grijpen:st=>h25M(st,{t:'Meer dan je kunt dragen',em:'💰',x:`Er ligt meer dan jullie kunnen meenemen.${st.alarm?` De politie is er over ${st.eta} minuten.`:''}`,ch:[
    {t:'🎒 Alles meenemen wat je kunt',s:'+35% buit, kost 4 minuten',f:st=>{h25Tick(st,4);st.loot*=1.35;st.grab=1;if(st.plan==='stil')h25Trip(st,.2);st.last='Jullie sjouwen tas na tas naar buiten.'}},
@@ -200,6 +201,7 @@ function h25Rep(cls){return {klein:4,middel:12,groot:30,overheid:55}[cls]||5}
 function h25Common(st){const H=st.H,h=H25();h.done[st.tk]=year();if(H.cls==='klein')S.acts.kl25=(S.acts.kl25||0)+1;delete h.pl[st.tk];
   if(st.hurt)hea(-st.hurt);if(st.dead){MS(st.copdown?'Doodde een agent tijdens een overval':'Bij een overval viel een dode',1);hap(-10)}
   for(const x of st.crewDead||[]){if(x.p){x.p.alive=false;x.p.died=pAge(x.p);try{onDeath(x.p)}catch(e){}L(`${x.p.first} kwam om bij de overval.`,'bad')}}
+  for(const x of st.kill39||[])if(x.p&&typeof kill39==='function')kill39(x.p,`je crewlid ${x.p.first}, die stal tijdens de ${h25Who(st)}`);
   const crew=st.mates.filter(x=>x.src!=='me'&&x.p&&!x.dead);return crew}
 function h25End(st,how,mult=1){if(ST25!==st)return;ST25=null;const H=st.H;
   if(how==='stop'){doAct('Overval',()=>'Je bedenkt je en loopt weer naar buiten. Niemand weet wat je van plan was.',true,'🚶');return}
@@ -212,16 +214,17 @@ function h25End(st,how,mult=1){if(ST25!==st)return;ST25=null;const H=st.H;
   const g=GOODS25[H.goods];const val=Math.round(ri(H.loot[0],H.loot[1])*Math.min(1.8,st.loot)*(S.cpi||1)*(st.plan==='luid'?.9:st.plan==='list'?1.08:1));
   let cash_=val,conv='';if(g){const by=H.goods==='drugs'||H.goods==='lading'?(hasCon('smokkelaar')?['smokkelaar',g[1]+.05]:hasCon('heler')?['heler',g[1]]:null):hasCon('heler')?['heler',g[1]]:null;
     const rate=by?by[1]:g[2];cash_=Math.round(val*rate);conv=` De ${g[0]} (waarde ${fmt(val)}) zet je om ${by?`via ${CR().con[by[0]].n}`:'zelf, onder de prijs en met risico'}: ${fmt(cash_)}.`;if(!by)S.crim.heat=Math.min(100,(S.crim.heat||0)+8)}
-  const pct=crew.reduce((s,x)=>s+cutPct(x),0);const fin=share=>{
-    const crewG=Math.round(cash_*pct/100*share);const mine=cash_-crewG;
+  const pct=crew.reduce((s,x)=>s+cutPct(x),0);const fin=(share,o={})=>{const out=new Set([...(o.kill||[]),...(o.take?[o.take]:[])]);const shOf=x=>x===o.take?0:share;
+    const crewG=Math.round(cash_*(out.size?crew.filter(x=>!out.has(x)).reduce((s,x)=>s+cutPct(x),0):pct*share)/100);const mine=cash_-crewG;
     doAct('Overval',()=>{if(mine>0)dirtyIn(mine,1);S.crim.heat=Math.min(100,(S.crim.heat||0)+8+H.d*9+(st.dead?25:0));
       if(H.cls!=='klein'){S.crim.heists=(S.crim.heists||0)+1;CR().hs=S.crim.heists}else S.crim.kh=(S.crim.kh||0)+1;repAdd(h25Rep(H.cls)+(st.dead?5:0));
       skUp(['intim','rijd'],1);if(H.jail[1]>=6)S.crim.open.push({w:h25Who(st),m:Math.round(ri(H.jail[0],H.jail[1])+st.dead*ri(96,180)),a:ageY(),ev:Math.round(clamp(st.ev,0,1)*100)/100,h25:1});
-      for(const x of crew){if(x.src==='vriend')x.p.rel=clamp((x.p.rel||50)+(share>=1?8:share>0?-10:-35));x.p.prest=clamp(prest(x.p)+2)}
-      const bt=H25().bt;for(const x of crew){const risk=(share>=1?.04:share>0?.22:.5)+(x.src==='huur'?.08:x.src==='vriend'?-.02:-.04)+(st.dead?.05:0)+(st.skim===x?.1:0);bt.push({id:x.p.id,n:x.p.first,y:year(),risk:Math.round(risk*100)/100,w:h25Who(st),src:x.src})}
+      for(const x of o.kill||[])if(typeof kill39==='function')kill39(x.p,`je crewlid ${x.p.first}, na de ${h25Who(st)}`);if(o.take&&typeof take39==='function')take39(o.take);
+      for(const x of crew){if(o.kill&&o.kill.includes(x))continue;const share=shOf(x);if(x.src==='vriend')x.p.rel=clamp((x.p.rel||50)+(share>=1?8:share>0?-10:-35));x.p.prest=clamp(prest(x.p)+2)}
+      const bt=H25().bt;for(const x of crew){if(o.kill&&o.kill.includes(x))continue;const share=shOf(x);const risk=(share>=1?.04:share>0?.22:.5)+(x.src==='huur'?.08:x.src==='vriend'?-.02:-.04)+(st.dead?.05:0)+(st.skim===x?.1:0);bt.push({id:x.p.id,n:x.p.first,y:year(),risk:Math.round(risk*100)/100,w:h25Who(st),src:x.src})}
       for(const x of st.leak||[])bt.push({id:x.p.id,n:x.p.first,y:year(),risk:.35,w:h25Who(st),src:x.src,ran:1});
       if(st.mateCaught)bt.push({id:st.mateCaught.p.id,n:st.mateCaught.p.first,y:year(),risk:.6,w:h25Who(st),src:st.mateCaught.src,vast:1});
-      if(st.p.ins)bt.push({id:0,n:'de insider',y:year(),risk:.15,w:h25Who(st),src:'huur'});if(typeof crewAfter32==='function')crewAfter32(st,crew,share);
+      if(st.p.ins)bt.push({id:0,n:'de insider',y:year(),risk:.15,w:h25Who(st),src:'huur'});if(typeof crewAfter32==='function')crewAfter32(st,crew.filter(x=>!(o.kill&&o.kill.includes(x))),share);
       if(['groot','overheid'].includes(H.cls))MS(`Pleegde een overval op ${lw25(st.tk)}`,2);hap(st.dead?-4:8);if(st.dead)kar(-10);
       if(S.crim.heists>=1&&!S.crim.org&&H.cls!=='klein'&&chance(.3))Q.push({id:'c_maffia',c:EV.c_maffia.ctx()});
       return `${H.cls==='klein'?`Je bent binnen ${st.min} minuten weer buiten.`:`Na ${st.min} minuten staan jullie weer buiten.`}${st.dead?' Er is iemand omgekomen. Dit gaat de recherche niet loslaten.':''}${conv} ${g?'':`Buit: ${fmt(cash_)}.`}${crew.length?` Je crew krijgt ${fmt(crewG)}${share<1?` (afgesproken was ${pct}%)`:` (${pct}%)`}.`:''} Jouw deel: ${fmt(mine)} zwart geld.${st.mateCaught?` ${st.mateCaught.p.first} is onderweg opgepakt.`:''}`.replace(/\s+/g,' ').trim()},true,H.em)};
@@ -230,6 +233,9 @@ function h25End(st,how,mult=1){if(ST25!==st)return;ST25=null;const H=st.H;
   modal({title:'De buit verdelen',em:'💰',cat:`${H.em} ${h25Name(st.tk)}`,text:`Jullie zitten in een garage met de buit op tafel.${conv} De afspraak: de crew krijgt ${pct}% (${fmt(ck)}).${st.skim?` En ${st.skim.p.first} heeft nog iets in zijn eigen tas.`:''}`,choices:opts([
     {t:'⚖️ Eerlijk verdelen',s:'Zoals afgesproken. Iedereen blij.',on:()=>{closeModal();fin(1)}},
     {t:'🤏 Minder geven dan afgesproken',s:'De helft van hun deel. Ze zijn niet blij.',on:()=>{closeModal();fin(.5)}},
+    ...(st.skim&&crew.includes(st.skim)?[{t:`✋ Het deel van ${st.skim.p.first} afpakken`,s:'Wie steelt, krijgt niets',on:()=>{closeModal();fin(1,{take:st.skim})}},{t:`🔫 ${st.skim.p.first} omleggen`,s:'Spelregel: een les voor de rest, en een moordonderzoek',on:()=>{closeModal();fin(1,{kill:[st.skim]})}}]:[]),
+    {t:'✋ Iemands deel afpakken',s:'Kies wie er niets krijgt',on:()=>{closeModal();modal({title:'Wiens deel?',em:'✋',cat:'De buit verdelen',text:'Wie krijgt er niets?',choices:opts(crew.map(x=>({t:x.p.first,ic:faceOf(x.p),s:`${cutPct(x)}% · ${fmt(Math.round(cash_*cutPct(x)/100))}`,on:()=>{closeModal();fin(1,{take:x})}})))})}},
+    {t:'🔫 Iemand omleggen en zijn deel houden',s:'Spelregel: een moordonderzoek volgt',on:()=>{closeModal();modal({title:'Wie?',em:'🔫',cat:'De buit verdelen',text:'Wie ruim je op? Zijn deel is voor jou.',choices:opts(crew.map(x=>({t:x.p.first,ic:faceOf(x.p),s:`${cutPct(x)}% · ${fmt(Math.round(cash_*cutPct(x)/100))}`,on:()=>{closeModal();fin(1,{kill:[x]})}})))})}},
     {t:'💰 Alles zelf houden',s:'Ze krijgen niets. Dat vergeten ze nooit.',on:()=>{closeModal();if(chance(.35)){const x=pick(crew);hea(-ri(8,20));L(`${x.p.first} slaat je in elkaar als je zegt dat er niets voor hem is.`,'bad');fin(.4)}else fin(0)}}],false)})}
 // verraad en praten in de jaren erna
 E('h25_verraad',{sys:1,need:()=>!inJail(),t:'Verraad',x:c=>c.ran?`${c.n}, die tijdens de ${c.w} wegrende, is opgepakt. Hij praat.`:c.vast?`${c.n} zit vast voor de ${c.w}. Hij krijgt een deal aangeboden als hij jou noemt.`:`Je hoort dat ${c.n} met de recherche praat over de ${c.w}.`,ch:[
