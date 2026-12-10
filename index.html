@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-2336';
+const APP_VERSION='20261210-2347';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13946,7 +13946,7 @@ function aanAdd43(n){const K=K43();K.aan=clamp(Math.round(K.aan+n));if(K.truce&&
 function stc43(k,n){const K=K43();if(K.st.a!==ageY())K.st={a:ageY(),inv:0,opg:0,besl:0};K.st[k]+=n}
 const hij43=x=>x.g==='v'?'ze':'hij',zijn43=x=>x.g==='v'?'haar':'zijn',hem43=x=>x.g==='v'?'haar':'hem';
 const lc43=t=>t.charAt(0).toLowerCase()+t.slice(1);
-function macht43(){const K=K43();let pol=0;for(const x of K.pol){if(x.out||x.vij)continue;pol+=PL43[x.k][5]*(x.omk?1:x.band>=40?.5:0)}pol=Math.min(40,pol);
+function macht43(){const K=K43();let pol=0;for(const x of K.pol){if(x.out||x.vij)continue;pol+=PL43[x.k][5]*(x.omk?1:x.band>=VR43?.5:0)}pol=Math.min(40,pol);
   const m=((S.crim.dirty||0)+Math.max(0,S.money))/(S.cpi||1);const geld=clamp((Math.log10(Math.max(1,m))-5)*6,0,20);
   return Math.round(clamp(pol+kracht43()*.25+geld+Math.min(15,AR42().length*2)))}
 
@@ -13963,30 +13963,32 @@ function polT43(x){if(x.k==='pres')return PRES43[x.cc]||'De premier';if(x.k==='b
 function polCC43(){const out=[S.p.country];for(const a of AR42())if(a.k==='land'&&a.cc&&COUNTRIES[a.cc]&&!out.includes(a.cc))out.push(a.cc);if(S.crim.k43)for(const x of S.crim.k43.pol)if(x.omk&&!x.out&&COUNTRIES[x.cc]&&!out.includes(x.cc))out.push(x.cc);return out}
 function polEns43(){const K=K43();for(const cc of polCC43())for(const k of Object.keys(PL43)){if(K.pol.some(x=>x.cc===cc&&x.k===k&&!x.out))continue;if(K.pol.some(x=>x.cc===cc&&x.k===k&&x.out&&year()-(x.oy||0)<3))continue;
   const g=pick(['m','m','v']);const q=mkPerson('politicus',g,S.m-ri(k==='pres'?50:40,k==='pres'?68:62)*12,{country:cc});
-  K.pol.push({id:uid(),cc,k,first:q.first,last:q.last,g,band:k==='pres'?0:ri(0,15),omk:0,ch:0,vij:0,y:year(),city:cc===S.p.country?S.p.city:((COUNTRIES[cc].cities||[])[0]||'de hoofdstad')})}}
-const polSt43=x=>x.vij?'vijand':x.omk?'omgekocht':x.band>=40?'vriend':'kennis';
-function polPow43(k,cc){const x=K43().pol.find(y=>y.k===k&&y.cc===(cc||S.p.country)&&!y.out);if(!x||x.vij)return 0;return x.omk?1:x.band>=40?.5:0}
+  K.pol.push({id:uid(),cc,k,first:q.first,last:q.last,g,band:k==='pres'?5:ri(10,25),omk:0,ch:0,vij:0,y:year(),city:cc===S.p.country?S.p.city:((COUNTRIES[cc].cities||[])[0]||'de hoofdstad')})}}
+// vanaf deze band is iemand een vriend (makkelijker gemaakt op verzoek van Thijmen, 10 dec)
+const VR43=30;
+const polSt43=x=>x.vij?'vijand':x.omk?'omgekocht':x.band>=VR43?'vriend':'kennis';
+function polPow43(k,cc){const x=K43().pol.find(y=>y.k===k&&y.cc===(cc||S.p.country)&&!y.out);if(!x||x.vij)return 0;return x.omk?1:x.band>=VR43?.5:0}
 const regN43=cc=>['burg','chef','min','gen'].filter(k=>polPow43(k,cc)>0).length;
-const polLock43=x=>x.k==='pres'&&regN43(x.cc)<3&&!x.omk&&x.band<40;
+const polLock43=x=>x.k==='pres'&&regN43(x.cc)<2&&!x.omk&&x.band<VR43;
 const fee43=x=>x.omk&&!x.ch&&!x.out?cpiK(PL43[x.k][4]*1000):0;
-const vr43=x=>Math.min(.6,PL43[x.k][6]*(x.ch?2:1)*(x.band<40?1.5:1)*(lvlA43()>=4?1.4:1)*(x.omk?1:.5));
-const omkP43=x=>clamp(.15+x.band/120+pol28(x.cc).kp*.4+macht43()/400-(x.k==='pres'?.15:0),.08,.92);
+const vr43=x=>Math.min(.6,PL43[x.k][6]*(x.ch?2:1)*(x.band<VR43?1.5:1)*(lvlA43()>=4?1.4:1)*(x.omk?1:.5));
+const omkP43=x=>clamp(.3+x.band/100+pol28(x.cc).kp*.4+macht43()/400-(x.k==='pres'?.15:0),.1,.95);
 function polAct43(x,a){const T=PL43[x.k],K=K43();S.acts[`p43${a}${x.id}`]=1;S.acts['p43c'+x.id]=1;const nm=`${x.first} ${x.last}`,Hij=cap(hij43(x));
   const jet=K.fl.some(f=>f.k==='jet'&&f.klaar<=year());
   const up=v=>{v=Math.round(v*(x.vij?.5:1)+(jet?2:0));x.band=clamp(x.band+v);if(x.vij&&x.band>=30)x.vij=0;return v};
-  if(a==='feest'){payDirty(cpiK(30000));const fz=K.cp.some(c=>c.b.feest);const v=up(ri(6,12)*(fz?1.5:1));aanAdd43(2);return `${nm} komt naar ${pick(K.cp).n}. ${fz?'Een feest bij het zwembad, tot diep in de nacht.':'Een lange avond met goede wijn.'} Jullie band: +${v}%.`}
-  if(a==='cad'){payDirty(cpiK(T[3]*100));const v=up(ri(8,14));return `${pick(['Een horloge van een ton.','Een week op een jacht.',`Een schilderij voor ${zijn43(x)} kantoor.`,'Een nieuwe auto, op naam van een neef.'])} ${nm} bedankt je uitgebreid. Jullie band: +${v}%.`}
-  if(a==='camp'){payDirty(cpiK(T[3]*300));const v=up(ri(15,25));return `Via een stichting en drie bv's betaal je de campagne van ${nm}. ${Hij} weet wie ${hem43(x)} heeft geholpen. Jullie band: +${v}%.`}
+  if(a==='feest'){payDirty(cpiK(30000));const fz=K.cp.some(c=>c.b.feest);const v=up(ri(10,18)*(fz?1.5:1));aanAdd43(2);return `${nm} komt naar ${pick(K.cp).n}. ${fz?'Een feest bij het zwembad, tot diep in de nacht.':'Een lange avond met goede wijn.'} Jullie band: +${v}%.`}
+  if(a==='cad'){payDirty(cpiK(T[3]*100));const v=up(ri(12,20));return `${pick(['Een horloge van een ton.','Een week op een jacht.',`Een schilderij voor ${zijn43(x)} kantoor.`,'Een nieuwe auto, op naam van een neef.'])} ${nm} bedankt je uitgebreid. Jullie band: +${v}%.`}
+  if(a==='camp'){payDirty(cpiK(T[3]*300));const v=up(ri(25,35));return `Via een stichting en drie bv's betaal je de campagne van ${nm}. ${Hij} weet wie ${hem43(x)} heeft geholpen. Jullie band: +${v}%.`}
   if(a==='omk'){const p=omkP43(x);payDirty(cpiK(T[3]*1000));
     if(chance(p)){x.omk=1;x.band=clamp(x.band+10);repAdd(x.k==='pres'?20:8);MS(`Kocht ${lc43(polT43(x))} om`,x.k==='pres'?2:1);return `${nm} pakt de koffer aan. ${polT43(x)} werkt voortaan voor jou. Elk jaar kost het ${fmt(cpiK(T[4]*1000))}.`}
-    x.band=clamp(x.band-25);aanAdd43(8);dosAdd('tip','poging tot omkoping van een politicus');
-    if(chance(.15)){Q.push({id:'s_trial',c:{w:'omkoping van een politicus',m:ri(24,60)}});return `${nm} weigert, en stapt naar de recherche. Er komt een rechtszaak.`}
+    x.band=clamp(x.band-15);aanAdd43(8);dosAdd('tip','poging tot omkoping van een politicus');
+    if(chance(.08)){Q.push({id:'s_trial',c:{w:'omkoping van een politicus',m:ri(24,60)}});return `${nm} weigert, en stapt naar de recherche. Er komt een rechtszaak.`}
     return `${nm} schuift de koffer terug. "Ik ben niet te koop." Je bent het geld kwijt, en de staat kijkt nu nog beter.`}
   if(a==='chan'){const p=clamp(.45+(hasNet('recherche')?.15:0)+(macht43()>=60?.1:0),.2,.8);
     if(chance(p)){x.omk=1;x.ch=1;x.band=Math.max(5,x.band-30);return `Je laat ${nm} een map zien. Foto's, bankafschriften, een naam die niemand mag weten. ${Hij} wordt bleek, en werkt voortaan voor jou. Gratis, maar met haat.`}
     x.vij=1;x.band=0;aanAdd43(15);return `${nm} laat zich niet chanteren en gaat in de aanval: in elk interview valt jouw naam. De staat kijkt nu nog beter.`}
   if(a==='weg'){const was=x.omk;x.omk=0;x.ch=0;x.band=clamp(x.band-20);
-    if(was&&x.band<40&&chance(.35)){const v=dosAdd('getuige','een politicus praat');aanAdd43(10);return `${nm} is woedend dat de enveloppen stoppen, en vertelt een journalist alles. Je dossier groeit: +${v}%.`}
+    if(was&&x.band<VR43&&chance(.35)){const v=dosAdd('getuige','een politicus praat');aanAdd43(10);return `${nm} is woedend dat de enveloppen stoppen, en vertelt een journalist alles. Je dossier groeit: +${v}%.`}
     return `Je laat ${nm} los. ${Hij} is je niets meer verschuldigd.`}
   return ''}
 function polMenu43(x){const T=PL43[x.k],K=K43(),st=polSt43(x),lock=polLock43(x),nm=`${x.first} ${x.last}`,jl=inJail();const done=a=>!!S.acts[`p43${a}${x.id}`];
@@ -13997,24 +13999,24 @@ function polMenu43(x){const T=PL43[x.k],K=K43(),st=polSt43(x),lock=polLock43(x),
     {t:'🎁 Dure cadeaus',s:done('cad')?'Dit jaar al gedaan':`${fmt(gift)} · jullie band wordt beter`,dis:done('cad')||!canPay(gift),on:go('cad')},
     {t:'🗳️ Campagne betalen',s:done('camp')?'Dit jaar al gedaan':`${fmt(camp)} · ${hij43(x)} staat bij je in het krijt`,dis:done('camp')||!canPay(camp),on:go('camp')},
     ...(x.omk?[]:[
-      {t:'💰 Omkopen',s:x.vij?`${cap(hij43(x))} is je vijand`:x.band<20?'Eerst een betere band (20%)':done('omk')?'Dit jaar al geprobeerd':`${fmt(omk)} en daarna ${fmt(cpiK(T[4]*1000))} per jaar · kans ${Math.round(omkP43(x)*100)}%`,dis:!!x.vij||x.band<20||done('omk')||!canPay(omk),on:go('omk')},
+      {t:'💰 Omkopen',s:x.vij?`${cap(hij43(x))} is je vijand`:x.band<10?'Eerst een betere band (10%)':done('omk')?'Dit jaar al geprobeerd':`${fmt(omk)} en daarna ${fmt(cpiK(T[4]*1000))} per jaar · kans ${Math.round(omkP43(x)*100)}%`,dis:!!x.vij||x.band<10||done('omk')||!canPay(omk),on:go('omk')},
       {t:'📁 Chanteren',s:x.vij?`${cap(hij43(x))} is je vijand`:done('chan')?'Dit jaar al geprobeerd':'Gratis als het lukt. Mislukt het, dan heb je een vijand',dis:!!x.vij||done('chan'),on:go('chan')}]),
-    ...(x.omk||x.band>=40?[{t:'🚪 Laten vallen',s:x.omk?'Geen enveloppen meer':'Je zoekt geen contact meer',on:go('weg')}]:[])];
-  const info=x.vij?`${cap(hij43(x))} werkt tegen je: elk jaar meer aandacht van de staat.`:x.omk||x.band>=40?`Kans op verraad: ${Math.round(vr43(x)*100)}% per jaar.`:'';
-  modal({title:polT43(x),em:T[0],cat:'Politieke vrienden',text:`${nm} · ${ST43[st][0].toLowerCase()} · band ${x.band}%. ${T[2]}.${x.ch?' Gechanteerd: werkt gratis, maar haat je.':x.omk?` Kost ${fmt(fee43(x))} per jaar.`:''} ${info}${lock?' Eerst 3 vrienden in de regering (burgemeester, politiechef, minister, generaal). Dan wil '+hij43(x)+' met je praten.':''}${jl?' Vanuit de cel kun je niets regelen.':''}`,
+    ...(x.omk||x.band>=VR43?[{t:'🚪 Laten vallen',s:x.omk?'Geen enveloppen meer':'Je zoekt geen contact meer',on:go('weg')}]:[])];
+  const info=x.vij?`${cap(hij43(x))} werkt tegen je: elk jaar meer aandacht van de staat.`:x.omk||x.band>=VR43?`Kans op verraad: ${Math.round(vr43(x)*100)}% per jaar.`:'';
+  modal({title:polT43(x),em:T[0],cat:'Politieke vrienden',text:`${nm} · ${ST43[st][0].toLowerCase()} · band ${x.band}%. ${T[2]}.${x.ch?' Gechanteerd: werkt gratis, maar haat je.':x.omk?` Kost ${fmt(fee43(x))} per jaar.`:''} ${info}${lock?' Eerst 2 vrienden in de regering (burgemeester, politiechef, minister, generaal). Dan wil '+hij43(x)+' met je praten.':''}${jl?' Vanuit de cel kun je niets regelen.':''}`,
     choices:opts(ch.map(c=>({...c,on:()=>{closeModal();c.on()}})))})}
 let POLCC43=null;
 function chips43(el,list,cur,set){const box=document.createElement('div');box.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px';
   for(const [k,t] of list){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',cur===k?'true':'false');
     b.style.cssText=`min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid ${cur===k?'#2b9cf2':'#dbe6f1'};background:${cur===k?'#2b9cf2':'#fff'};color:${cur===k?'#fff':'#1f2a3c'};font-weight:800;font-family:inherit;font-size:14px`;b.onclick=()=>{set(k);refreshSheet()};box.appendChild(b)}el.appendChild(box)}
 function sheetPol43(el){polEns43();const K=K43(),ccs=polCC43();if(!ccs.includes(POLCC43))POLCC43=ccs[0];const cc=POLCC43;
-  const act=K.pol.filter(x=>!x.out&&(x.omk||x.band>=40)).length;const fees=K.pol.reduce((s,x)=>s+fee43(x),0);
+  const act=K.pol.filter(x=>!x.out&&(x.omk||x.band>=VR43)).length;const fees=K.pol.reduce((s,x)=>s+fee43(x),0);
   card(el,`<h3>🏛️ Politieke vrienden</h3><span class="muted">${act} ${act===1?'vriend':'vrienden'} · ${fmt(fees)} omkoopgeld per jaar. Vrienden en omgekochte politici maken je machtiger en houden de staat van je af. Maar elk van hen kan je ook verraden.</span>`);
   if(ccs.length>1)chips43(el,ccs.map(c=>[c,`${flagOf(c)} ${COUNTRIES[c].n}`]),cc,k=>{POLCC43=k});
   const s=sec(el,`${flagOf(cc)} ${COUNTRIES[cc].n}`);
   for(const k of Object.keys(PL43)){const x=K.pol.find(y=>y.cc===cc&&y.k===k&&!y.out);if(!x){row(s,{ic:PL43[k][0],t:PL43[k][1],s:'Er zit nog niemand nieuw op deze plek',dis:true});continue}
     const st=polSt43(x),lock=polLock43(x);
-    row(s,{ic:PL43[k][0],t:polT43(x),s:`${x.first} ${x.last} · ${ST43[st][0].toLowerCase()} · band ${x.band}%${lock?' · 🔒 eerst 3 vrienden in de regering':x.omk||x.band>=40?' · '+lc43(PL43[k][2]):''}`,r:ST43[st][1],dots:true,on:()=>polMenu43(x)})}
+    row(s,{ic:PL43[k][0],t:polT43(x),s:`${x.first} ${x.last} · ${ST43[st][0].toLowerCase()} · band ${x.band}%${lock?' · 🔒 eerst 2 vrienden in de regering':x.omk||x.band>=VR43?' · '+lc43(PL43[k][2]):''}`,r:ST43[st][1],dots:true,on:()=>polMenu43(x)})}
   if(cc===S.p.country){const N=NET38().filter(x=>!x.out&&['wethouder','kamerlid'].includes(x.k));for(const x of N)row(s,{ic:NT38[x.k][0],t:NT38[x.k][1],s:`${x.first} ${x.last} · uit je netwerk · ${lc43(NT38[x.k][2])}`,dis:true})}
   const old=K.pol.filter(x=>x.out&&x.cc===cc).slice(-4);if(old.length){const o=sec(el,'Vroeger');for(const x of old)row(o,{ic:PL43[x.k][0],t:`${x.first} ${x.last}`,s:x.out==='gevlucht'?'naar het buitenland':x.out==='zwijgt'?'zwijgt, maar werkt niet meer voor je':'heeft je verraden',dis:true})}}
 
@@ -14185,7 +14187,7 @@ function sheetSt43(el){const K=K43(),l=lvlA43(),g=K.lg,st=K.st.a===ageY()?K.st:{
 
 // ---------- 43.1 het scherm ----------
 function sheetK43(el){polEns43();syncFl43();const K=K43(),l=lvlA43(),m=macht43(),o=ORG(),g=K.lg;
-  const fr=K.pol.filter(x=>!x.out&&(x.omk||x.band>=40));const om=fr.filter(x=>x.omk).length;const best=K.cp.length?Math.max(...K.cp.map(cpV43)):0;
+  const fr=K.pol.filter(x=>!x.out&&(x.omk||x.band>=VR43));const om=fr.filter(x=>x.omk).length;const best=K.cp.length?Math.max(...K.cp.map(cpV43)):0;
   card(el,`<h3>👑 ${he(name41())} · het kartel</h3><span class="muted">${o.em} Kartelbaas · vorig jaar ${fmt(o.om||0)} zwart geld</span><div class="stat"><span>💪 Macht</span><span></span><span class="v">${m}%</span>${bar(m,'var(--brand)')}</div><div class="stat"><span>🚨 Aandacht van de staat</span><span></span><span class="v">${l} van 5</span>${bar(K.aan,l>=4?'var(--bad)':l>=3?'var(--warn)':'var(--good)')}</div><span class="muted">${STAP43[l][0]} ${STAP43[l][1]}: ${lc43(STAP43[l][2])}${K.ad!=null?` · vorig jaar ${K.ad>0?'+':''}${K.ad}`:''}</span>${stat42('🏛️','Vrienden',`${fr.length}${om?` · ${om} omgekocht`:''}`)}${stat42('🏰','Compounds',K.cp.length?`${K.cp.length} · veilig ${best}%`:'nog geen')}${stat42('🪖','Leger',`${g.lw+g.sd} man`)}`);
   const s=sec(el,'Het kartel');const ux=K.ux;
   row(s,{ic:'🏛️',t:'Politieke vrienden',s:fr.length?fr.slice(0,2).map(x=>`${lc43(polT43(x))} ${x.omk?'omgekocht':'is een vriend'}`).join(' · '):'Burgemeesters, ministers, generaals, de top',dots:true,on:()=>openSheet('Politieke vrienden',sheetPol43,true)});
@@ -14274,7 +14276,7 @@ F8.year.push(()=>{if(!S.alive||!S.crim||!S.crim.org41)return;if(!k43On()&&!S.cri
   if(cost)L(`👑 Het kartel kostte dit jaar ${fmt(cost)}: politici, je leger, je compounds en je vloot.`,'sys');
   if(out.length)L(`${out.join(', ')} ${out.length===1?'krijgt':'krijgen'} geen geld meer en ${out.length===1?'stopt':'stoppen'} met je te helpen.`,'bad');
   // zonder contact zakt de band; politici werken door op je gebieden
-  const la=S.lastActs||{};for(const x of K.pol)if(!x.out&&!x.omk&&!la['p43c'+x.id]&&x.band>0)x.band=Math.max(0,x.band-3);
+  const la=S.lastActs||{};for(const x of K.pol)if(!x.out&&!x.omk&&!la['p43c'+x.id]&&x.band>0)x.band=Math.max(0,x.band-1);
   for(const a of AR42()){let r=0;if(a.k==='land'){for(const k of Object.keys(PL43))r+=polPow43(k,a.cc)*4;r=Math.min(20,r)}else r=polPow43('burg')*5+polPow43('chef')*3;if(r)a.pol=clamp(Math.round(a.pol-r),5,95)}
   // luxe
   const hc=home43();if(hc&&!jl)hap(Math.round((cpL43(hc)-25)/20));
@@ -14286,12 +14288,12 @@ F8.year.push(()=>{if(!S.alive||!S.crim||!S.crim.org41)return;if(!k43On()&&!S.cri
   if(!k43On()||jl||Q.some(q=>/^k43_/.test(q.id)&&q.id!=='k43_vonnis'))return;
   // hooguit één kartelgebeurtenis per jaar
   const l=lvlA43(),cpT=(home43()||K.cp[0]||{}).id;
-  const vr=K.pol.filter(x=>!x.out&&(x.omk||x.band>=40)&&chance(vr43(x)));if(vr.length){Q.push({id:'k43_verraad',c:{id:vr[0].id}});return}
+  const vr=K.pol.filter(x=>!x.out&&(x.omk||x.band>=VR43)&&chance(vr43(x)));if(vr.length){Q.push({id:'k43_verraad',c:{id:vr[0].id}});return}
   if(l>=5&&chance(K.gez?.6:.45)){Q.push({id:'k43_bestorming',c:{cp:cpT}});return}
   if(l>=3&&K.cp.length&&chance([0,0,0,.3,.45,.5][l]*(la.k43duik?.4:1)*(1-.3*polPow43('chef')))){Q.push({id:'k43_inval',c:{cp:cpT}});return}
   if(!K.ux&&uxOk43()&&year()>(K.uxc||0)&&chance(uxReq43())){Q.push({id:'k43_verzoek',c:{}});return}
   const pA=clamp((dreig43()-kracht43())/200+.06,.02,.35)*(la.k43dub?.3:1);if(chance(pA)){Q.push({id:'k43_aanslag',c:{rv:rvName43()}});return}
-  const cand=K.pol.filter(x=>!x.out&&!x.omk&&!x.vij&&!polLock43(x));if(cand.length&&chance(.12))Q.push({id:'k43_kans',c:{id:pick(cand).id}})});
+  const cand=K.pol.filter(x=>!x.out&&!x.omk&&!x.vij&&!polLock43(x));if(cand.length&&chance(.25))Q.push({id:'k43_kans',c:{id:pick(cand).id}})});
 /* ================= FASE 44: opslag in IndexedDB (vraag Thijmen 10 dec: "mijn opslag is vol maar ik heb maar 1 leven") =================
    localStorage mag op een iPhone maar ongeveer 5 MB bevatten. Eén groot leven (grote organisatie, lang logboek, tijdmachine) past daar
    niet meer in. IndexedDB mag veel meer. De levens (levensloop.v2, .l.<id>, .s.<id>) staan voortaan in IndexedDB; kleine dingen
