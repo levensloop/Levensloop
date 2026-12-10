@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-2307';
+const APP_VERSION='20261210-2312';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13895,6 +13895,31 @@ sheetAr42=(f=>function(el,id){const r=f.apply(this,arguments);try{const a=ar42(i
     {t:'💪 Spierballen van de straat',s:'Goedkoop en onervaren',on:()=>{closeModal();hire42('straat','spierballen',a.id)}},
     {t:'💊 Dealers (profs)',s:`${fmt(cpiK(10000))} per persoon · goed in hun vak`,on:()=>{closeModal();hire42('prof','dealer',a.id)}},
     {t:'💪 Spierballen (profs)',s:`${fmt(cpiK(10000))} per persoon · goed in hun vak`,on:()=>{closeModal();hire42('prof','spierballen',a.id)}}])})})}catch(e){}return r})(sheetAr42);
+
+// ---------- 42.6.5 Gebieden: bij meerdere steden één kopje Steden (vraag Thijmen 10 dec) ----------
+// Je eigen stad wordt dan één regel met een 🏠; tik erop voor je eigen hoek en je wijken.
+function homeAr42(A){return A.filter(a=>a.k==='wijk'||(a.k==='stad'&&a.n===S.p.city))}
+function sheetHome42(el){mig42();const A=AR42(),LD=LD42(),d=S.crim.dr||{};const H=homeAr42(A);const kl=(d.on?(d.kl||0):0)+H.reduce((s,a)=>s+(a.kl||0),0);
+  card(el,`<h3>🏙️ ${he(S.p.city)} 🏠</h3><span class="muted">Je eigen stad · ${kl} klanten${H.length?` · ${H.length} ${H.length===1?'gebied':'gebieden'}`:''}</span>`);
+  const s=sec(el,'Je eigen stad');
+  if(d.on)row(s,{ic:(AREA27[d.area]||['','🧢'])[1],t:AREA27[d.area]?AREA27[d.area][0]:'Je eigen hoek',s:`Jij zelf · ${d.run||0} ${d.run===1?'loper':'lopers'} · ${d.kl||0} klanten`,r:o41St(),on:()=>openSheet('Straathandel',sheetDrugs,true)});
+  else row(s,{ic:'🧢',t:'Zelf beginnen met dealen',s:'Je eigen hoek op straat',on:()=>openSheet('Straathandel',sheetDrugs,true)});
+  for(const a of H)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
+  const o=S.crim.org;if(!o||o.type==='bende'){const G=G29();for(const w of G.wk.filter(w=>w.own!=='me'))row(s,{ic:w.em,t:w.n,s:`${ownName(w)} · ${S.acts.tk29?'dit jaar al een wijk geprobeerd':'overnemen'}`,dis:!!S.acts.tk29||inJail()||ageY()<16,dots:true,on:()=>{ens42();take29(w)}})}
+  else empty(s,`Je zit in ${o.name}. Eigen wijken kan pas als je eruit stapt.`)}
+const areas0_42=sheetAreas42;
+sheetAreas42=function(el){mig42();const A=AR42();const st=A.filter(a=>a.k==='stad'&&a.n!==S.p.city);if(!st.length)return areas0_42(el);
+  const LD=LD42(),d=S.crim.dr||{},l=lvl41();const inc=A.reduce((s,a)=>s+(a.inc||0),0);
+  card(el,`<h3>🗺️ Gebieden · ${A.length+(d.on?1:0)}</h3><span class="muted">${klTot42()} klanten · ${fmt(inc)} vorig jaar uit je gebieden</span>`);
+  {const s=sec(el,`${flagOf(S.p.country)} Steden`);const H=homeAr42(A);const hk=(d.on?(d.kl||0):0)+H.reduce((x,a)=>x+(a.kl||0),0),hi=H.reduce((x,a)=>x+(a.inc||0),0)+((S.crim.org41&&S.crim.org41.st)||0);const wk=H.filter(a=>a.k==='wijk').length;
+    row(s,{ic:'🏙️',t:`${S.p.city} 🏠`,s:['je eigen stad',d.on?'je eigen hoek':'',wk?`${wk} ${wk===1?'wijk':'wijken'}`:'',`${hk} klanten`].filter(Boolean).join(' · '),r:hi?fmt(hi):'',dots:true,on:()=>openSheet(S.p.city,sheetHome42,true)});
+    for(const a of st)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
+    const mx=[0,0,2,4,8][l];const free=((COUNTRIES[S.p.country]||{}).cities||[]).filter(c=>c!==S.p.city&&!A.some(a=>a.k==='stad'&&a.n===c));
+    if(st.length>=mx)row(s,{ic:'🔒',t:'Meer steden',s:`Op trede ${l+1} heb je plek voor ${mx}. Klim op de ladder voor meer.`,dis:true});
+    else if(free.length)row(s,{ic:'➕',t:'Een nieuwe stad openen',s:S.acts.st42?'Dit jaar al gedaan':`${free.slice(0,3).join(', ')}${free.length>3?' …':''} · een luitenant en dealers nodig`,dis:!!S.acts.st42||inJail(),dots:true,on:()=>newCity42(free)})}
+  {const s=sec(el,'🌍 Buitenland');const ld=A.filter(a=>a.k==='land');for(const a of ld)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
+    if(l<4)row(s,{ic:'🔒',t:'Het buitenland',s:'Open vanaf trede 5: Kartelbaas',dis:true});
+    else if(ld.length<4)row(s,{ic:'➕',t:'Een land openen',s:S.acts.ab42?'Dit jaar al gedaan':`${fmt(cpiK(500000))} · een luitenant of een lokale partner`,dis:!!S.acts.ab42||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}};
 /* @@END extra */
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
