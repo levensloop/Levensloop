@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261211-0020';
+const APP_VERSION='20261211-0023';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13783,14 +13783,14 @@ sheetLaunder=(f=>function(el){const r=f.apply(this,arguments);try{if(!S.crim.org
    42.6.4 per gebied: in één keer dealers of spierballen voor dat gebied aannemen */
 
 const RPL42={dealer:'Dealers',loper:'Lopers',spierballen:'Spierballen',chauffeur:'Chauffeurs',kraker:'Krakers',hacker:'Hackers',boekhouder:'Boekhouders',smokkelaar:'Smokkelaars',lt:'Luitenants'};
-const BULKMAX42=250;
+const BULKMAX42=500;
 function room42(){const c=CAP42[lvl41()];return isFinite(c)?Math.max(0,c-LD42().length):Infinity}
 const fullTxt42=()=>`Je organisatie is vol (${CAP42[lvl41()]}). Klim op de ladder voor meer plek.`;
 
 // ---------- 42.6.1 hoeveel en waarheen ----------
 // o: {title,em,max,q,sub(n),go,cb(n)}
 function askN42(o){const max=o.max;if(!(max>0)){toast(o.none||'Er kan niemand meer bij');return}const top=Math.min(max,BULKMAX42);
-  const ns=[1,5,10,25,50,100].filter(n=>n<=top);if(top>1&&!ns.includes(top)&&top<100)ns.push(top);
+  const ns=[1,5,10,25,50,100,250,500].filter(n=>n<=top);if(top>1&&!ns.includes(top)&&top<100)ns.push(top);
   const custom={t:'✏️ Eigen aantal',s:`Typ zelf hoeveel${isFinite(max)||top<max?` (hooguit ${top} tegelijk)`:''}`,on:()=>{closeModal();
     modal({title:o.title,em:o.em,cat:name41(),html:`<p class="muted" style="margin:0 0 6px">${he(o.q||'Hoeveel mensen neem je aan?')} Hooguit ${top} tegelijk.</p><div class="inrow"><input class="inp num" id="n42" type="number" inputmode="numeric" min="1" max="${top}" placeholder="Aantal"></div><p class="muted" id="n42c" style="margin:6px 0 0"></p>`,choices:opts([
       {t:o.go||'Aannemen',cls:'go',on:()=>{const n=Math.floor(+($('#n42').value||0));if(!(n>0)){toast('Vul een aantal in');return}if(n>top){toast(`Hooguit ${top} tegelijk`);return}closeModal();o.cb(n)}}])});
