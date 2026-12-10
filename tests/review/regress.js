@@ -843,6 +843,12 @@ F8T('42.6','vaste crew uit je leden, een lid bekijken, rol wisselen, ontslaan','
   const e=ld42(q.id);setRole42(e,'spierballen');const sw=rol42(ld42(q.id))==='spierballen';memMenu42(ld42(q.id));await sl(30);const mt=/Ontslaan/.test(document.querySelector('#modal')?document.querySelector('#modal').textContent:'');closeModal();
   rm42(ld42(q.id));const gone=!ld42(q.id);
   return {ok:sec_&&inCw&&pool&&sw&&mt&&gone,msg:`crew-sectie ${sec_}, chauffeur in crew ${inCw}, lid in crewpool ${pool}, rol gewisseld ${sw}, menu ${mt}, ontslagen ${gone}`}});
+F8T('42.7','in het groot verkopen: knop in Straathandel, alles of één soort, prijs onder de straatwaarde, twee keer per jaar','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=30*12;Q.length=0;S.acts={};S.crim.dirty=0;CR().rep=100;const d=D27();d.on=1;d.area='station';d.inv={coke:400,wiet:2000};d.q={coke:80,wiet:70};
+  const el=document.createElement('div');sheetDrugs(el);const b=[...el.querySelectorAll('.mrow')].find(x=>/In het groot verkopen/.test(x.textContent));const has=!!b&&!b.disabled;const sv=invVal();
+  b.click();await sl(30);[...document.querySelectorAll('#mch button')].find(x=>/Alleen coke/.test(x.textContent)).click();await sl(40);closeModal();const one=!d.inv.coke&&d.inv.wiet===2000;const g1=S.crim.dirty;
+  bulk42();await sl(30);[...document.querySelectorAll('#mch button')].find(x=>/^.*Alles/.test(x.textContent)).click();await sl(40);closeModal();const empty_=!invUnits();const g=S.crim.dirty;const cheap=g>0&&g<sv*.7;
+  d.inv={wiet:100};d.q={wiet:60};const e2=document.createElement('div');sheetDrugs(e2);const lim=[...e2.querySelectorAll('.mrow')].find(x=>/In het groot verkopen/.test(x.textContent)).disabled;
+  return {ok:has&&one&&g1>0&&empty_&&cheap&&lim,msg:`knop ${has}, alleen coke ${one} (${fmt(g1)}), alles weg ${empty_}, totaal ${fmt(g)} bij straatwaarde ${fmt(sv)}, derde keer dicht ${lim}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
