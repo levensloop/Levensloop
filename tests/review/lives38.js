@@ -1,0 +1,23 @@
+// Fase 38, corruptie en mollen: vijf levens met elk een eigen invalshoek. Gebruik: URL=... node lives.js lives38.js
+const BASE=`window.W={q:{}};const op=Q.push;Q.push=function(...a){for(const x of a)if(x)W.q[x.id]=(W.q[x.id]||0)+1;return op.apply(this,a)};S.settings.mg=0;
+  window.CLK=async(build,re)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const el=document.createElement('div');build(el);const b=[...el.querySelectorAll('.mrow')].find(x=>re.test(x.textContent));if(!b||b.disabled)return false;b.click();await sl(40);return true};
+  window.PICK=async re=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));await sl(20);const b=[...document.querySelectorAll('#mch button')].find(x=>(!re||re.test(x.textContent))&&!x.disabled);if(b){b.click();await sl(40)}try{closeModal()}catch(e){}return !!b};
+  window.CREW=n=>{S.crim.cw={n:'De Ploeg',em:'🦅',mem:[],ppl:[],jobs:0};for(let i=0;i<n;i++){const p=mkPerson('crewlid',i%2?'v':'m',S.m-ri(22,40)*12);S.crim.cw.ppl.push(p);S.crim.cw.mem.push({id:p.id,r:'chauffeur',loy:60,jobs:0})}};`;
+const SETUP=(extra='')=>`async()=>{${BASE};${extra}}`;
+module.exports=[
+ {name:'Een rechter op de loonlijst (NL): daarna toch voor de rechter',cc:'NL',start:40,years:6,nlog:5,setup:SETUP("CR().rep=400;S.money=4e6;"),
+  year:async(y)=>{if(inJail()){W.j=S.crim.jail.total;return}S.money=Math.max(S.money,1e6);if(!hasNet('rechter')){if(await CLK(sheetNet38,/Iemand benaderen/))await PICK(/rechter/i)}else if(!W.trial){W.trial=1;W.has=1;Q.push({id:'s_trial',c:{w:'een overval op een bank',m:120}})}},
+  check:async()=>({ok:W.has&&(W.j==null||W.j<110),msg:`rechter ${!!W.has} (${NET38().map(x=>x.first+' '+NT38[x.k][1]).join(', ')}), straf ${W.j!=null?W.j+' mnd (eis 120)':'geen (vrijgesproken of geschikt)'}`})},
+ {name:'Niet meer kunnen betalen (BE): je contacten stoppen en sommigen gaan praten',cc:'BE',start:35,years:6,nlog:5,setup:SETUP("CR().rep=300;S.money=1e6;S.crim.net38=[{k:'officier',id:'a',first:'Jan',last:'Peeters',g:'m',y:year(),loy:60},{k:'douane',id:'b',first:'Els',last:'Maes',g:'v',y:year(),loy:60}];"),
+  year:async(y)=>{if(y===1){S.money=0;if(S.crim.dirty)S.crim.dirty=0}if(y>=1)S.money=Math.min(S.money,0)},
+  check:async()=>({ok:NET38().every(x=>x.out),msg:`contacten: ${NET38().map(x=>x.first+' '+(x.out||'actief')).join(', ')}, rechtszaken ${W.q.s_trial||0}`})},
+ {name:'Een mol in je crew (US): aanwijzingen lezen, testen, ontmaskeren',cc:'US',start:30,years:8,nlog:6,setup:SETUP("CR().rep=200;CREW(4);const m=S.crim.cw.mem[2];S.crim.mol38={id:m.id,k:'informant',y:year(),found:0};W.mid=m.id;S.crim.dos={ev:10,it:[]};"),
+  year:async(y)=>{W.hints=S.log.filter(e=>/^🐀/.test(e.t)).length;if(inJail()){W.jail=(W.jail||0)+1;return}const M=S.crim.mol38;const mp=moleP38();if(M&&mp&&!M.found&&!M.gone&&y>=2){W.tries=(W.tries||0)+1;if(await CLK(sheetNet38,/testen/))await PICK(new RegExp(mp.p.first))}if(M&&M.found)W.found=1},
+  check:async()=>({ok:W.hints>=1&&(W.found||(S.crim.mol38&&S.crim.mol38.gone)),msg:`aanwijzingen in logboek ${W.hints}, pogingen ${W.tries||0}, jaren vast ${W.jail||0}, gevonden ${!!W.found}, mol ${S.crim.mol38&&S.crim.mol38.gone?'weg':'nog in de crew'}, dossier ${DOS().ev}%`})},
+ {name:'Gewaarschuwd (UK): drugsbaas met recherche en douane in zijn netwerk, invallen worden tips',cc:'UK',start:33,years:8,nlog:5,setup:SETUP("CR().rep=300;const d=D27();d.on=1;d.kl=25;S.money=5e5;S.crim.net38=[{k:'recherche',id:'a',first:'Tom',last:'Hill',g:'m',y:year(),loy:70},{k:'douane',id:'b',first:'Amy',last:'Ward',g:'v',y:year(),loy:70}];"),
+  year:async(y)=>{if(inJail()){W.j=1;return}S.money=Math.max(S.money,2e5);if(y%2===0)Q.push({id:y%4?'p28_inval':'d27_inval',c:{}})},
+  check:async()=>({ok:S.log.some(e=>/^Een tip/.test(e.t)),msg:`invallen ${(W.q.p28_inval||0)+(W.q.d27_inval||0)}, tips vooraf ${S.log.filter(e=>/^Een tip/.test(e.t)).length}, dossier ${DOS().ev}%, vast ${!!W.j}`})},
+ {name:'Aap in het netwerkscherm (NL): oud leven, willekeurig tikken',cc:'NL',start:28,years:8,nlog:3,setup:SETUP("delete S.crim.net38;CR().rep=180;S.money=3e5;CREW(3);"),
+  year:async()=>{if(inJail())return;const sl=ms=>new Promise(r=>setTimeout(r,ms));for(let k=0;k<3;k++){const el=document.createElement('div');sheetNet38(el);const bs=[...el.querySelectorAll('.mrow')].filter(b=>!b.disabled&&b.onclick);if(!bs.length)break;pick(bs).click();await sl(40);for(let j=0;j<3;j++){const m=document.querySelector('#modal');if(m.hidden)break;const cb=[...m.querySelectorAll('#mch button')].filter(b=>!b.disabled);if(!cb.length)break;pick(cb).click();await sl(40)}try{closeModal()}catch(e){}W.n=(W.n||0)+1}},
+  check:async()=>({ok:(W.n||0)>=6,msg:`${W.n} keer getikt, netwerk ${NET38().length}, crew ${(CW()&&CW().mem.length)||0}`})},
+];
