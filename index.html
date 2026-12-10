@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-1806';
+const APP_VERSION='20261210-1815';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13702,6 +13702,25 @@ sheetCrew=(f=>function(el){const r=f.apply(this,arguments);try{const cw=CW();if(
 // in de maffia: je eigen mensen ook beschikbaar voor klussen
 crewPool=(f=>function(){const out=f.apply(this,arguments);try{const o=S.crim.org,g=S.crim.org41;if(g&&Array.isArray(g.pp)&&!(o&&o.type==='bende'))for(const p of g.pp)if(p.alive!==false&&!(p.jail&&p.jail.until>S.m)&&!out.some(x=>x.p.id===p.id))out.push({p,src:'bende'})}catch(e){}return out})(crewPool);
 cwP=(f=>function(m){return f.apply(this,arguments)||((S.crim.org41&&S.crim.org41.pp)||[]).find(p=>p.id===m.id)||null})(cwP);
+
+// ---------- in het groot verkopen (vraag Thijmen 10 dec) ----------
+// Je voorraad in één keer kwijt aan een groothandelaar: snel geld, ongeveer de helft van de straatwaarde.
+const val42=k=>{const d=D27();return (d.inv[k]||0)*dPrice(k)*(.5+(d.q[k]||60)/200)};
+function bulk42(){const d=D27();if(inJail()){toast('Niet vanuit de cel');return}const ks=Object.keys(DRUG27).filter(k=>(d.inv[k]||0)>0);if(!ks.length){toast('Je voorraad is leeg');return}
+  if((S.acts.gh42||0)>=2){toast('Je groothandelaar wil dit jaar niet meer');return}
+  const pct=clamp(.45+Math.min(.15,(CR().rep||0)/4000)+(lvl41()>=2?.05:0),.45,.65);const go=(keys,frac,lbl)=>{closeModal();doAct('In het groot verkopen',()=>{S.acts.gh42=(S.acts.gh42||0)+1;let g=0;const sold={};
+      for(const k of keys){const n=Math.floor((d.inv[k]||0)*frac);if(!n)continue;g+=n/(d.inv[k])*val42(k)*pct;sold[k]=n;d.inv[k]-=n;if(!d.inv[k]){delete d.inv[k];delete d.q[k]}}g=Math.round(g);
+      if(!g)return 'Er was te weinig om te verkopen.';const big=g>cpiK(150000);S.crim.heat=clamp((S.crim.heat||0)+(big?6:3));
+      if(big&&chance(.1)){const k=Math.round(g*.4);dirtyIn(g-k,1);d.tot=(d.tot||0)+g-k;return `De koper betaalt maar ${fmt(g-k)} in plaats van ${fmt(g)}. "Risico van het vak," zegt hij. Je kunt weinig doen.`}
+      dirtyIn(g,1);d.tot=(d.tot||0)+g;return `Een busje, een parkeergarage, een tas met geld. Je verkoopt ${soldTxt27(sold)} voor ${fmt(g)} zwart geld.`},true,'📦')};
+  const all=ks.reduce((s,k)=>s+val42(k),0)*pct;
+  modal({title:'In het groot verkopen',em:'📦',cat:name41(),text:`Een groothandelaar neemt je voorraad in één keer over voor ongeveer ${Math.round(pct*100)}% van de straatwaarde. Snel geld, geen klanten nodig.`,choices:opts([
+    {t:`Alles · ${fmt(all)}`,ic:'📦',on:()=>go(ks,1)},
+    {t:`De helft · ${fmt(all/2)}`,ic:'✂️',on:()=>go(ks,.5)},
+    ...(ks.length>1?ks.map(k=>({t:`Alleen ${DRUG27[k][0].toLowerCase()} · ${fmt(val42(k)*pct)}`,ic:DRUG27[k][1],s:`${d.inv[k]} ${DRUG27[k][2]}`,on:()=>go([k],1)})):[])])})}
+sheetDrugs=(f=>function(el){const r=f.apply(this,arguments);try{const d=S.crim.dr;if(!d||!d.on||inJail()||ageY()<16)return r;const h=[...el.querySelectorAll('.shead')].find(x=>x.textContent==='Verkopen');if(!h)return r;
+  const n=Object.keys(DRUG27).filter(k=>(d.inv[k]||0)>0).length;row(h.parentNode,{ic:'📦',t:'In het groot verkopen',s:!n?'Je voorraad is leeg':(S.acts.gh42||0)>=2?'Dit jaar al twee keer gedaan':'Alles in één keer kwijt: snel geld, lagere prijs',dis:!n||(S.acts.gh42||0)>=2,dots:true,on:bulk42})}catch(e){}return r})(sheetDrugs);
+sheetBuy42=(f=>function(el){const r=f.apply(this,arguments);try{const d=S.crim.dr;const s=[...el.querySelectorAll('.shead')].find(x=>x.textContent==='Inkoop');if(d&&d.on&&s){const n=Object.keys(DRUG27).filter(k=>(d.inv[k]||0)>0).length;row(s.parentNode,{ic:'📦',t:'In het groot verkopen',s:!n?'Je voorraad is leeg':(S.acts.gh42||0)>=2?'Dit jaar al twee keer gedaan':'Je voorraad in één keer kwijt',dis:!n||(S.acts.gh42||0)>=2||inJail(),dots:true,on:bulk42})}}catch(e){}return r})(sheetBuy42);
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
    Toont schermmaten en hulplijnen. De proefstanden A-E zijn weg: stand B staat sinds 11-11-2026 vast in src/pwa/fix.css.
