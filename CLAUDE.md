@@ -17,7 +17,8 @@ Levensloop is een persoonlijke, Nederlandstalige BitLife-kloon van Thijmen. Eén
 - `VERBETERPLAN.md`: fase 0 tot en met 8 (klaar), met de vaste werkwijze per fase.
 - `VERBETERPLAN2.md`: fase 9 tot en met 16 (dieper en beter), klaar.
 - `VERBETERPLAN3.md`: fase 18 tot en met 23 (realisme, liefde, wonen, minigames, huisdieren, bedrijf), klaar op 18 november 2026.
-- `VERBETERPLAN4.md`: fase 24 tot en met 31, overhaul van misdaad (carrière, overvallen, kruimeldiefstal, drugs, politie, bendes, witwassen, gevangenis), klaar op 10 december 2026.
+- `VERBETERPLAN4.md`: fase 24 tot en met 32, overhaul van misdaad (carrière, overvallen, kruimeldiefstal, drugs, politie, bendes, witwassen, gevangenis, vaste crew), klaar op 10 december 2026.
+- `VERBETERPLAN5.md`: fase 33 tot en met 36, Gevangenis 2.0 (eigen gevangenisscherm, mensen, juridisch en per land met doodstraf in de VS, na de vrijlating). Daar gaat het werk verder.
 
 ## Waar alles staat
 
@@ -64,7 +65,7 @@ bash deploy-app.sh                 # bouwt, kopieert pwa/ naar de GitHub-clone e
 
 `build.sh` plakt `src/head.html`, `src/theme.css`, `src/body.html` en alle JS-bestanden in vaste volgorde achter elkaar. Alles is globaal (ongeveer 800 functies), dus de volgorde in `build.sh` telt en namen mogen niet botsen.
 
-Volgorde: data, loc, events, engine, career, sectors, icons, avatar, house, choices, create, circle, fight, celeb, ui, store, backup, assets, finance, debt, family, minigames, crime2, health, leisure, acts, events2, events3, prison, biz, social, realty, school, legacy, politics, polsys, prlite, politics2, politics3, pres, reg, mil, mil2, war, mil3, occ, eco, eco2, eco3, coup, coup2, f8, royal, careers8, school2, ident, heir, haunt, god, people9, family9, calm9, work10, health11, acts12, money13, fame14, sport15, crime16, looks17, vote17, real18, love19, home20, mg21, pets22, biz23, crime24, heist25, petty26, drugs27, police28, gang29, launder30, prison31, crew32, diag, vangnet, boot. `boot.js` start het spel en moet altijd als laatste.
+Volgorde: data, loc, events, engine, career, sectors, icons, avatar, house, choices, create, circle, fight, celeb, ui, store, backup, assets, finance, debt, family, minigames, crime2, health, leisure, acts, events2, events3, prison, biz, social, realty, school, legacy, politics, polsys, prlite, politics2, politics3, pres, reg, mil, mil2, war, mil3, occ, eco, eco2, eco3, coup, coup2, f8, royal, careers8, school2, ident, heir, haunt, god, people9, family9, calm9, work10, health11, acts12, money13, fame14, sport15, crime16, looks17, vote17, real18, love19, home20, mg21, pets22, biz23, crime24, heist25, petty26, drugs27, police28, gang29, launder30, prison31, crew32, jail33, diag, vangnet, boot. `boot.js` start het spel en moet altijd als laatste.
 
 | Bestand | Inhoud |
 |---|---|
@@ -122,6 +123,7 @@ Volgorde: data, loc, events, engine, career, sectors, icons, avatar, house, choi
 | `launder30.js` | fase 30 witwassen: `sheetLaunder` vervangen; `WW()` (= `S.crim.ww`: verdenking `v`, `cry`, `vg`, `art`, `tot`), grens per bedrijf `wwLim` (`CASHBIZ`, gebruikt in `S.acts['ww'+b.id]`), `wwSusp`, onderzoek `w30_onderzoek` met `seize30`; `netWorth` omwikkeld. |
 | `prison31.js` | fase 31 gevangenis (bovenop prison.js): `J31()` vult `J.g31` (bende-rang, vijand) en `J.tr` (handel); `gangUp31`, `smuggle31` (`TR31`, `CH31`), ontsnappen in stappen `escMenu`/`escCrew`/`escPrep`/`escGo` (`J.esc`, `ESC31`), `shorten31`; gebeurtenissen `j31_strijd`, `j31_bedreigd`, `j31_inspectie`; extra secties via een wrapper om `jailActs`. |
 | `crew32.js` | fase 32 vaste crew en bevrijden: `CW()` (= `S.crim.cw`: `mem` met `{id,r,loy,jobs,src,jail,hide,bv}`, `ppl` voor ingehuurde profs), `cwP`, `cwOf`, `cwFree`, `cwAdd`, `cwJail`, `cwFreeUp`; `crewPool`, `cutPct` en `sheetHeist` omwikkeld (`cwFill`); haken `crewAfter32`/`crewCaught32` in heist25 `h25End`; `sheetCrew`, `memMenu32`, `hire32`; bevrijden `sheetBreak`/`bvPlan`/`bvCalc`/`bvRun` met momenten `BVM` en `bvEnd`; gebeurtenissen `c32_opgepakt`, `c32_deal`. Rij in het misdaadscherm via een wrapper om `crRow` (bij afpersing). |
+| `jail33.js` | fase 33 gevangenisscherm: `render` omwikkeld (klasse `jailmode` op `#scr-game`, dashboard `#jdash` via `dash33`, tabbladen herbenoemd met `TABS33`, logboek via `jlog`), `jailPart` verdeelt de secties van `jailActs` over `sheetRitme`/`sheetJur`/`sheetMens`/`sheetPlan` (`TAB33`), dagritme `RIT33`/`rit33`/`ritSet`/`ritYear`, `J.kort` via `kortAdd` (L omwikkeld voor 'Strafkorting'), `jail` omwikkeld (`J.w33`, `j33_bedrijf`), `bizYear` en `release` omwikkeld (`b.j33` = mgr/dicht), `ibAdd` geblokkeerd in de cel. |
 | `src/pwa/` | iPhone-app: `meta.html`, `fix.css`, `pwa.js` (updatebalk), `sw.tpl.js` (service worker), manifest |
 
 ## Belangrijkste bouwstenen
