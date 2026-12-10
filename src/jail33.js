@@ -104,3 +104,8 @@ bizYear=(f=>function(){if(!S.biz||!S.biz.length)return f.apply(this,arguments);
 release=(f=>function(){const r=f.apply(this,arguments);try{for(const b of S.biz||[]){if(b.j33==='mgr'){b.ceo=true;L(`Je neemt ${b.name} weer over van de bedrijfsleider.`,'sys')}else if(b.j33==='dicht')L(`${b.name} gaat weer open. Je moet je klanten terugwinnen.`,'sys');delete b.j33}}catch(e){}return r})(release);
 // geen uitnodigingen, verzoeken of oppasvragen terwijl je vastzit
 ibAdd=(f=>function(){if(S&&inJail())return false;return f.apply(this,arguments)})(ibAdd);
+// gebeurtenissen van buiten die al in de wachtrij stonden of door een jaarhaak komen (buren, tuin, huur, energie, school, werk, sport, roem, politiek),
+// worden overgeslagen zolang je vastzit
+const JSKIP33=/^(h_(gebrek|laat|klacht|schade|koop|air|rente)|nb_|st20_|re_|a_|pe_|we_|bud_|eco_ontslag|w_|w10_|eindexamen|energie|s_(klaar|stage|aanbod|master|phd|18|bizcash|pensioen)|sc_|scl_|st_|b_plan|bz_|b23_|sp_|s15_|f14_|c_(papa|roddel|haat|fans|stalker|hack|afpers|gala|ambassadeur|deal|herkend)|f_(kattenkwaad|studie|betrapt)|f9_|l_|l19_|er_|idn_|exo_|p22_(nest|oud)|mil_|mis_|war_(oproep|inzet|bevel|krijgsraad|famop)|spk_|sek_|str_|ast_|spy_|roy_(kroning|jubileum|toestemming|referendum|abdicatie)|adel_landgoed|pol_|us_|pr_|reg_|dem_|vote18|ma_koning)/;
+const jSkip33=id=>!!(id&&inJail()&&!(EV[id]&&EV[id].jail)&&JSKIP33.test(id));
+processQ=(f=>function(){try{while(S&&S.alive&&Q.length&&jSkip33(Q[0].id))Q.shift()}catch(e){}return f.apply(this,arguments)})(processQ);

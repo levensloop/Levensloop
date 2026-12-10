@@ -696,6 +696,10 @@ F8T('33.5','percentage uitgezeten klopt ook als er extra straf bij komt (nooit n
   for(let y=0;y<3;y++){J.left-=12;J.left+=30;hook();render();const t=$('#jdash').textContent;const m=t.match(/(-?\d+)% uitgezeten/);out.push(m?+m[1]:null)}
   S.crim.jail={left:75,total:3,resp:40,gb:0,gang:null,work:false,tunnel:0,study:0,cell:null,contra:0,type:'zwaar',name:'EBI Vught'};render();const m2=$('#jdash').textContent.match(/(-?\d+)% uitgezeten/);const old=m2?+m2[1]:null;S.crim.jail=null;render();
   return {ok:out.every(v=>v!=null&&v>=0&&v<=100)&&out[2]>0&&old!=null&&old>=0&&old<=100,msg:`na extra straf: ${out.join('%, ')}%, oud leven met kapotte totaal: ${old}%`}});
+F8T('33.6','in de cel geen buren, tuin, energierekening, werk, school of politiek meer; gevangenisgebeurtenissen wel','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=40*12;Q.length=0;jail(60,'inbraak');Q.length=0;closeModal();const seen=[];
+  for(const id of ['nb_tuin','energie','h_klacht','pe_energie','f9_diner','w_review','sc_rapport','pol_stem','war_oproep','a_ongeluk','j_bezoek']){if(!EV[id])continue;Q.length=0;Q.push({id,c:id==='j_bezoek'?EV.j_bezoek.ctx()||{}:{}});processQ();await sl(20);const m=document.querySelector('#modal');if(!m.hidden)seen.push(id);closeModal();Q.length=0}
+  S.crim.jail=null;Q.length=0;Q.push({id:'nb_tuin',c:{}});processQ();await sl(20);const out=!document.querySelector('#modal').hidden;closeModal();Q.length=0;
+  return {ok:seen.length<=1&&seen.every(x=>x==='j_bezoek')&&out,msg:`in de cel getoond: ${seen.join(', ')||'niets'}; buiten werkt de tuin-gebeurtenis nog ${out}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
