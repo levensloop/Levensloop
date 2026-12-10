@@ -77,7 +77,7 @@ function sheetOut34(el,p){const J=S.crim.jail;if(!J){empty(el,'Je bent niet meer
   if(!kid)A('💶','Om geld vragen','Voor de kantine',()=>{S.acts['geld'+p.id]=1;if(chance(p.rel/120)){const g=ri(1,5)*100;cash(g);return `${p.first} maakt ${fmt(g)} over.`}p.rel=clamp(p.rel-6);return `${p.first} is teleurgesteld dat je daarom vraagt.`},{dis:!!S.acts['geld'+p.id],dots:true});
   {const s2=sec(el,'');row(s2,{ic:'👤',t:`Alles over ${p.first}`,s:'Het gewone scherm',on:()=>openSheet(p.first,el=>sheetPerson(el,p),true)})}}
 
-function sheetMens(el){const J=prisonPeople(S.crim.jail);const cg=cell33(J);foeChk34(J);
+function sheetMens(el){if(!S.crim.jail){empty(el,'Je bent niet meer in de gevangenis.');return}const J=prisonPeople(S.crim.jail);const cg=cell33(J);foeChk34(J);
   if(cg){const k=CG34[cg.k34]||CG34.stil;const s=sec(el,'Je celgenoot');row(s,{ic:faceOf(cg),t:`${cg.first} ${cg.last||''}`.trim(),role:k[1].toLowerCase(),bar:{l:'Band',v:cg.rel,c:statCol(cg.rel)},on:()=>openSheet(cg.first,el=>sheetInmate(el,'ppl',cg),true)});
     card(el,`<span class="muted">${k[0]} ${he(k[2])} Zit hier voor ${he(cg.w||'iets')}.</span>`).style.marginTop='-4px'}
   jailPart(el,'mens');

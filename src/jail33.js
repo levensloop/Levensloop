@@ -54,17 +54,17 @@ L=(f=>function(t,c){const r=f.apply(this,arguments);if(typeof t==='string'&&/^St
 // ---------- 33.2 de tabbladen ----------
 // de onderdelen van prison.js en prison31.js, verdeeld over de tabbladen
 const TAB33={ritme:['Dagelijks leven'],jur:['Juridisch','⚖️ Toezicht','Straf verkorten'],mens:['Mensen','Contact'],plan:['Bende','Riskant','Ontsnappen','Handel','Ontsnapping plannen','Acties']};
-function jailPart(el,tab){const tmp=document.createElement('div');jailActs(tmp);const kids=[...tmp.children];let cur=null;
+function jailPart(el,tab){if(!S.crim.jail)return;const tmp=document.createElement('div');jailActs(tmp);const kids=[...tmp.children];let cur=null;
   for(const k of kids){if(k.classList.contains('card')){cur='_head';continue}const h=k.querySelector(':scope>.shead');const t=h?h.textContent:null;
     if(t!=null)cur=Object.keys(TAB33).find(x=>TAB33[x].includes(t))||(S.crim.jail&&t===S.crim.jail.gang?'plan':'plan');if(cur===tab)el.appendChild(k)}}
-function sheetRitme(el){const J=prisonPeople(S.crim.jail);const r=rit33(J);
+function sheetRitme(el){if(!S.crim.jail){empty(el,'Je bent niet meer in de gevangenis.');return}const J=prisonPeople(S.crim.jail);const r=rit33(J);
   card(el,`<h3>🗓️ Je dagritme</h3><span class="muted">Kies twee dingen die je het hele jaar doet. Aan het eind van elk jaar zie je wat het oplevert.</span>`);
   const s=sec(el,'Elke dag');for(const [k,[e,n,d]] of Object.entries(RIT33)){const on=r.includes(k);row(s,{ic:on?'✅':e,t:n,s:d+(k==='werk'?` · ${fmt(J.type==='open'?6000:1500)} per jaar`:'')+(k==='leer'?(J.study>0?` · ${J.study}% klaar`:J.study<0?' · diploma al gehaald':''):'')+(k==='bende'&&!J.gang?' · alleen als je bij een bende hoort':''),cls:on?'cur':'',dis:(k==='bende'&&!J.gang)||(k==='leer'&&J.study<0),on:()=>ritSet(k)})}
   jailPart(el,'ritme')}
-function sheetJur(el){const J=fixT33(prisonPeople(S.crim.jail));const k=J.kort||[];const tot=k.reduce((a,x)=>a+x.m,0);
+function sheetJur(el){if(!S.crim.jail){empty(el,'Je bent niet meer in de gevangenis.');return}const J=fixT33(prisonPeople(S.crim.jail));const k=J.kort||[];const tot=k.reduce((a,x)=>a+x.m,0);
   card(el,`<h3>⚖️ Je straf</h3>${kv([['Vonnis',`${Math.round(J.total/12*10)/10} jaar${J.w33?` voor ${he(J.w33)}`:''}`],['Nog te gaan',yrs33(J.left)],['Uitgezeten',`${Math.round((J.total-J.left)/Math.max(1,J.total)*100)}%`]])}${k.length?`<div style="margin-top:8px">${k.slice(-6).map(x=>`<div class="stat"><span>${x.m<0?'📉':'📈'} ${he(x.w)}</span><span></span><span class="v" style="color:${x.m<0?'var(--good)':'var(--bad)'}">${x.m<0?'−':'+'}${Math.abs(x.m)} mnd</span></div>`).join('')}</div><span class="muted">Totaal ${tot<=0?'eraf':'erbij'}: ${Math.abs(tot)} maanden.</span>`:'<span class="muted">Goed gedrag, werk en een opleiding geven elk jaar strafkorting. Vechten en smokkelen geven extra straf.</span>'}`);
   jailPart(el,'jur')}
-function sheetPlan(el){card(el,`<h3>🗺️ Plannen</h3><span class="muted">Bende, handel, ruzie, ontsnappen. Alles wat je hier doet kan je straf verlengen.</span>`);jailPart(el,'plan');
+function sheetPlan(el){if(!S.crim.jail){empty(el,'Je bent niet meer in de gevangenis.');return}card(el,`<h3>🗺️ Plannen</h3><span class="muted">Bende, handel, ruzie, ontsnappen. Alles wat je hier doet kan je straf verlengen.</span>`);jailPart(el,'plan');
   const s=sec(el,'Buiten');row(s,{ic:'💰',t:'Je bezit',s:'Wat je buiten nog hebt',dots:true,on:()=>openSheet('Bezit',sheetAssets,true)})}
 
 // ---------- 33.1 het dashboard ----------
