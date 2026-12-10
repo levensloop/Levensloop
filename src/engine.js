@@ -189,7 +189,7 @@ function econYear(){if(S.eco)return;const e=S.econ||(S.econ={s:'normaal',y:0});e
   else if(e.s!=='normaal'&&e.y>=ri(1,3)){L(e.s==='recessie'?'De recessie is voorbij.':'De hoogconjunctuur koelt af.','sys');e.s='normaal';e.y=0}}
 function birthday(){
   const a=ageY();const did=S.acts||{};S.lastActs=did;S.acts={};S.hist.happy+=S.st.happy;S.hist.n++;
-  if(typeof ecoYear==='function')ecoYear();const infl=S.eco?S.eco.inf/100:.022+gauss()*.008;S.cpi=(S.cpi||1)*(1+infl);if(S.pension)S.pension=Math.round(S.pension*(1+infl));if(S.home.k==='huur'&&a>=19){const hb=law('huur');S.home.rent=Math.round(S.home.rent*(hb===-1?1:1+infl+hb))}
+  if(typeof ecoYear==='function')ecoYear();/* geen inflatie meer (zoals BitLife, keuze Thijmen 10 dec 2026): prijzen en lonen blijven op het niveau van 2026; alleen een vrije huurmarkt laat de huur stijgen */S.cpi=1;if(S.home.k==='huur'&&a>=19){const hb=law('huur');S.home.rent=Math.round(S.home.rent*(hb===-1?1:1+Math.max(0,hb)))}
   econYear();if(typeof warYear==='function'){warYear();vetYear()}
   const h0=S.st.health;const sporty=['gym','run','klim','jsport','tapgym','taprun','spel','zorg','fiets','zwem','sp_'].some(k=>Object.keys(did).some(x=>x.startsWith(k)))||(S.sport&&['club','school','academie','uni','pro'].includes(S.sport.st));if(a>=25&&!sporty){if(chance(.4))hea(-1);if(chance(.4))loo(-1)}if(sporty&&a>=16)hea(ri(0,2));
   if(a>=18&&!(typeof noTax==='function'&&noTax())){const base=Math.max(0,S.money)+Object.values(S.inv).reduce((x,y)=>x+y,0)+S.props.filter(p=>p.id!==S.home.pid).reduce((x,p)=>x+p.value-p.mort,0)-57000;if(base>0){const t=Math.round(base*law('verm'));cash(-t);period.out['Vermogensbelasting']=(period.out['Vermogensbelasting']||0)+t;period.exp+=t}}
@@ -352,7 +352,7 @@ function assetYear(){
   for(const k in INV){if(k==='aandelen'||k==='crypto')continue;if(S.inv[k]>0){let r=S.eco?(k==='spaar'?Math.max(0,S.eco.r-.8)/100:Math.max(-.85,S.eco.ret+gauss()*.03)):Math.max(-.85,INV[k][1]+gauss()*INV[k][2]);if(S.flags.rebound&&k!=='spaar')r+=k==='crypto'?.4:k==='aandelen'?.25:.18;const d=S.inv[k]*r;S.inv[k]+=d;if(Math.abs(d)>=250)L(`${INV[k][0]}: ${r>=0?'+':''}${Math.round(r*100)}% (${d>=0?'+':''}${fmt(d)}).`,d>=0?'good':'bad')}}
   if(typeof stockYear==='function')stockYear();
   if(S.flags.rebound)S.flags.rebound=0;
-  const mk=S.eco?S.eco.hpg:.035+gauss()*.06+(econ()==='recessie'?-.08:econ()==='groei'?.03:0);for(const p of S.props)p.value=Math.round(p.value*(1+mk+gauss()*.02));
+  const mk=S.eco?(1+S.eco.hpg)/(1+S.eco.inf/100)-1:.012+gauss()*.06+(econ()==='recessie'?-.08:econ()==='groei'?.03:0);for(const p of S.props)p.value=Math.round(p.value*(1+mk+gauss()*.02));
   for(const c of S.cars){c.value=Math.round(c.value*(1+(c.ap??(c.old?.04:-.14))+gauss()*.03));c.cond=Math.max(0,(c.cond??100)-ri(3,10))}
   for(const it of S.items||[]){it.value=Math.max(1,Math.round(it.value*(1+(it.ap??(it.art?.05:-.1))+gauss()*(it.vol??.03))));it.cond=Math.max(0,(it.cond??100)-ri(1,6))}
   if(typeof ownYear==='function')ownYear();

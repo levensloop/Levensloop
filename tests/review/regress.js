@@ -700,6 +700,10 @@ F8T('33.6','in de cel geen buren, tuin, energierekening, werk, school of politie
   for(const id of ['nb_tuin','energie','h_klacht','pe_energie','f9_diner','w_review','sc_rapport','pol_stem','war_oproep','a_ongeluk','j_bezoek']){if(!EV[id])continue;Q.length=0;Q.push({id,c:id==='j_bezoek'?EV.j_bezoek.ctx()||{}:{}});processQ();await sl(20);const m=document.querySelector('#modal');if(!m.hidden)seen.push(id);closeModal();Q.length=0}
   S.crim.jail=null;Q.length=0;Q.push({id:'nb_tuin',c:{}});processQ();await sl(20);const out=!document.querySelector('#modal').hidden;closeModal();Q.length=0;
   return {ok:seen.length<=1&&seen.every(x=>x==='j_bezoek')&&out,msg:`in de cel getoond: ${seen.join(', ')||'niets'}; buiten werkt de tuin-gebeurtenis nog ${out}`}});
+F8T('P.1','geen inflatie: prijzen en lonen blijven gelijk; oud leven met prijsindex 9 gaat terug, geld blijft staan','NL','',async()=>{S.m=30*12;setJob('timmerman',0);S.job.mult=1;const s0=Math.round(salary());const rent0=S.home.rent;for(let i=0;i<10;i++){advance();Q.length=0;closeModal()}const cpi=S.cpi;if(!S.job||S.job.id!=='timmerman'||S.job.lvl)setJob('timmerman',0);S.job.mult=1;const s1=Math.round(salary());
+  const d=JSON.parse(JSON.stringify(S));d.cpi=9;d.money=1e9;d.home={k:'huur',name:'Appartement',rent:135000};d.props=[{id:'x',name:'Huis',value:4.5e6,mort:1.8e6,mort0:2.7e6}];d.pension=180000;migrate(d);
+  const ok2=d.cpi===1&&d.money===1e9&&d.home.rent===15000&&d.props[0].value===5e5&&d.props[0].mort===2e5&&d.pension===20000;
+  return {ok:cpi===1&&Math.abs(s1-s0)/s0<.35&&ok2,msg:`prijsindex na 10 jaar ${cpi}, loon timmerman ${s0}→${s1}, oud leven terug ${ok2} (huur ${d.home.rent}, huis ${d.props[0].value}, geld ${d.money})`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
