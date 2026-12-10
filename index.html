@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261211-0006';
+const APP_VERSION='20261211-0008';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -14389,11 +14389,12 @@ F8.inherit.push((old,n,ch,age)=>{const oc=old.crim;if(!oc||!ch)return;const OF=o
   if(oc.org41){const g=nc.org41=J(oc.org41);if(Array.isArray(g.pp))g.pp=g.pp.filter(p=>p.id!==ch.id);if(g.ext)delete g.ext[ch.id];for(const a of g.ar||[])if(a.lt===ch.id)a.lt=null}
   if(oc.g29)nc.g29=J(oc.g29);if(oc.emp40)nc.emp40=J(oc.emp40);if(oc.ww)nc.ww=J(oc.ww);
   if(oc.k43){const K=nc.k43=J(oc.k43);K.ux=null;K.gez=0;K.aan=Math.round((K.aan||0)*.6);delete K.mo;K.st={a:-1,inv:0,opg:0,besl:0};for(const x of K.pol||[])if(!x.out)x.band=Math.round(x.band*.8)}
-  nc.erf45=1;
+  nc.erf45=1;nc.erf45done=1;
   const nm=(nc.org41&&nc.org41.n)||(nc.org&&nc.org.name);if(nc.org41||nc.k43)L(`Je neemt ${nm||'de organisatie'} over: de trede, de gebieden, de routes${nc.k43?' en het kartel':''}.`,'big')});
 
 // ---------- je kartel terugzetten (wie al verder speelde voordat dit gerepareerd was) ----------
-const erfOk45=()=>!!(S&&S.alive&&!S.done&&(S.gen||1)>=2&&S.crim&&!S.crim.erf45&&S.crim.heir39&&S.crim.org&&S.crim.org.type==='bende'&&Array.isArray(S.crim.org.mem)&&S.crim.org.mem.length>=30&&!(S.crim.org41&&S.crim.org41.lvl>=4));
+// erf45done: echt teruggezet (of netjes overgenomen); dan geen pop-up en geen knop meer
+const erfOk45=()=>!!(S&&S.alive&&!S.done&&(S.gen||1)>=2&&S.crim&&!S.crim.erf45done&&S.crim.heir39&&S.crim.org&&S.crim.org.type==='bende'&&Array.isArray(S.crim.org.mem)&&S.crim.org.mem.length>=30&&!(S.crim.org41&&S.crim.org41.lvl>=4));
 function erfApply45(cities,lands,nr,nc){const C=S.crim,o=C.org;
   const O=C.org41||(C.org41={n:null,em:pick(EM41),lvl:0,y0:year(),om:0,kl:{}});O.n=O.n||o.name;O.lvl=4;if(!Array.isArray(O.ar))O.ar=[];
   mig42();
@@ -14408,7 +14409,7 @@ function erfApply45(cities,lands,nr,nc){const C=S.crim,o=C.org;
   const K=K43();K.intro=1;const where=[S.p.country].concat(lands);
   for(let i=K.cp.length;i<nc;i++){const cc=where[i%where.length];const used=K.cp.map(c=>c.city);const pool=(COUNTRIES[cc].cities||['het platteland']).filter(c=>!used.includes(c));const city=pick(pool.length?pool:(COUNTRIES[cc].cities||['het platteland']));
     K.cp.push({id:uid(),cc,city,n:cpName43(cc,city),em:cpEm43(cc),b:{muur:1},y:year(),inv:cpPrice43(cc)})}
-  polEns43();C.erf45=1;const n=LD42().length;
+  polEns43();C.erf45=1;C.erf45done=1;const n=LD42().length;
   MS(`Zette ${O.n} weer op de kaart als kartel`,1);
   return `${O.n} is weer een kartel en jij bent de kartelbaas. ${AR42().length} gebieden, ${n.toLocaleString('nl-NL')} leden, ${AR42().filter(a=>a.lt).length} luitenants${nr?`, ${nr} ${nr===1?'smokkelroute':'smokkelroutes'}`:''}${nc?` en ${nc} ${nc===1?'compound':'compounds'}`:''}. Je leden zijn over je gebieden verdeeld.`}
 function erfPick45(){const own=S.p.country;const cities=((COUNTRIES[own]||{}).cities||[]).filter(c=>c!==S.p.city);const lands=Object.keys(COUNTRIES).filter(cc=>cc!==own);
@@ -14423,13 +14424,19 @@ function erfPick45(){const own=S.p.country;const cities=((COUNTRIES[own]||{}).ci
       for(const b of all)b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
         if(k==='c'||k==='l'){const set=k==='c'?sel.c:sel.l,max=k==='c'?8:4;if(set.has(v))set.delete(v);else{if(set.size>=max){toast(`Hooguit ${max}`);return}set.add(v)}b.setAttribute('aria-pressed',set.has(v)?'true':'false');paint(b)}
         else{sel[k]=+v;for(const x of one(k)){x.setAttribute('aria-pressed',x===b?'true':'false');paint(x)}}}}})}
-E('k45_erf',{sys:1,need:()=>erfOk45(),t:'Je erfenis',x:()=>{const o=S.crim.org;return `Toen je ${S.crim.heir39} opvolgde, ging alleen ${o.name} mee: ${o.mem.length.toLocaleString('nl-NL')} leden, maar niet de trede, de steden en landen, de routes en het kartel. Zal ik dat terugzetten? Jij wordt weer kartelbaas.`},ch:[
- ['👑 Ja, terugzetten',()=>({go:erfPick45})],
- ['🙅 Nee, ik begin opnieuw',()=>{S.crim.erf45=1;return `Prima. ${S.crim.org.name} blijft zoals hij is, en jij bouwt het zelf weer op.`}]]});
+E('k45_erf',{sys:1,need:()=>erfOk45(),t:'Je erfenis',x:()=>{const o=S.crim.org;return `Toen je ${S.crim.heir39} opvolgde, ging alleen ${o.name} mee: ${o.mem.length.toLocaleString('nl-NL')} leden, maar niet de trede, de steden en landen, de routes en het kartel. Tik hieronder aan wat je had, dan zet ik het terug en ben je weer kartelbaas. Wil je dat nu niet, tik dan op Annuleren: de knop Je erfenis herstellen staat bovenaan je organisatie.`},ch:[
+ ['👑 Kiezen wat je had',()=>({go:erfPick45})]]});
 EVMETA.k45_erf=['Je erfenis','👑'];
-loadLife=(f=>function(){const r=f.apply(this,arguments);setTimeout(()=>{try{if(erfOk45()&&!Q.some(q=>q.id==='k45_erf')&&$('#modal').hidden&&curScreen==='game'){Q.unshift({id:'k45_erf',c:{}});processQ()}}catch(e){errLog(e,'opgevangen')}},500);return r})(loadLife);
+let ERFSEEN45=false;
+loadLife=(f=>function(){const r=f.apply(this,arguments);setTimeout(()=>{try{if(!ERFSEEN45&&erfOk45()&&(ERFSEEN45=true)&&!Q.some(q=>q.id==='k45_erf')&&$('#modal').hidden&&curScreen==='game'){Q.unshift({id:'k45_erf',c:{}});processQ()}}catch(e){errLog(e,'opgevangen')}},500);return r})(loadLife);
 // leden die nog naar een gebied wijzen dat niet meer bestaat (bijv. uit het leven van je ouder): weer "zonder gebied", zodat je ze kunt verdelen
 mig42=(f=>function(){const r=f.apply(this,arguments);try{if(S&&S.crim&&S.crim.org41){const ids=new Set(AR42().map(a=>a.id));for(const e of LD42())if(e.m.ar&&!ids.has(e.m.ar))e.m.ar=null}}catch(e){}return r})(mig42);
+
+// de knop bovenaan je organisatie en in de onderwereld, zolang je erfenis nog niet is teruggezet
+function erfRow45(el){if(!erfOk45())return;const tmp=document.createElement('div');row(tmp,{ic:'👑',t:'Je erfenis herstellen',s:`${S.crim.org.name} weer een kartel maken, met jou als kartelbaas`,cls:'special',dots:true,on:erfPick45});
+  const first=el.querySelector('.card');if(first&&first.nextSibling)el.insertBefore(tmp.firstChild,first.nextSibling);else el.appendChild(tmp.firstChild)}
+sheetOrg41=(f=>function(el){const r=f.apply(this,arguments);try{erfRow45(el)}catch(e){}return r})(sheetOrg41);
+if(typeof sheetOrg==='function')sheetOrg=(f=>function(el){const r=f.apply(this,arguments);try{erfRow45(el)}catch(e){}return r})(sheetOrg);
 /* @@END extra */
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
