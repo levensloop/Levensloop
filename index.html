@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-1226';
+const APP_VERSION='20261210-1248';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -12765,6 +12765,64 @@ sheetJur=(f=>function(el){const J=S.crim.jail&&prisonPeople(S.crim.jail);if(J&&J
   jur35(el);return r})(sheetJur);
 // in de dodencel valt een deel van de gewone rijen weg
 jailPart=(f=>function(el,tab){const r=f.apply(this,arguments);if(isDR())for(const b of el.querySelectorAll('.mrow')){const t=(b.querySelector('.mtx b')||{}).textContent||'';if(/^(Werken|Stoppen met werken|Opleiding|Studeren|Keukendienst|Relatiebezoek|Weekendverlof|Voorwaardelijke vrijlating|Bij een bende|Bende-opdracht|Tunnel graven)/.test(t))b.remove()}return r})(jailPart);
+/* ================= FASE 36: na de vrijlating =================
+   36.1 je huurhuis bij een lange straf: blijven betalen, opzeggen of je partner neemt het over (j36_huis); bij vrijlating een plek zoeken (j36_wonen)
+   36.2 opnieuw beginnen (vijf jaar na je vrijlating): werk via de reclassering, het goedmaken met familie, een zelfhulpgroep, je strafblad
+   36.3 terugval: een risico (tv36) dat stijgt zonder werk, woning of steun en met oude contacten; oude bekenden bellen (j36_exgev, j36_crew)
+   36.4 familie na de bajes: een kind dat je niet wil zien (j36_kind) */
+
+// ---------- 36.1 wonen ----------
+jail=(f=>function(m,w){const was=inJail();const r=f.apply(this,arguments);try{const J=S.crim.jail;if(J&&!was&&!J.ds35&&J.left>12&&S.home&&S.home.k==='huur'&&ageY()>=18)Q.push({id:'j36_huis',c:{}})}catch(e){}return r})(jail);
+E('j36_huis',{sys:1,need:()=>inJail()&&S.home.k==='huur',t:'Je huurhuis',x:()=>{const pt=partner();return `Je zit een tijd vast, maar de huur van je ${he(S.home.name.toLowerCase())} (${fmt(S.home.rent/12)} per maand) loopt gewoon door.${pt&&S.home.samen===pt.id?` ${pt.first} woont er ook.`:''}`},ch:[
+ ['🔑 Blijven betalen',()=>`Je houdt je huis aan. Dat kost ${fmt(S.home.rent)} per jaar van je spaargeld. Als dat op is, sta je rood.`],
+ ['🏠 Je partner neemt het over',()=>{const pt=partner();if(!pt)return 'Er is niemand meer om het huis over te nemen. De huur loopt door.';S.home.r36=S.home.rent;S.home.n36=S.home.name;S.home.p36=pt.id;S.home={...S.home,k:'ouders',name:`Bij ${pt.first} (het huis staat nu op ${pt.g==='v'?'haar':'zijn'} naam)`,rent:0};return `${pt.first} zet het huurcontract op ${pt.g==='v'?'haar':'zijn'} naam. Jij betaalt niets zolang je vastzit.`},()=>{const pt=partner();return !!(pt&&S.home.samen===pt.id)}],
+ ['📦 Opzeggen, spullen in de opslag',()=>{S.home={k:'ouders',name:'Geen woning (opgezegd)',rent:0,j36:1};cash(-Math.round(600*(S.cpi||1)));return 'Je familie haalt het huis leeg. Je spullen staan in een opslagbox. Als je vrijkomt, moet je iets nieuws zoeken.'}]]});
+release=(f=>function(how){const r=f.apply(this,arguments);try{if(!S.alive)return r;const H=S.home;S.crim.free36=S.m;
+  if(H&&H.p36!=null){const pt=partner();if(pt&&pt.id===H.p36){S.home={k:'huur',name:H.n36||'Appartement',rent:H.r36||Math.round(14000*(S.cpi||1)),samen:pt.id};L(`Je trekt weer in bij ${pt.first}. Het huurcontract komt weer op jullie twee.`,'good')}else{S.home={k:'ouders',name:'Geen woning',rent:0,j36:1};Q.push({id:'j36_wonen',c:{}})}}
+  else if(H&&H.j36)Q.push({id:'j36_wonen',c:{}});
+  for(const k of living('kind'))if(pAge(k)>=10&&k.rel<35&&!Q.some(q=>q.id==='j36_kind')){Q.push({id:'j36_kind',c:{id:k.id}});break}}catch(e){}return r})(release);
+E('j36_wonen',{sys:1,need:()=>!inJail()&&S.home.k==='ouders'&&!!S.home.j36,t:'Waar ga je wonen?',x:'Je staat buiten met een plastic tas met spullen. Je hebt geen huis meer.',ch:[
+ ['👪 Bij familie intrekken',()=>{const p=living(['moeder','vader','broer','zus','opa','oma']).filter(x=>x.rel>=40&&!(x.cc&&x.cc!==S.p.country)).sort((a,b)=>b.rel-a.rel)[0];if(!p){hap(-4);S.home={k:'huur',name:'Kamer in een pension',rent:Math.round(7800*(S.cpi||1))};return 'Niemand wil je in huis nemen. Je huurt een kamer in een pension.'}S.home={k:'ouders',name:`Bij ${p.first} (${p.role})`,rent:0};p.rel=clamp(p.rel-3);return `${p.first} maakt de logeerkamer voor je klaar. "Tot je iets eigens hebt."`},()=>living(['moeder','vader','broer','zus','opa','oma']).length>0],
+ ['🛏️ Een kamer via de reclassering',()=>{S.home={k:'huur',name:'Begeleide kamer',rent:Math.round(5400*(S.cpi||1))};kar(1);return 'Een kleine kamer in een huis met nog vijf ex-gedetineerden. Er komt elke week een begeleider langs.'}],
+ ['🏢 Zelf een appartement zoeken',()=>{if(chance(S.money>12000*(S.cpi||1)?.6:.15)){setRent('Appartement',Math.round(14500*(S.cpi||1)));return 'Na tientallen bezichtigingen zegt een verhuurder ja. Hij vraagt niet naar je verleden.'}S.home={k:'huur',name:'Kamer in een pension',rent:Math.round(7800*(S.cpi||1))};hap(-3);return 'Zodra ze je verhaal horen, haken verhuurders af. Je huurt voorlopig een kamer in een pension.'}]]});
+
+// ---------- 36.2 opnieuw beginnen ----------
+const free36=()=>S.crim.free36!=null&&!inJail()&&S.m-S.crim.free36<=60&&ageY()>=16;
+function tv36(){const C=S.crim;let t=35;const why=[];
+  if(!S.job&&ageY()<aowAge()){t+=15;why.push(['geen werk',15])}if(S.home.k==='ouders'&&S.home.j36){t+=10;why.push(['geen woning',10])}
+  const exf=living('vriend').filter(p=>p.ex34&&p.rel>=40).length;if(exf){t+=exf*5;why.push(['vrienden uit de bajes',exf*5])}
+  if(S.flags.gang){t+=8;why.push(['je oude bende',8])}if((S.crim.cw&&S.crim.cw.mem||[]).some(m=>!m.jail)){t+=8;why.push(['je oude crew',8])}
+  const pt=partner();if(pt&&pt.rel>=60){t-=10;why.push(['je partner',-10])}if(living(['moeder','vader','kind']).some(p=>p.rel>=70)){t-=5;why.push(['je familie',-5])}
+  if(C.zh36&&S.m-C.zh36<=24){t-=12;why.push(['de zelfhulpgroep',-12])}if(postOn()){t-=5;why.push(['de reclassering',-5])}if(S.job){t-=10;why.push(['je baan',-10])}
+  return [clamp(t,5,95),why]}
+function freeRows36(el){if(!free36())return;const s=sec(el,'🌱 Opnieuw beginnen');const [t,why]=tv36();const left=60-(S.m-S.crim.free36);
+  row(s,{ic:t>=55?'⚠️':'🧭',t:'Kans op terugval',bar:{l:t>=60?'Hoog':t>=35?'Gemiddeld':'Laag',v:t,c:t>=60?'var(--bad)':t>=35?'#e8962e':'var(--good)'},dots:true,on:()=>modal({title:'Kans op terugval',em:'🧭',cat:'Opnieuw beginnen',text:`${t>=60?'Hoog':t>=35?'Gemiddeld':'Laag'} (${t}%). `+(why.length?'Wat meetelt: '+why.map(([w,v])=>`${w} (${v>0?'meer':'minder'} kans)`).join(', ')+'.':'')+' Hoe hoger de kans, hoe vaker oude bekenden je bellen met een klus.',choices:[{t:'OK',cls:'go',on:closeModal}]})});
+  if(!S.job&&ageY()>=18&&ageY()<aowAge())row(s,{ic:'🧰',t:'Werk via de reclassering',s:S.acts.w36?'Dit jaar al gedaan':'Werkgevers die mensen een tweede kans geven',dis:!!S.acts.w36,dots:true,on:work36});
+  {const fam=living(['moeder','vader','partner','kind','broer','zus']).filter(p=>p.rel<50).sort((a,b)=>a.rel-b.rel);if(fam.length)row(s,{ic:'🫂',t:'Het goedmaken',s:`Met ${fam[0].first}${S.acts.gm36?' · dit jaar al geprobeerd':''}`,dis:!!S.acts.gm36,on:()=>doAct('Het goedmaken',()=>{S.acts.gm36=1;const p=fam[0];if(chance(.45+p.rel/200)){p.rel=clamp(p.rel+ri(10,20));hap(4);return pick([`Je zit een middag met ${p.first} aan tafel. Het gesprek is moeilijk, maar het eind is een omhelzing.`,`${p.first} luistert. Aan het eind zegt ${p.g==='v'?'ze':'hij'}: "Ik ben blij dat je terug bent."`])}p.rel=clamp(p.rel-2);return `${p.first} is er nog niet aan toe. "Geef me tijd."`},true,'🫂')})}
+  row(s,{ic:'🪑',t:'Naar een zelfhulpgroep',s:S.crim.zh36&&S.m-S.crim.zh36<=12?'Je gaat elke week':'Mensen die hetzelfde hebben meegemaakt',dis:!!(S.crim.zh36&&S.m-S.crim.zh36<12),on:()=>doAct('Zelfhulpgroep',()=>{S.crim.zh36=S.m;kar(2);hap(3);return pick(['Elke dinsdagavond, koffie uit een thermoskan, een kring stoelen. Je vertelt je verhaal.','Een man die twintig jaar heeft gezeten, vertelt hoe hij het redt. Je schrijft zijn nummer op.'])},true,'🪑')});
+  {const rec=S.crim.rec.filter(r=>!/taakstraf|HALT|schikking/.test(r.w||''));const last=rec.length?Math.max(...rec.map(r=>r.a)):null;row(s,{ic:'📄',t:'Je strafblad',s:`${rec.length} ${rec.length===1?'veroordeling':'veroordelingen'}${last!=null?` · een VOG kun je ${recentRec()?`vanaf je ${last+6}e weer krijgen`:'weer krijgen'}`:''}`,dots:true,on:()=>modal({title:'Je strafblad',em:'📄',cat:'Opnieuw beginnen',text:(rec.length?'Op je strafblad: '+rec.slice(-6).map(r=>`${r.w} (${r.a} jaar)`).join(', ')+'. ':'')+`Banen in de zorg, het onderwijs, beveiliging en bij de overheid vragen een VOG. Die krijg je pas als je vijf jaar niet bent veroordeeld. Voor andere banen helpt het als je eerlijk bent over je verleden.${left>0?` Dit scherm blijft nog ${Math.ceil(left/12)} jaar zichtbaar.`:''}`,choices:[{t:'OK',cls:'go',on:closeModal}]})})}}
+function work36(){S.acts.w36=1;const pool=JOBS.filter(j=>!j.part&&!j.np&&!jobReqs(j).length&&!needVOG(j)&&j.sal[0]<=34&&!/model|acteur|muzik|voetbal|presentator|brandweer|politie|beveil|piloot|soldaat|leraar|docent|verpleeg|zorg|kinder|bank|notaris|douane/.test(j.id));const ch=[];for(const j of pool.sort(()=>R()-.5).slice(0,3))ch.push({t:j.lad[0],ic:jobEm(j.id),s:`${fmt(Math.round(j.sal[0]*1000*(S.cpi||1)))} per jaar · ze weten van je verleden`,on:()=>{closeModal();doAct('Tweede kans',()=>{setJob(j.id,0);hap(6);kar(1);return `Je begint maandag als ${j.lad[0].toLowerCase()}. Je baas zegt: "Wat je gedaan hebt, interesseert me niet. Wat je hier doet wel."`},true,jobEm(j.id))}});
+  if(!ch.length){toast('Er zijn nu geen plekken');return}modal({title:'Werk via de reclassering',em:'🧰',cat:'Opnieuw beginnen',text:'Je reclasseringswerker heeft een lijstje met werkgevers die mensen met een strafblad aannemen.',choices:opts(ch)})}
+postRows=(f=>function(el){const r=f.apply(this,arguments);try{freeRows36(el)}catch(e){}return r})(postRows);
+
+// ---------- 36.3 terugval ----------
+F8.year.push(()=>{if(!S.alive||!free36()||S.m-S.crim.free36<6)return;const [t]=tv36();if(!chance(t/180))return;
+  const exf=living('vriend').filter(p=>p.ex34&&p.rel>=30);const crew=(S.crim.cw&&S.crim.cw.mem||[]).filter(m=>!m.jail&&!m.hide);
+  if(crew.length&&chance(.5))Q.push({id:'j36_crew',c:{}});else if(exf.length)Q.push({id:'j36_exgev',c:{id:pick(exf).id}})});
+E('j36_exgev',{sys:1,need:c=>!inJail()&&!!P(c.id)&&P(c.id).alive,t:'Een oude celmaat',x:c=>{const p=P(c.id);return `${p.first}, die je kent van binnen, staat voor je deur. "Ik zit in de problemen. Mag ik een paar weken bij je slapen? En ik weet nog wel een klus, als je wilt."`},ch:[
+ ['🛋️ Laten logeren, geen klus',c=>{const p=P(c.id);p.rel=clamp(p.rel+8);kar(2);if(postOn()&&chance(.25)){S.crim.post.warn=(S.crim.post.warn||0)+1;return `De reclassering komt langs en ziet ${p.first} op de bank. Omgang met andere ex-gedetineerden mag niet: je krijgt een waarschuwing.`}return `${p.first} slaapt drie weken op je bank en vertrekt met een bedankbriefje.`}],
+ ['💰 Logeren én de klus doen',c=>{const p=P(c.id);p.rel=clamp(p.rel+10);kar(-6);if(chance(.4+(postOn()?.15:0))){Q.push({id:'s_arrest',c:{w:'inbraak',m:ri(12,36),minor:false,fine:0}});return 'Jullie worden opgewacht. Iemand heeft gepraat.'}const g=Math.round(ri(3,12)*1000*(S.cpi||1));if(typeof dirtyIn==='function')dirtyIn(g,1);else cash(g);return `Het lukt. ${fmt(g)} zwart geld. Het oude gevoel is er meteen weer.`}],
+ ['🚪 Nee zeggen',c=>{const p=P(c.id);p.rel=clamp(p.rel-12);kar(3);return `"Ik snap het," zegt ${p.first}. Je kijkt ${p.g==='v'?'haar':'hem'} na tot de hoek van de straat.`}]]});
+E('j36_crew',{sys:1,need:()=>!inJail()&&!!(S.crim.cw&&S.crim.cw.mem||[]).some(m=>!m.jail&&!m.hide),t:'De oude crew',x:()=>{const m=S.crim.cw.mem.find(m=>!m.jail&&!m.hide);const p=typeof cwP==='function'?cwP(m):null;return `${p?p.first:'Iemand van je oude crew'} belt. "We hebben iets groots op het oog. Zonder jou lukt het niet."`},ch:[
+ ['🗺️ Luisteren naar het plan',()=>{kar(-3);return 'Je spreekt af in een snackbar. Het plan klinkt goed. Te goed. Je vindt het in je misdaadscherm, onder Overvallen.'}],
+ ['🙅 Ik ben gestopt',()=>{kar(4);hap(2);const cw=S.crim.cw;for(const m of cw.mem)m.loy=Math.max(0,(m.loy||50)-10);return 'Het blijft even stil. "Jammer, man." Je hangt op en ademt uit.'}]]});
+
+// ---------- 36.4 familie ----------
+E('j36_kind',{sys:1,need:c=>!inJail()&&!!P(c.id)&&P(c.id).alive,t:'Je kind',x:c=>{const k=P(c.id);return `${k.first} is nu ${pAge(k)}. ${k.g==='v'?'Ze':'Hij'} wil je niet zien. "Jij was er gewoon niet."`},ch:[
+ ['✉️ Een brief schrijven',c=>{const k=P(c.id);if(chance(.5)){k.rel=clamp(k.rel+12);return `Na twee weken komt er een berichtje: "Ik heb je brief gelezen." Het is een begin.`}k.rel=clamp(k.rel+3);return 'Er komt geen antwoord. Maar de brief is niet teruggestuurd.'}],
+ ['⏳ Geduld hebben',c=>{const k=P(c.id);k.rel=clamp(k.rel+5);hap(-3);return `Je laat ${k.first} met rust. Via de familie hoor je hoe het gaat.`}],
+ ['🚪 Toch langsgaan',c=>{const k=P(c.id);if(chance(.35)){k.rel=clamp(k.rel+15);hap(6);return `${k.first} doet de deur open en blijft lang staan. Dan zegt ${k.g==='v'?'ze':'hij'}: "Kom maar binnen."`}k.rel=clamp(k.rel-8);hap(-6);return 'De deur gaat niet open.'}]]});
+EVMETA.j36_huis=['Wonen','🏠'];EVMETA.j36_wonen=['Vrij','🏠'];EVMETA.j36_exgev=['Vrij','🚪'];EVMETA.j36_crew=['Misdaad','📞'];EVMETA.j36_kind=['Familie','🧒'];
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
    Toont schermmaten en hulplijnen. De proefstanden A-E zijn weg: stand B staat sinds 11-11-2026 vast in src/pwa/fix.css.
