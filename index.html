@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-2347';
+const APP_VERSION='20261211-0006';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13798,12 +13798,15 @@ function askN42(o){const max=o.max;if(!(max>0)){toast(o.none||'Er kan niemand me
   modal({title:o.title,em:o.em,cat:name41(),text:o.text||'',choices:opts(ns.map(n=>({t:n===1?'1 persoon':`${n} mensen`,s:o.sub(n),on:()=>{closeModal();o.cb(n)}})).concat(top>1?[custom]:[]))})}
 function whereN42(r,n,then){const A=AR42();if(!['dealer','spierballen'].includes(r)||!A.length){then(null);return}
   modal({title:n===1?'Waar gaat hij heen?':'Waar gaan ze heen?',em:'🗺️',cat:name41(),text:'',choices:opts([
-    ...(A.length>1&&n>1?[{t:'🔀 Verdelen over je gebieden',s:'De gebieden met de minste mensen eerst',on:()=>{closeModal();then('spread')}}]:[]),
+    ...(A.length>1&&n>1?[{t:'🔀 Verdelen over je gebieden',s:'Naar verhouding: grote steden en landen krijgen meer',on:()=>{closeModal();then('spread')}}]:[]),
     ...A.slice(0,12).map(a=>({t:`${a.em} ${a.n}`,s:`${(r==='dealer'?dl42(a):sp42(a)).length} ${RPL42[r].toLowerCase()} nu · ${a.kl} klanten`,on:()=>{closeModal();then(a.id)}})),
     {t:'⏳ Nog geen gebied',s:'Wachten op een plek',on:()=>{closeModal();then(null)}}])})}
-// mensen eerlijk verdelen: steeds naar het gebied met de minste van deze rol
-function spread42(list,r){const A=AR42();if(!A.length||!list.length)return;const LD=LD42();const cnt={};for(const a of A)cnt[a.id]=LD.filter(e=>rol42(e)===r&&e.m.ar===a.id&&!list.includes(e)).length;
-  for(const e of list){let best=A[0];for(const a of A)if(cnt[a.id]<cnt[best.id])best=a;e.m.ar=best.id;cnt[best.id]++}}
+// mensen verdelen naar verhouding: steeds naar het gebied dat het verst onder zijn behoefte zit (dealers: wat nodig is voor het
+// maximum aan klanten; spierballen: naar de grootte), zodat een heel land meer mensen krijgt dan één wijk
+function spread42(list,r){const A=AR42();if(!A.length||!list.length)return;const LD=LD42();const ids=new Set(list.map(e=>e.p.id));const cnt={},need={};
+  for(const a of A){cnt[a.id]=0;need[a.id]=r==='dealer'?Math.max(1,Math.ceil(cap42(a)/15)):Math.max(1,(a.sz||5)*((typeof ACAP42!=='undefined'&&ACAP42[a.k])||1))}
+  for(const e of LD)if(rol42(e)===r&&e.m.ar&&cnt[e.m.ar]!=null&&!ids.has(e.p.id))cnt[e.m.ar]++;
+  for(const e of list){let best=A[0];for(const a of A)if(cnt[a.id]/need[a.id]<cnt[best.id]/need[best.id])best=a;e.m.ar=best.id;cnt[best.id]++}}
 function hireDo42(src,r,n,where){const fee=src==='prof'?cpiK(10000):0;
   if(r==='loper'){const d=S.crim.dr;n=Math.min(n,Math.max(0,5-((d&&d.run)||0)));if(!d||!n)return 'Je hebt al 5 lopers.';d.run=(d.run||0)+n;syncRun42();S.acts.h42=(S.acts.h42||0)+n;
     if(n===1){const e=LD42().filter(x=>x.k==='eigen'&&rol42(x)==='loper').pop();return `${e?e.p.first:'Een jongen uit de buurt'} gaat voor je lopen. Hij is jong en wil snel geld.`}
@@ -13856,14 +13859,17 @@ sheetMen41=function(el){mig42();const LD=LD42();if(LD.length<=15)return men0_42(
     row(s,{ic:'💼',t:'Profs',s:why||`Duur, goed in hun vak · ${fmt(cpiK(10000))} per persoon om te beginnen`,dis:!!why||inJail(),dots:true,on:()=>hire42('prof')})}
   {const s=sec(el,'');const cw=CW();row(s,{ic:(cw&&cw.em)||'🦅',t:cw?cw.n:'Vaste crew',s:cw?`${cw.mem.length} leden voor overvallen`:'Kies je ploeg voor overvallen uit je leden',on:()=>openSheet(cw?cw.n:'Vaste crew',sheetCrew,true)})}};
 const PG42={};
+// hoeveel dealers je gebieden samen kunnen gebruiken (elke dealer bedient zo'n 15 klanten)
+function needTxt42(n){const A=AR42();if(!A.length)return '';const need=A.reduce((s,a)=>s+Math.ceil(cap42(a)/15),0);if(n<=need)return `<div class="muted" style="margin-top:6px">Je gebieden kunnen samen zo'n ${need.toLocaleString('nl-NL')} dealers gebruiken.</div>`;
+  return `<div class="muted" style="margin-top:6px">⚠️ Je gebieden kunnen samen zo'n ${need.toLocaleString('nl-NL')} dealers gebruiken. De andere ${(n-need).toLocaleString('nl-NL')} verdienen niets, maar kosten wel loon. Open meer steden of landen, of ontsla er een deel.</div>`}
 function sheetRole42(el,r){mig42();const R=R42[r];const L_=LD42().filter(e=>rol42(e)===r).sort((a,b)=>(vast42(a)?1:0)-(vast42(b)?1:0)||loy42(b)-loy42(a));
   const pay=L_.filter(e=>e.k!=='fam').reduce((s,e)=>s+(e.m.sal||0),0),avg=L_.length?Math.round(L_.reduce((s,e)=>s+loy42(e),0)/L_.length):0;
-  card(el,`<h3>${R[0]} ${RPL42[r]} · ${L_.length}</h3><span class="muted">${he(R[2])}${pay?` · lonen ${fmt(pay)} per jaar`:''}${L_.length?` · trouw ${avg}%`:''}</span>`);
+  card(el,`<h3>${R[0]} ${RPL42[r]} · ${L_.length}</h3><span class="muted">${he(R[2])}${pay?` · lonen ${fmt(pay)} per jaar`:''}${L_.length?` · trouw ${avg}%`:''}</span>${r==='dealer'?needTxt42(L_.length):''}`);
   {const s=sec(el,'Iedereen tegelijk');const st=['dealer','loper','spierballen','chauffeur'].includes(r);
     if(r!=='lt')row(s,{ic:'➕',t:`${RPL42[r]} aannemen`,s:inJail()?'Niet vanuit de cel':room42()<=0?'Vol: klim op de ladder voor meer plek':st?'Van de straat of profs, zoveel als je wilt':'Profs, zoveel als je wilt',dis:inJail()||room42()<=0,dots:true,on:()=>{if(!st){hire42('prof',r);return}
       modal({title:`${RPL42[r]} aannemen`,em:R[0],cat:name41(),text:'',choices:opts([{t:'🧢 Van de straat',s:'Goedkoop en onervaren',on:()=>{closeModal();hire42('straat',r)}},{t:'💼 Profs',s:`${fmt(cpiK(10000))} per persoon om te beginnen · goed in hun vak`,on:()=>{closeModal();hire42('prof',r)}}])})}});
     else row(s,{ic:'⭐',t:'Een luitenant maken',s:'Tik op een lid en kies "Een andere rol", of kies een luitenant in een gebied',dis:true});
-    if(['dealer','spierballen'].includes(r)&&AR42().length){const fr=L_.filter(e=>!e.m.ar&&!vast42(e));row(s,{ic:'🔀',t:'Verdelen over je gebieden',s:fr.length?`${fr.length} ${fr.length===1?'wacht':'wachten'} nog op een plek`:'Iedereen heeft al een gebied',dis:!fr.length,on:()=>{spread42(fr,r);toast(`${fr.length} ${fr.length===1?R[1].toLowerCase():RPL42[r].toLowerCase()} verdeeld over je gebieden`);refreshSheet()}})}
+    if(['dealer','spierballen'].includes(r)&&AR42().length){const fr=L_.filter(e=>!e.m.ar&&!vast42(e));row(s,{ic:'🔀',t:'Verdelen over je gebieden',s:fr.length?`${fr.length} ${fr.length===1?'wacht':'wachten'} nog op een plek · naar verhouding`:'Iedereen heeft al een gebied',dis:!fr.length,on:()=>{spread42(fr,r);toast(`${fr.length} ${fr.length===1?R[1].toLowerCase():RPL42[r].toLowerCase()} verdeeld over je gebieden`);refreshSheet()}})}
     const paid=L_.filter(e=>e.k!=='fam'&&!vast42(e));if(paid.length>1){const up=e=>Math.round(Math.max(e.m.sal||0,cpiK(8000))*.25);const raise=paid.reduce((s,e)=>s+up(e),0);
       row(s,{ic:'💶',t:'Iedereen opslag',s:`${fmt(raise)} per jaar erbij · trouw omhoog`,dots:true,on:()=>ask('Iedereen opslag?',`Al je ${RPL42[r].toLowerCase()} krijgen 25% meer. Dat kost ${fmt(raise)} per jaar extra.`,'Opslag geven',()=>{for(const e of paid){e.m.sal=(e.m.sal||0)+up(e);loyAdd42(e,15)}toast(`${paid.length} ${RPL42[r].toLowerCase()} krijgen opslag`);refreshSheet()},'go','💶')})}
     if(L_.some(e=>e.k!=='fam'))row(s,{ic:'🚪',t:'Mensen ontslaan',s:'De minst trouwe gaan eerst',dots:true,on:()=>fireN42(r)})}
@@ -14366,6 +14372,64 @@ storeFull=function(e){console.warn('opslag',e);if(LSFULL)return;LSFULL=true;
 {const boot0=boot;boot=function(d){let done=false;const go=()=>{if(done)return;done=true;boot0(d)};
   const t=setTimeout(go,12000);
   idbInit44().then(p=>{clearTimeout(t);if(p&&!done)fin44(p);go()},e=>{clearTimeout(t);try{errLog(e,'opgevangen')}catch(x){}go()})}}
+/* ================= FASE 45: verder als je opvolger, met je hele organisatie (vraag Thijmen 11 dec) =================
+   "Ik heb mijn kind aangesteld als opvolger, ik ga dood, ga verder als kind, en mijn hele kartel is weg."
+   Fase 39 nam alleen de oude onderdelen mee (bende, straathandel, crew, netwerk, zwart geld). Nu gaat ook mee: je organisatie
+   (naam, trede, steden en landen, leden en luitenants), je wijken, je smokkelroutes, gokhallen en beschermgeld, en het kartel
+   (politici, compounds, leger, vloot). Ook als je kind alleen opvolger van de bende was (en niet van de familiezaak).
+   Wie al verder speelde en zijn kartel kwijt was: één keer een pop-up bij het openen om het terug te zetten (k45_erf). */
+
+F8.inherit.push((old,n,ch,age)=>{const oc=old.crim;if(!oc||!ch)return;const OF=oc.fam39;const f39=!!(OF&&(OF.succ===ch.id||OF.m&&OF.m[ch.id]));
+  const heir=(OF&&OF.succ===ch.id)||(oc.org&&oc.org.succ===ch.id);if(!heir)return;const nc=n.crim;const J=o=>o?JSON.parse(JSON.stringify(o)):o;
+  // was je kind alleen opvolger van de bende, dan deed fase 39 niets: eerst de basis
+  if(!f39){nc.cr=J(oc.cr);if(nc.cr)nc.cr.rep=Math.round((nc.cr.rep||0)*.6);if(oc.org){nc.org=J(oc.org);nc.org.mem=(nc.org.mem||[]).filter(m=>m.id!==ch.id&&!m.fam39m);nc.org.succ=null}
+    if(oc.cw)nc.cw=J(oc.cw);if(oc.net38)nc.net38=J(oc.net38).filter(x=>!x.out);nc.dirty=Math.round((oc.dirty||0)*.8);nc.heir39=old.p.first}
+  if(oc.org&&!nc.org){nc.org=J(oc.org);nc.org.mem=(nc.org.mem||[]).filter(m=>m.id!==ch.id&&!m.fam39m);nc.org.succ=null}
+  if(oc.dr&&!nc.dr){nc.dr=J(oc.dr);nc.dr.debt=0}
+  if(oc.org41){const g=nc.org41=J(oc.org41);if(Array.isArray(g.pp))g.pp=g.pp.filter(p=>p.id!==ch.id);if(g.ext)delete g.ext[ch.id];for(const a of g.ar||[])if(a.lt===ch.id)a.lt=null}
+  if(oc.g29)nc.g29=J(oc.g29);if(oc.emp40)nc.emp40=J(oc.emp40);if(oc.ww)nc.ww=J(oc.ww);
+  if(oc.k43){const K=nc.k43=J(oc.k43);K.ux=null;K.gez=0;K.aan=Math.round((K.aan||0)*.6);delete K.mo;K.st={a:-1,inv:0,opg:0,besl:0};for(const x of K.pol||[])if(!x.out)x.band=Math.round(x.band*.8)}
+  nc.erf45=1;
+  const nm=(nc.org41&&nc.org41.n)||(nc.org&&nc.org.name);if(nc.org41||nc.k43)L(`Je neemt ${nm||'de organisatie'} over: de trede, de gebieden, de routes${nc.k43?' en het kartel':''}.`,'big')});
+
+// ---------- je kartel terugzetten (wie al verder speelde voordat dit gerepareerd was) ----------
+const erfOk45=()=>!!(S&&S.alive&&!S.done&&(S.gen||1)>=2&&S.crim&&!S.crim.erf45&&S.crim.heir39&&S.crim.org&&S.crim.org.type==='bende'&&Array.isArray(S.crim.org.mem)&&S.crim.org.mem.length>=30&&!(S.crim.org41&&S.crim.org41.lvl>=4));
+function erfApply45(cities,lands,nr,nc){const C=S.crim,o=C.org;
+  const O=C.org41||(C.org41={n:null,em:pick(EM41),lvl:0,y0:year(),om:0,kl:{}});O.n=O.n||o.name;O.lvl=4;if(!Array.isArray(O.ar))O.ar=[];
+  mig42();
+  for(const c of cities)if(!AR42().some(a=>a.k==='stad'&&a.n===c))AR42().push(mkAr42('stad',c,'🏙️',{cc:S.p.country,rv:newRv42(),pol:30,gr:50,kl:ri(60,120)}));
+  for(const cc of lands)if(!AR42().some(a=>a.k==='land'&&a.cc===cc))AR42().push(mkAr42('land',COUNTRIES[cc].n,flagOf(cc),{cc,rv:newRv42(true),pol:30,gr:55,kl:ri(150,300),dr:['coke']}));
+  // de oude gebieden bestaan niet meer: iedereen opnieuw verdelen, eerst een luitenant per gebied
+  const ids=new Set(AR42().map(a=>a.id));for(const e of LD42())if(e.m.ar&&!ids.has(e.m.ar))e.m.ar=null;
+  for(const a of AR42()){if(a.lt&&lt42(a))continue;a.lt=null;const LD=LD42();const e=LD.filter(x=>rol42(x)==='lt'&&!vast42(x)&&!AR42().some(b=>b.lt===x.p.id))[0]||LD.filter(x=>x.k==='eigen'&&rol42(x)==='dealer'&&!vast42(x)&&!AR42().some(b=>b.lt===x.p.id)).sort((x,y)=>loy42(y)-loy42(x))[0];
+    if(e){if(rol42(e)!=='lt')setRole42(e,'lt');a.lt=e.p.id;e.m.ar=a.id}}
+  for(const r of ['dealer','spierballen'])spread42(LD42().filter(e=>rol42(e)===r&&!e.m.ar&&!vast42(e)),r);
+  const E_=EMP();for(let i=E_.rt.length;i<nr;i++)E_.rt.push({id:uid(),w:'container',l:i%2?'hasj':'coke',port:PORT40[S.p.country]||'de haven',ins:0,v:0,stil:0,y:year(),keep:0});
+  const K=K43();K.intro=1;const where=[S.p.country].concat(lands);
+  for(let i=K.cp.length;i<nc;i++){const cc=where[i%where.length];const used=K.cp.map(c=>c.city);const pool=(COUNTRIES[cc].cities||['het platteland']).filter(c=>!used.includes(c));const city=pick(pool.length?pool:(COUNTRIES[cc].cities||['het platteland']));
+    K.cp.push({id:uid(),cc,city,n:cpName43(cc,city),em:cpEm43(cc),b:{muur:1},y:year(),inv:cpPrice43(cc)})}
+  polEns43();C.erf45=1;const n=LD42().length;
+  MS(`Zette ${O.n} weer op de kaart als kartel`,1);
+  return `${O.n} is weer een kartel en jij bent de kartelbaas. ${AR42().length} gebieden, ${n.toLocaleString('nl-NL')} leden, ${AR42().filter(a=>a.lt).length} luitenants${nr?`, ${nr} ${nr===1?'smokkelroute':'smokkelroutes'}`:''}${nc?` en ${nc} ${nc===1?'compound':'compounds'}`:''}. Je leden zijn over je gebieden verdeeld.`}
+function erfPick45(){const own=S.p.country;const cities=((COUNTRIES[own]||{}).cities||[]).filter(c=>c!==S.p.city);const lands=Object.keys(COUNTRIES).filter(cc=>cc!==own);
+  const sel={c:new Set(),l:new Set(),r:0,k:0};
+  const chip=(k,v,t)=>`<button type="button" data-k="${k}" data-v="${he(v)}" aria-pressed="false" style="min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid #dbe6f1;background:#fff;color:#1f2a3c;font-weight:800;font-family:inherit;font-size:14px">${t}</button>`;
+  const box=(h,inner)=>`<div style="text-align:left;margin:10px 0 4px;font-weight:800">${h}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${inner}</div>`;
+  modal({title:'Wat had je?',em:'👑',cat:'Je erfenis',text:'Tik aan wat bij je kartel hoorde. Je kunt later altijd nog meer openen.',
+    html:box(`🏙️ Steden naast ${he(S.p.city)} (hooguit 8)`,cities.map(c=>chip('c',c,he(c))).join(''))+box('🌍 Landen (hooguit 4)',lands.map(cc=>chip('l',cc,`${flagOf(cc)} ${he(COUNTRIES[cc].n)}`)).join(''))+box('🚢 Smokkelroutes',[0,1,2,3,4].map(n=>chip('r',n,String(n))).join(''))+box('🏰 Compounds',[0,1,2,3,4].map(n=>chip('k',n,String(n))).join('')),
+    choices:[{t:'Terugzetten',cls:'go',on:()=>{closeModal();doAct('Je erfenis',()=>erfApply45([...sel.c],[...sel.l],sel.r,sel.k),true,'👑')}},{t:'Annuleren',cls:'ghost',on:closeModal}],
+    after:()=>{const paint=b=>{const on=b.getAttribute('aria-pressed')==='true';b.style.background=on?'#2b9cf2':'#fff';b.style.color=on?'#fff':'#1f2a3c';b.style.borderColor=on?'#2b9cf2':'#dbe6f1'};
+      const all=[...document.querySelectorAll('#modal [data-k]')];const one=k=>all.filter(b=>b.dataset.k===k);for(const k of ['r','k']){const b=one(k)[0];if(b){b.setAttribute('aria-pressed','true');paint(b)}}
+      for(const b of all)b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
+        if(k==='c'||k==='l'){const set=k==='c'?sel.c:sel.l,max=k==='c'?8:4;if(set.has(v))set.delete(v);else{if(set.size>=max){toast(`Hooguit ${max}`);return}set.add(v)}b.setAttribute('aria-pressed',set.has(v)?'true':'false');paint(b)}
+        else{sel[k]=+v;for(const x of one(k)){x.setAttribute('aria-pressed',x===b?'true':'false');paint(x)}}}}})}
+E('k45_erf',{sys:1,need:()=>erfOk45(),t:'Je erfenis',x:()=>{const o=S.crim.org;return `Toen je ${S.crim.heir39} opvolgde, ging alleen ${o.name} mee: ${o.mem.length.toLocaleString('nl-NL')} leden, maar niet de trede, de steden en landen, de routes en het kartel. Zal ik dat terugzetten? Jij wordt weer kartelbaas.`},ch:[
+ ['👑 Ja, terugzetten',()=>({go:erfPick45})],
+ ['🙅 Nee, ik begin opnieuw',()=>{S.crim.erf45=1;return `Prima. ${S.crim.org.name} blijft zoals hij is, en jij bouwt het zelf weer op.`}]]});
+EVMETA.k45_erf=['Je erfenis','👑'];
+loadLife=(f=>function(){const r=f.apply(this,arguments);setTimeout(()=>{try{if(erfOk45()&&!Q.some(q=>q.id==='k45_erf')&&$('#modal').hidden&&curScreen==='game'){Q.unshift({id:'k45_erf',c:{}});processQ()}}catch(e){errLog(e,'opgevangen')}},500);return r})(loadLife);
+// leden die nog naar een gebied wijzen dat niet meer bestaat (bijv. uit het leven van je ouder): weer "zonder gebied", zodat je ze kunt verdelen
+mig42=(f=>function(){const r=f.apply(this,arguments);try{if(S&&S.crim&&S.crim.org41){const ids=new Set(AR42().map(a=>a.id));for(const e of LD42())if(e.m.ar&&!ids.has(e.m.ar))e.m.ar=null}}catch(e){}return r})(mig42);
 /* @@END extra */
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
