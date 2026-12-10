@@ -82,7 +82,7 @@ E('e40_buitenland',{sys:1,need:c=>EMP().ab.some(a=>a.cc===c.cc&&a.st==='actief')
 
 // ---------- 40.5 de jaarhaak ----------
 F8.year.push(()=>{if(!S.alive||!S.crim.emp40)return;const E_=EMP();const y={rt:0,gk:0,bg:0,ab:0};const sp=S.crim.fam39&&S.crim.fam39.succ&&P(S.crim.fam39.succ);const jl=inJail();const mul=jl?(sp&&sp.alive?.6:.25):1;
-  for(const r of E_.rt){if(r.stil>=year())continue;const W=WAY40[r.w],G=LAD40[r.l];if(!jl&&chance(rtRisk40(r))&&!Q.some(q=>/^e40_/.test(q.id))){Q.push({id:'e40_vangst',c:{id:r.id}});continue}const v=cpiK(ri(W[3][0],W[3][1])*1000*G[3]);const kp=(DRUG27[r.l]&&S.crim.dr&&S.crim.dr.on)?(r.keep||0)/100:0;y.rt+=Math.round(v*(1-kp));if(kp){const d=D27(),gp=DRUG27[r.l][3]*1.1*(S.cpi||1),u=Math.round(v*kp/gp);d.inv[r.l]=(d.inv[r.l]||0)+u;d.q[r.l]=Math.max(d.q[r.l]||0,80);y.kg=(y.kg||0)+u}}
+  for(const r of E_.rt){if(r.stil>=year())continue;const W=WAY40[r.w],G=LAD40[r.l];if(!jl&&chance(rtRisk40(r))&&!Q.some(q=>/^e40_/.test(q.id))){Q.push({id:'e40_vangst',c:{id:r.id}});continue}const v=cpiK(ri(W[3][0],W[3][1])*1000*G[3]);const kp=(DRUG27[r.l]&&((S.crim.dr&&S.crim.dr.on)||(typeof useStock42==='function'&&useStock42())))?(r.keep||0)/100:0;y.rt+=Math.round(v*(1-kp));if(kp){const d=D27(),gp=DRUG27[r.l][3]*1.1*(S.cpi||1),u=Math.round(v*kp/gp);d.inv[r.l]=(d.inv[r.l]||0)+u;d.q[r.l]=Math.max(d.q[r.l]||0,80);y.kg=(y.kg||0)+u}}
   for(const g of E_.gk){if(g.dicht>=year())continue;const T=GOK40[g.k];y.gk+=cpiK(ri(T[3][0],T[3][1])*1000);if(!jl&&chance(T[4]*(hasNet('wethouder')?.5:1))&&!Q.some(q=>/^e40_/.test(q.id)))Q.push({id:'e40_gokinval',c:{id:g.id}})}
   for(const z of E_.bg)if(z.st==='betaalt')y.bg+=z.pay;
   for(const a of E_.ab)if(a.st==='actief')y.ab+=cpiK(ri(200,600)*1000);
