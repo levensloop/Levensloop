@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261211-0023';
+const APP_VERSION='20261211-0026';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -14570,7 +14570,13 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
   if(!('serviceWorker' in navigator))return;
   let want=false,reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!want||reloading)return;reloading=true;location.reload()});
   const bar=(w)=>{if(document.getElementById('pwa-bar'))return;const b=document.createElement('button');b.id='pwa-bar';b.textContent='✨ Nieuwe versie · tik om bij te werken';
-    b.onclick=()=>{want=true;b.textContent='Even geduld…';try{if(typeof saveLife==='function')saveLife()}catch(e){}w.postMessage('skip')};document.body.appendChild(b)};
+    b.onclick=async()=>{want=true;b.textContent='Even geduld…';try{if(typeof saveLife==='function')saveLife()}catch(e){}
+      // altijd de versie die nú klaarstaat (na een paar snelle updates is de oude al vervangen en reageert die niet meer)
+      let ww=null;try{const r=await navigator.serviceWorker.getRegistration();if(r){if(!r.waiting&&!r.installing){try{await r.update()}catch(e){}}ww=r.waiting||r.installing||null}}catch(e){}
+      try{(ww||w).postMessage('skip')}catch(e){}
+      if(ww&&ww.state==='installing')ww.addEventListener('statechange',()=>{if(ww.state==='installed')ww.postMessage('skip')});
+      // lukt het niet binnen 6 seconden: gewoon opnieuw laden (dan staat de balk er zo nodig weer, met de goede versie)
+      setTimeout(()=>{if(!reloading){reloading=true;location.reload()}},6000)};document.body.appendChild(b)};
   navigator.serviceWorker.register('sw.js').then(reg=>{
     if(reg.waiting&&navigator.serviceWorker.controller)bar(reg.waiting);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)bar(w)})});
