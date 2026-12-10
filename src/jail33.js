@@ -60,15 +60,12 @@ function sheetRitme(el){const J=prisonPeople(S.crim.jail);const r=rit33(J);
 function sheetJur(el){const J=prisonPeople(S.crim.jail);const k=J.kort||[];const tot=k.reduce((a,x)=>a+x.m,0);
   card(el,`<h3>⚖️ Je straf</h3>${kv([['Vonnis',`${Math.round(J.total/12*10)/10} jaar${J.w33?` voor ${he(J.w33)}`:''}`],['Nog te gaan',yrs33(J.left)],['Uitgezeten',`${Math.round((J.total-J.left)/Math.max(1,J.total)*100)}%`]])}${k.length?`<div style="margin-top:8px">${k.slice(-6).map(x=>`<div class="stat"><span>${x.m<0?'📉':'📈'} ${he(x.w)}</span><span></span><span class="v" style="color:${x.m<0?'var(--good)':'var(--bad)'}">${x.m<0?'−':'+'}${Math.abs(x.m)} mnd</span></div>`).join('')}</div><span class="muted">Totaal ${tot<=0?'eraf':'erbij'}: ${Math.abs(tot)} maanden.</span>`:'<span class="muted">Goed gedrag, werk en een opleiding geven elk jaar strafkorting. Vechten en smokkelen geven extra straf.</span>'}`);
   jailPart(el,'jur')}
-function sheetMens(el){const J=prisonPeople(S.crim.jail);const cg=cell33(J);
-  if(cg)card(el,`<h3>🛏️ Je celgenoot</h3><b>${he(cg.first)} (${pAge(cg)})</b><br><span class="muted">Zit voor ${he(cg.w||'iets')}${cg.gang?' · '+he(cg.gang):''} · band ${Math.round(cg.rel)}%</span>`);
-  jailPart(el,'mens');const s=sec(el,'Buiten');row(s,{ic:'🫂',t:'Familie en vrienden',s:'Iedereen buiten de muren',dots:true,on:()=>openSheet('Relaties',sheetRel,true)})}
 function sheetPlan(el){card(el,`<h3>🗺️ Plannen</h3><span class="muted">Bende, handel, ruzie, ontsnappen. Alles wat je hier doet kan je straf verlengen.</span>`);jailPart(el,'plan');
   const s=sec(el,'Buiten');row(s,{ic:'💰',t:'Je bezit',s:'Wat je buiten nog hebt',dots:true,on:()=>openSheet('Bezit',sheetAssets,true)})}
 
 // ---------- 33.1 het dashboard ----------
 const yrs33=m=>m>=12?`${Math.floor(m/12)} jaar${m%12?' en '+m%12+' maanden':''}`:`${Math.max(0,m)} ${m===1?'maand':'maanden'}`;
-function cell33(J){prisonPeople(J);let cg=J.ppl.find(p=>p.id===J.cg);if(!cg&&J.ppl.length){cg=J.ppl[0];J.cg=cg.id}return cg}
+function cell33(J){prisonPeople(J);let cg=J.ppl.find(p=>p.id===J.cg);if(!cg&&J.ppl.length){cg=J.ppl.find(p=>!p.foe)||J.ppl[0];J.cg=cg.id}if(cg&&typeof cgK34==='function')cgK34(cg);return cg}
 function dash33(){let d=$('#jdash');if(!d){d=document.createElement('div');d.id='jdash';d.className='scroll gut';$('#log').after(d);const b=document.createElement('button');b.id='jback';b.className='jbtn';b.textContent='🛏️ Terug naar je cel';b.onclick=()=>{$('#scr-game').classList.remove('jlog')};$('#scr-game').appendChild(b)}
   const J=prisonPeople(S.crim.jail),T=PTYPE[J.type]||PTYPE.gesloten;J.resp=clamp(Math.round(J.resp??10));J.gb=clamp(Math.round(J.gb??50));if(!J.cel33)J.cel33=`afdeling ${pick(['A','B','C','D','E'])} · cel ${ri(101,348)}`;
   const pct=Math.round((J.total-J.left)/Math.max(1,J.total)*100);const vi=J.gb>=60&&J.type!=='zwaar'?Math.max(0,Math.ceil(J.total/3)-0):0;const early=vi&&J.left>J.total/3?yrs33(Math.round(J.left-J.total/3)):'';
@@ -78,7 +75,7 @@ function dash33(){let d=$('#jdash');if(!d){d=document.createElement('div');d.id=
     <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:800"><span>Nog ${yrs33(J.left)}</span><span class="muted">${pct}% uitgezeten</span></div><div class="jbar"><em style="width:${pct}%"></em></div>
     <div class="muted" style="font-size:12px;margin-top:6px">${early?`Met goed gedrag misschien ${early} eerder vrij (voorwaardelijke vrijlating).`:J.type==='zwaar'?'Vanuit zwaarbeveiligd kom je niet eerder vrij.':'Gedraag je goed (60%+) om eerder vrij te komen.'}</div></div>
     <div class="jmeters">${m('💪 Respect',J.resp,'#e8962e')}${m('😇 Gedrag',J.gb,col(J.gb))}${m('❤️ Gezondheid',S.st.health,col(S.st.health))}${m('🙂 Geluk',S.st.happy,col(S.st.happy))}</div>
-    ${cg?`<div class="jc"><button class="jrow" id="j-cg"><div class="jface">${faceOf(cg)}</div><div style="flex:1;min-width:0"><h4>JE CELGENOOT</h4><div style="font-weight:800">${he(cg.first)} (${pAge(cg)}) · zit voor ${he(cg.w||'iets')}</div><div class="muted" style="font-size:12px">Band ${Math.round(cg.rel)}%${cg.gang?' · '+he(cg.gang):''}</div></div></button></div>`:''}
+    ${cg?`<div class="jc"><button class="jrow" id="j-cg"><div class="jface">${faceOf(cg)}</div><div style="flex:1;min-width:0"><h4>JE CELGENOOT${typeof CG34!=='undefined'&&CG34[cg.k34]?' · '+CG34[cg.k34][1].toUpperCase():''}</h4><div style="font-weight:800">${he(cg.first)} (${pAge(cg)}) · zit voor ${he(cg.w||'iets')}</div><div class="muted" style="font-size:12px">Band ${Math.round(cg.rel)}%${cg.gang?' · '+he(cg.gang):''}</div></div></button></div>`:''}
     <div class="jc"><h4>JE DAGRITME DIT JAAR</h4><div class="jchips">${Object.entries(RIT33).map(([k,[e,n]])=>`<button class="jchip${r.includes(k)?' on':''}" data-rit="${k}">${e} ${n}</button>`).join('')}</div><div class="muted" style="font-size:12px;margin-top:6px">Kies er twee: dat doe je het hele jaar.</div></div>
     ${prev.length?`<div class="jc jlog"><h4>${prev.some(e=>e.a===ageY())?'DIT JAAR':'VORIG JAAR'}</h4>${prev.map(e=>`<p class="${e.c||''}">${he(e.t)}</p>`).join('')}</div>`:''}
     <button class="jbtn" id="j-log">📜 Het hele logboek</button>`;
