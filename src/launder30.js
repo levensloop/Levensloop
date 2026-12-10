@@ -1,0 +1,53 @@
+/* ================= FASE 30: witwassen via bedrijven =================
+   30.1 via je eigen bedrijf: omzet opblazen, met een grens per jaar die past bij het bedrijf (cashbedrijven meer); je betaalt er belasting over
+   30.2 crypto: in twee stappen (kopen en later uitbetalen), met koersrisico
+   30.3 vastgoed: een pand kopen met zwart geld en na een jaar of meer schoon verkopen
+   30.4 kunst: anoniem kopen op een veiling en na twee jaar of meer schoon verkopen
+   30.5 verdenking (S.crim.ww.v): elke wasbeurt telt; de belastingdienst of de FIOD kan een onderzoek starten (w30_onderzoek) met beslag op je bezit
+   Oude manieren (casino, een witwasser inhuren, contant uitgeven) blijven bestaan. */
+const CASHBIZ=['foodtruck','restaurant','cafe','kapsalon','nachtclub','bakkerij','garage','schoonmaak','sportschool','hotel','brouwerij'];
+function WW(){const c=S.crim;const w=c.ww||(c.ww={v:0,cry:0,vg:[],art:[],tot:0});w.vg=w.vg||[];w.art=w.art||[];return w}
+const wwLim=b=>Math.round((b.rev||0)*(CASHBIZ.includes(b.type)?.35:.12));
+const wwUsed=b=>S.acts['ww'+b.id]||0;
+function wwSusp(n,why){const w=WW();w.v=clamp(Math.round(w.v+n));if(w.v>=100&&!S.flags.ww30q){S.flags.ww30q=year();Q.push({id:'w30_onderzoek',c:{why:why||''}})}}
+const ART30=[['Een abstract doek van een onbekende Belg','🖼️'],['Een bronzen beeld','🗿'],['Een vroege zeefdruk','🎨'],['Een Chinese vaas','🏺'],['Een foto van een beroemde fotograaf','📷'],['Een landschap uit de Gouden Eeuw','🌄']];
+// het nieuwe witwasscherm
+sheetLaunder=function(el){const d=Math.round(S.crim.dirty||0),w=WW();const cp=S.cpi||1;
+  card(el,`<h3>🧼 Witwassen</h3>${kv([['Zwart geld',fmt(d)],['Al witgewassen',fmt(w.tot)],...(w.cry?[['In crypto',fmt(w.cry)]]:[]),...(w.vg.length?[['In vastgoed',fmt(w.vg.reduce((a,x)=>a+x.v,0))]]:[]),...(w.art.length?[['In kunst',fmt(w.art.reduce((a,x)=>a+x.v,0))]]:[])])}<div class="stat"><span>Verdenking bij de FIOD</span><span></span><span class="v">${w.v}%</span>${bar(w.v,w.v>70?'var(--bad)':w.v>35?'var(--warn)':'var(--good)')}</div><span class="muted">Zwart geld kun je niet zomaar uitgeven. Elke manier van witwassen kost geld en wekt verdenking. Hoe hoger de verdenking, hoe groter de kans op een onderzoek met beslag op alles wat je hebt.</span>`);
+  // 30.1 bedrijven
+  const sb=sec(el,'Via je eigen bedrijf');if(!S.biz.length)row(sb,{ic:'🏢',t:'Je hebt geen bedrijf',s:'Een eigen zaak is de beste wasmachine. Begin er een via Werk.',dis:true});
+  for(const b of S.biz){const lim=wwLim(b),used=wwUsed(b),left=Math.max(0,lim-used);const cash_=CASHBIZ.includes(b.type);
+    row(sb,{ic:(typeof BIZEM!=='undefined'&&BIZEM[b.type])||'🏢',t:b.name,s:`${cash_?'Veel contante klanten: ':''}nog ${fmt(left)} dit jaar · je betaalt 25% belasting`,dis:!left||d<100,dots:true,on:()=>amountModal(`Omzet opblazen: ${b.name}`,Math.min(d,left),x=>doAct('Witwassen',()=>{x=Math.round(x);S.crim.dirty-=x;S.acts['ww'+b.id]=used+x;S.crim.dirtyWash=(S.crim.dirtyWash||0)+x;const got=Math.round(x*.75);cash(got);w.tot+=got;
+      const share=(used+x)/Math.max(1,lim);wwSusp((share>.6?14:7)*x/Math.max(1,lim)*(cash_?1:1.4),'bedrijf');skUp(['kraak'],1);
+      return `${pick(['Op papier eten er ineens veel meer mensen bij je.','De kassa draait overuren, al zien de buren niet meer klanten.','Je boekhouder vraagt niets. Je betaalt hem ook goed.'])} ${fmt(x)} zwart geld wordt ${fmt(got)} schoon geld, na belasting.${share>.6?' Het valt wel op hoe goed het ineens gaat.':''}`},true,'🏢'))})}
+  // 30.2 crypto
+  const sc=sec(el,'Crypto');
+  row(sc,{ic:'🪙',t:'Crypto kopen met contant geld',s:'Via een handelaar die geen vragen stelt · 10% kosten',dis:d<1000,dots:true,on:()=>amountModal('Crypto kopen',d,x=>doAct('Crypto',()=>{x=Math.round(x);S.crim.dirty-=x;w.cry+=Math.round(x*.9);wwSusp(3+x/40000/cp,'crypto');return `In een hotellobby geef je een tas met ${fmt(x)}. Op je telefoon verschijnt ${fmt(Math.round(x*.9))} aan munten.`},true,'🪙'))});
+  row(sc,{ic:'🏦',t:'Crypto uitbetalen op je bankrekening',s:w.cry?`Waarde ${fmt(w.cry)}, maar de koers schommelt · 5% kosten`:'Je hebt geen crypto',dis:!w.cry,dots:true,on:()=>doAct('Crypto',()=>{const f=.7+R()*.6;const got=Math.round(w.cry*f*.95);if(chance(.05+w.cry/2e6/cp)){const c=w.cry;w.cry=0;wwSusp(40,'crypto');return `Het handelsplatform blokkeert je rekening en vraagt waar ${fmt(c)} aan crypto vandaan komt. Je geld is bevroren en de FIOD is ingelicht.`}
+    w.cry=0;cash(got);w.tot+=got;wwSusp(4,'crypto');return `De koers ${f>=1?'staat gunstig':'zit tegen'}. Je krijgt ${fmt(got)} op je rekening. Op papier: slim belegd.`},true,'🏦')});
+  // 30.3 vastgoed
+  const sv=sec(el,'Vastgoed');const vmin=Math.round(60000*cp);
+  row(sv,{ic:'🏚️',t:'Een pand kopen met contant geld',s:`Vanaf ${fmt(vmin)} · een opknapper, via een stroman · notaris kan het melden`,dis:d<vmin,dots:true,on:()=>amountModal('Pand kopen',d,x=>doAct('Vastgoed',()=>{x=Math.round(x);if(x<vmin)return `Daar koop je geen pand van. Minimaal ${fmt(vmin)}.`;S.crim.dirty-=x;w.vg.push({v:x,y:year(),n:pick(['Een bovenwoning','Een oud winkelpand','Een vervallen boerderij','Een garagebox-complex','Een rijtjeshuis'])});
+    if(chance(.08)){wwSusp(35,'vastgoed');return 'De notaris vertrouwt het niet en doet een melding van een ongebruikelijke transactie.'}wwSusp(6+x/50000/cp,'vastgoed');return `Op naam van een neef koop je ${w.vg[w.vg.length-1].n.toLowerCase()}. Over een jaar of twee verkoop je het, schoon.`},true,'🏚️'))});
+  for(const x of w.vg)row(sv,{ic:'🏠',t:x.n,s:year()-x.y<1?'Pas volgend jaar te verkopen':`Gekocht voor ${fmt(x.v)} in ${x.y} · nu verkopen`,dis:year()-x.y<1,dots:true,on:()=>doAct('Vastgoed',()=>{const f=(.85+R()*.3)*(1+(year()-x.y)*.03);const got=Math.round(x.v*f*.92);w.vg=w.vg.filter(y=>y!==x);cash(got);w.tot+=got;wwSusp(3,'vastgoed');return `${x.n} is verkocht. Er komt ${fmt(got)} schoon op je rekening.`},true,'🏠')});
+  // 30.4 kunst
+  const sk_=sec(el,'Kunst');
+  row(sk_,{ic:'🖼️',t:'Kunst kopen op een veiling',s:'Anoniem, met contant geld · laag risico, wel geduld',dis:d<20000*cp,dots:true,on:()=>amountModal('Kunst kopen',d,x=>doAct('Kunst',()=>{x=Math.round(x);S.crim.dirty-=x;const a=pick(ART30);w.art.push({v:x,y:year(),n:a[0],em:a[1]});wwSusp(2+x/120000/cp,'kunst');return `Bij een veiling in Brussel bied je via een tussenpersoon. ${a[0]} is van jou, voor ${fmt(x)}.`},true,'🖼️'))});
+  for(const x of w.art)row(sk_,{ic:x.em,t:x.n,s:year()-x.y<2?`Pas in ${x.y+2} te veilen`:`Gekocht voor ${fmt(x.v)} · nu veilen`,dis:year()-x.y<2,dots:true,on:()=>doAct('Kunst',()=>{const f=.6+R()*.9;const got=Math.round(x.v*f*.88);w.art=w.art.filter(y=>y!==x);cash(got);w.tot+=got;wwSusp(2,'kunst');return `${x.n} gaat onder de hamer voor ${fmt(Math.round(x.v*f))}. ${f>=1?'Een mooie winst.':'Minder dan je betaalde.'} Na de kosten krijg je ${fmt(got)}, keurig van een veilinghuis.`},true,x.em)});
+  // oude manieren
+  const so=sec(el,'Snel en simpel');
+  for(const [ic,t,sub,fee,risk,ok,why] of LAUNDER.filter(l=>!['🏢','🪙'].includes(l[0])))row(so,{ic,t,s:!ok()?why:`${sub} · kost ${Math.round(fee*100)}% · risico ${risk>=.1?'gemiddeld':'laag'}`,dis:!ok()||d<100,dots:true,on:()=>amountModal(t,d,x=>doAct('Witwassen',()=>{S.crim.dirty-=x;const got=Math.round(x*(1-fee));cash(got);w.tot+=got;wwSusp(risk*60*Math.min(3,x/50000/cp+.5),'snel');S.crim.heat=Math.min(100,(S.crim.heat||0)+3);return `Je wast ${fmt(x)} wit. Er komt ${fmt(got)} schoon op je rekening.`},true,ic))});
+  row(so,{ic:'💵',t:'Contant uitgeven',s:'Geen kosten, maar het valt op',dis:d<100,dots:true,on:()=>amountModal('Contant uitgeven',d,x=>doAct('Witwassen',()=>{S.crim.dirty-=x;cash(x);wwSusp(8+x/20000/cp,'contant');S.crim.heat=Math.min(100,(S.crim.heat||0)+8);return `Je geeft ${fmt(x)} contant uit. Niet heel slim.`},true,'💵'))})};
+// ---------- 30.5 het onderzoek ----------
+E('w30_onderzoek',{sys:1,need:()=>!inJail(),t:'Een onderzoek naar je geld',x:()=>{const w=WW();const big=w.v>=100||(S.crim.dirty||0)>250000*(S.cpi||1);return `${big?'De FIOD':'De belastingdienst'} wil weten waar je geld vandaan komt. ${S.biz.length?'Ze vragen de boekhouding van je bedrijven op. ':''}${w.vg.length?'Ook je panden worden bekeken. ':''}${w.art.length?'En je kunstverzameling. ':''}`},ch:[
+ ['📒 De boekhouding laten zien',()=>{const w=WW();if(S.biz.length&&chance(.3+(S.sk.zaken||0)/250)){w.v=Math.max(0,w.v-40);S.flags.ww30q=0;return 'Je boekhouder heeft alles perfect bijgehouden. Ze vinden niets. Voorlopig.'}return seize30('Er klopt te veel niet. ')}],
+ ['⚖️ Een topadvocaat',()=>{const k=Math.round(30000*(S.cpi||1));const w=WW();if(!canPay(k))return seize30('Je hebt het geld niet voor een advocaat. ');payDirty(k);if(chance(.5)){w.v=Math.max(0,w.v-50);S.flags.ww30q=0;return `Je advocaat (${fmt(k)}) vindt vormfouten. Het onderzoek wordt gestopt.`}return seize30(`Je advocaat (${fmt(k)}) kan het niet tegenhouden. `)}],
+ ['🤝 Een schikking voorstellen',()=>{const w=WW();const k=Math.round(Math.max(20000*(S.cpi||1),w.tot*.4));const p=Math.min(k,Math.max(0,S.money));cash(-p);S.crim.dirty=0;w.v=10;S.flags.ww30q=0;S.crim.rec.push({w:'Witwassen (schikking)',a:ageY()});return `Je betaalt ${fmt(p)} en je zwarte geld wordt in beslag genomen. Geen rechtszaak, wel een aantekening.`}],
+ ['🤥 Alles ontkennen',()=>{if(chance(.25)){WW().v-=20;S.flags.ww30q=0;return 'Ze kunnen het niet rond krijgen. Ze gaan weg, maar komen terug.'}return seize30('Ontkennen maakt het alleen erger. ',1.3)}]]});
+function seize30(pre,mult=1){const w=WW();const d=Math.round(S.crim.dirty||0);const vg=w.vg.reduce((a,x)=>a+x.v,0),art=w.art.reduce((a,x)=>a+x.v,0),cry=w.cry;const fine=Math.round(Math.min(Math.max(0,S.money)*.5,w.tot*.3));
+  S.crim.dirty=0;w.vg=[];w.art=[];w.cry=0;cash(-fine);const tot=d+vg+art+cry;w.v=15;S.flags.ww30q=0;const m=Math.round(Math.min(96,12+tot/40000/(S.cpi||1))*mult);
+  if(tot+w.tot>150000*(S.cpi||1))Q.push({id:'s_trial',c:{w:'Witwassen',m}});else S.crim.rec.push({w:'Witwassen',a:ageY()});
+  return `${pre}Beslag op je bezit: ${[d&&`${fmt(d)} zwart geld`,vg&&`je panden (${fmt(vg)})`,art&&`je kunst (${fmt(art)})`,cry&&`je crypto (${fmt(cry)})`].filter(Boolean).join(', ')||'niets meer te halen'}${fine?`, en een boete van ${fmt(fine)}`:''}.${tot+w.tot>150000*(S.cpi||1)?' Je moet ook voor de rechter verschijnen.':''}`}
+F8.year.push(()=>{if(!S.alive||!S.crim||!S.crim.ww)return;const w=WW();if(!inJail()&&w.v>=40&&!S.flags.ww30q&&chance((w.v-30)/250)){S.flags.ww30q=year();Q.push({id:'w30_onderzoek',c:{}})}w.v=Math.max(0,w.v-12);if(S.flags.ww30q&&year()-S.flags.ww30q>=2)S.flags.ww30q=0});
+// vastgoed, kunst en crypto tellen mee in je vermogen
+netWorth=(f=>function(){const r=f.apply(this,arguments);const w=S&&S.crim&&S.crim.ww;if(!w)return r;return r+w.cry+w.vg.reduce((a,x)=>a+x.v,0)+w.art.reduce((a,x)=>a+x.v,0)})(netWorth);
