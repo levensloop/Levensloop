@@ -778,6 +778,9 @@ F8T('40.3','kartel in het buitenland en het imperium terwijl je vastzit (met en 
   jail(60,'drugshandel');Q.length=0;hook();const jl=Object.values(EMP().y).reduce((a,b)=>a+b,0);const gl=EMP().gk.length;
   const k=mkPerson('kind','m',S.m-25*12,{rel:90});S.rel.push(k);F39().m[k.id]={r:'rechterhand',loy:90,y:year(),jobs:0};succSet39(k.id,true);hook();const js=Object.values(EMP().y).reduce((a,b)=>a+b,0);S.crim.jail=null;Q.length=0;
   return {ok:ab&&!err&&jl<free*.5&&js>jl,msg:`filiaal ${ab} (${cc}), fouten ${err}, vrij ${fmt(free)}, vast zonder opvolger ${fmt(jl)} (gokhallen ${gl}/4), vast met opvolger ${fmt(js)}`}});
+F8T('40.4','eigen drugshandel staat onder Werk, geeft een titel en telt als baan','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=30*12;Q.length=0;if(S.job)S.job=null;S.edu.cur=null;S.pol=null;S.mil=null;S.biz=[];S.pension=0;const d=D27();d.on=1;d.kl=45;d.area='station';
+  const sub=subtitle();render();document.querySelector('#t-job').click();await sl(60);const t=document.querySelector('#sheet')?document.querySelector('#sheet').textContent:'';closeSheet();const busy=f8Busy();d.on=0;const sub2=subtitle();
+  return {ok:/Groothandelaar/.test(sub)&&/Groothandelaar/.test(t)&&/45 vaste klanten/.test(t)&&busy&&sub2==='Werkzoekend',msg:`titel "${sub}", werkscherm ${/Groothandelaar/.test(t)}, telt als baan ${busy}, zonder handel "${sub2}"`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 

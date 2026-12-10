@@ -96,3 +96,11 @@ F8.year.push(()=>{if(!S.alive||!S.crim.emp40)return;const E_=EMP();const y={rt:0
 sheetCrime=(f=>function(el){const r=f.apply(this,arguments);try{if(ageY()>=18&&(repE()>=100||S.crim.emp40)){const s=[...el.querySelectorAll('.shead')].find(h=>/Vijanden/.test(h.textContent));const box=s?s.parentNode:sec(el,'👑 Imperium');const E_=S.crim.emp40;const n=E_?E_.rt.length+E_.gk.length+E_.bg.filter(z=>z.st==='betaalt').length+E_.ab.filter(a=>a.st==='actief').length:0;
   row(box,{ic:'👑',t:'Je imperium',s:n?`${n} onderdelen · vorig jaar ${fmt(Object.values(E_.y||{}).reduce((a,b)=>a+b,0))}`:'Smokkelroutes, gokhallen, beschermgeld, het buitenland',on:()=>{EMP();openSheet('Je imperium',sheetEmp40,true)}})}}catch(e){}return r})(sheetCrime);
 EVMETA.e40_vangst=['Imperium','🚢'];EVMETA.e40_gokinval=['Imperium','🎰'];EVMETA.e40_gokschuld=['Imperium','🃏'];EVMETA.e40_zaak=['Imperium','🏪'];EVMETA.e40_buitenland=['Imperium','🌍'];
+
+// ---------- 40.6 je drugshandel telt als werk (vraag Thijmen 10 dec) ----------
+// staat onder Werk, geeft je titel onder je naam (als je geen gewone baan hebt) en telt als baan (geen uitkering, niet "werkzoekend")
+const drugJob40=()=>!!(S.alive&&S.crim&&S.crim.dr&&S.crim.dr.on&&!inJail()&&ageY()>=16);
+function drugTitle40(){const d=S.crim.dr,kl=d.kl||0;const route=S.crim.emp40&&S.crim.emp40.rt.some(r=>r.l==='coke');return route||kl>=80?'Drugsbaron':kl>=30?'Groothandelaar':kl>=10?'Drugshandelaar':'Dealer'}
+F8.sub.push(()=>{if(!drugJob40()||S.job)return '';const A=AREA27[S.crim.dr.area];return `${drugTitle40()}${A?' · '+A[0].toLowerCase():''}`});
+F8.job.push(el=>{if(!drugJob40())return false;const d=S.crim.dr,A=AREA27[d.area];row(el,{ic:'💊',t:drugTitle40(),s:`Eigen drugshandel · ${d.kl||0} vaste klanten${A?' · '+A[0].toLowerCase():''}`,cls:'cur',on:()=>openSheet('Drugshandel',sheetDrugs,true)});return true});
+F8.busy.push(()=>drugJob40());
