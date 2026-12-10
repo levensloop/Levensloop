@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-2330';
+const APP_VERSION='20261210-2336';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13451,7 +13451,9 @@ function mkAr42(k,n,em,x){return Object.assign({id:uid(),k,n,em,lt:null,dr:['wie
 const dl42=(a,LD)=>(LD||LD42()).filter(e=>rol42(e)==='dealer'&&e.m.ar===a.id&&!vast42(e));
 const sp42=(a,LD)=>(LD||LD42()).filter(e=>rol42(e)==='spierballen'&&e.m.ar===a.id&&!vast42(e));
 const lt42=(a,LD)=>a.lt?(LD||LD42()).find(e=>e.p.id===a.lt&&!vast42(e))||null:null;
-const cap42=a=>(a.sz||5)*25;
+// steden en landen zijn grotere markten (vraag Thijmen 10 dec: de opbrengst per stad en land was te laag)
+const AMUL42={wijk:1,stad:1.5,land:2.5},ACAP42={wijk:1,stad:3,land:4},AGROW42={wijk:1,stad:1.5,land:2.5},AZAAK42={wijk:1,stad:2,land:3};
+const cap42=a=>(a.sz||5)*25*(ACAP42[a.k]||1);
 function rv42(a){if(a.k==='wijk'){const g=S.crim.g29;return (a.rvId&&g&&g.rv.find(r=>r.id===a.rvId))||null}return a.rv||null}
 function newRv42(land){const [n,em]=pick(land?RIV42:RIV29.concat(RIV42));return {n,em,ldr:pick(LDR29),str:ri(20,55)}}
 function drop42(a,txt){const o=S.crim.org41;if(!o)return;for(const e of LD42())if(e.m.ar===a.id)e.m.ar=null;o.ar=AR42().filter(x=>x!==a);if(txt)L(txt,'bad')}
@@ -13478,11 +13480,11 @@ function lose42(a){if(a.k==='wijk'){const g=S.crim.g29,w=g&&g.wk.find(x=>x.n===a
 function yr42(a,jl,LD){const st=a.stil>=year();if(st){a.inc=0;a.kl=Math.round(a.kl*.7);a.pol=clamp(a.pol-15);return 0}
   const D=dl42(a,LD).length+(a.ldl||0),lt=lt42(a,LD),sp=sp42(a,LD).length,rv=rv42(a),lead=!!(lt||a.pn);if(!Array.isArray(a.dr)||!a.dr.length)a.dr=['wiet'];
   const cap=Math.min(cap42(a),D*15);const run=jl?(lead?.75:.3):1;
-  const grow=D*ri(3,5)*PGROW42[a.pr]*(lead?1.2:.8)*(.5+a.gr/100);const steal=rv?rv.str/8*PSTEAL42[a.pr]*(a.tr>=year()?.4:1):0;
+  const grow=D*ri(3,5)*PGROW42[a.pr]*(lead?1.2:.8)*(.5+a.gr/100)*(AGROW42[a.k]||1);const steal=rv?rv.str/8*PSTEAL42[a.pr]*(a.tr>=year()?.4:1):0;
   a.kl=Math.max(0,Math.min(cap,Math.round(a.kl*(jl&&!lead?.8:1)+grow-steal)));
   const cost=(((S.crim.emp40&&S.crim.emp40.rt)||[]).some(r=>(r.keep||0)>0)||lvl41()>=2)?.35:.45;
   // inkoop: zelf (cost) of eerst uit jouw voorraad (alleen vervoer en versnijden, 12%); wat ontbreekt koopt het gebied zelf in
-  const base=a.kl*2000*PMUL42[a.pr]*(S.cpi||1)*run;let rev=0,cv=0,from=0;const dd=S.crim.dr;
+  const base=a.kl*2000*PMUL42[a.pr]*(AMUL42[a.k]||1)*(S.cpi||1)*run;let rev=0,cv=0,from=0;const dd=S.crim.dr;
   for(const k of a.dr){const rk=base*(DMIX42[k]||1)/a.dr.length;rev+=rk;let f=0;
     const rs=a.res&&a.res[k]||0;if(a.src42==='voorraad'&&rk>0&&(rs||(dd&&dd.inv&&dd.inv[k]>0))){const q=(a.resq&&a.resq[k])||(dd&&dd.q&&dd.q[k])||60;const up=dPrice(k)*(.5+q/200);const need=Math.max(1,Math.ceil(rk/up));
       let t=Math.min(rs,need);if(a.res)a.res[k]=rs-t;if(t<need&&dd&&dd.inv&&dd.inv[k]>0){const t2=Math.min(dd.inv[k],need-t);dd.inv[k]-=t2;t+=t2;if(!dd.inv[k]){delete dd.inv[k];if(dd.q)delete dd.q[k]}}f=t/need}
@@ -13490,10 +13492,10 @@ function yr42(a,jl,LD){const st=a.stil>=year();if(st){a.inc=0;a.kl=Math.round(a.
   if(a.res){const D_=D27();for(const k in a.res)if(a.res[k]>0){D_.inv[k]=(D_.inv[k]||0)+a.res[k];D_.q[k]=Math.max(D_.q[k]||0,(a.resq&&a.resq[k])||60)}delete a.res;delete a.resq}
   a.fv=rev?Math.round(from/rev*100):0;if(from>0)S.crim.heat=clamp((S.crim.heat||0)+Math.min(5,Math.round(from/cpiK(100000))+1));
   let g=Math.round(rev-cv);
-  if(a.bg){if(a.gr<40&&chance(.4))a.bg--;g+=Math.round(a.bg*ri(6,16)*1000*(S.cpi||1)*run)}
-  if(a.gk&&!(a.gk.dicht>=year()))g+=Math.round(ri(60,120)*1000*(S.cpi||1)*run);
+  if(a.bg){if(a.gr<40&&chance(.4))a.bg--;g+=Math.round(a.bg*ri(6,16)*1000*(AZAAK42[a.k]||1)*(S.cpi||1)*run)}
+  if(a.gk&&!(a.gk.dicht>=year()))g+=Math.round(ri(60,120)*1000*(AZAAK42[a.k]||1)*(S.cpi||1)*run);
   a.inc=g;
-  a.pol=clamp(Math.round(a.pol+D*1.2+(a.dr.some(k=>k==='coke'||k==='heroine')?2:0)+(a.pr===0?2:0)+(a.gk?2:0)-7-(hasNet('politie')?5:0)-(a.omk>=year()-1?12:0)),5,95);
+  a.pol=clamp(Math.round(a.pol+D*1.2*Math.min(1,125/Math.max(1,cap42(a)))+(a.dr.some(k=>k==='coke'||k==='heroine')?2:0)+(a.pr===0?2:0)+(a.gk?2:0)-7-(hasNet('politie')?5:0)-(a.omk>=year()-1?12:0)),5,95);
   a.gr=clamp(Math.round(a.gr+(lead?4:a.k==='wijk'?(a.gr>40?-3:0):-5)+sp*4-(rv?rv.str/12:0)+(a.kl>cap*.8&&cap?2:0)),0,100);
   if(rv&&a.k!=='wijk')rv.str=clamp(rv.str+ri(-1,4),10,95);
   if(!rv&&a.k!=='wijk'&&chance(.12))a.rv=newRv42(a.k==='land');
