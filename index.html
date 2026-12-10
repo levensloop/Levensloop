@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261211-0008';
+const APP_VERSION='20261211-0009';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -3622,7 +3622,7 @@ function sheetCareers(el){const M=meta();const s=sec(el,'');for(const j of JOBS.
 function sheetRibbons(el){const M=meta();const s=sec(el,'');for(const [n,ic,d] of RIB){const has=M.ribbons.includes(n);row(s,{ic:has?ic:'🔒',t:n,s:d,dis:!has})}}
 function sheetCemetery(el){const s=sec(el,'');const ls=Object.values(STORE.lives).filter(l=>l.done||!l.alive).map(l=>l.done?l:{id:l.id,name:`${l.p.first} ${l.p.last}`,by:l.p.by,age:l.died,score:'?',ribbon:l.ribbon}).sort((a,b)=>(+b.score||0)-(+a.score||0));
   if(!ls.length)empty(s,'Nog niemand begraven.');for(const l of ls)row(s,{ic:'💀',t:l.name,s:`${l.by} · ${l.age} jaar · score ${l.score}${l.ribbon?' · '+l.ribbon:''}`,on:l.story?()=>storyModal(l):null})}
-function sheetRewind(el){const s=sec(el,'Hoe ver terug?');for(const n of [1,3,5,10]){const t=rewindTarget(n);row(s,{ic:'⏪',t:`${n} jaar terug`,s:t?`Terug naar je ${t.m/12}e verjaardag`:'Nog niet zo ver mogelijk',dis:!t,dots:true,on:()=>{rewind(n);closeSheet();show('game');render();saveLife();toast(`Teruggespoeld naar je ${ageY()}e`)}})}
+function sheetRewind(el){const s=sec(el,'Hoe ver terug?');for(const n of [1,3,5,10]){const t=rewindTarget(n);row(s,{ic:'⏪',t:`${n} jaar terug`,s:t?`Terug naar toen je ${Math.floor(t.m/12)} was`:'Nog niet zo ver mogelijk',dis:!t,dots:true,on:()=>{rewind(n);closeSheet();show('game');render();saveLife();toast(`Teruggespoeld naar je ${ageY()}e`)}})}
   empty(el,'Je kunt tot 10 jaar terugspoelen, ook nadat je overleden bent.')}
 
 /* ================= DOOD ================= */
@@ -14437,6 +14437,11 @@ function erfRow45(el){if(!erfOk45())return;const tmp=document.createElement('div
   const first=el.querySelector('.card');if(first&&first.nextSibling)el.insertBefore(tmp.firstChild,first.nextSibling);else el.appendChild(tmp.firstChild)}
 sheetOrg41=(f=>function(el){const r=f.apply(this,arguments);try{erfRow45(el)}catch(e){}return r})(sheetOrg41);
 if(typeof sheetOrg==='function')sheetOrg=(f=>function(el){const r=f.apply(this,arguments);try{erfRow45(el)}catch(e){}return r})(sheetOrg);
+// de tijdmachine: elk jaar een opname, ook als je leven niet op een hele maand begon (verder als je kind of kleinkind).
+// Vroeger alleen als S.m precies een veelvoud van 12 was; voor opvolgers kwam dat nooit, dus konden ze nooit terugspoelen.
+snap=function(){if(!S||!Array.isArray(S.snaps))return;if(S.snaps.some(x=>x.m===S.m))return;const last=S.snaps[S.snaps.length-1];if(last&&S.m>last.m&&S.m-last.m<12)return;
+  const c=Object.assign({},S);delete c.snaps;delete c.log;if(c.flags&&c.flags.mk){c.flags=Object.assign({},c.flags);delete c.flags.mk}
+  S.snaps.push({m:S.m,ll:S.log.length,d:JSON.stringify(c)});while(S.snaps.length>11)S.snaps.shift()};
 /* @@END extra */
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
