@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261210-2324';
+const APP_VERSION='20261210-2330';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -14290,6 +14290,78 @@ F8.year.push(()=>{if(!S.alive||!S.crim||!S.crim.org41)return;if(!k43On()&&!S.cri
   if(!K.ux&&uxOk43()&&year()>(K.uxc||0)&&chance(uxReq43())){Q.push({id:'k43_verzoek',c:{}});return}
   const pA=clamp((dreig43()-kracht43())/200+.06,.02,.35)*(la.k43dub?.3:1);if(chance(pA)){Q.push({id:'k43_aanslag',c:{rv:rvName43()}});return}
   const cand=K.pol.filter(x=>!x.out&&!x.omk&&!x.vij&&!polLock43(x));if(cand.length&&chance(.12))Q.push({id:'k43_kans',c:{id:pick(cand).id}})});
+/* ================= FASE 44: opslag in IndexedDB (vraag Thijmen 10 dec: "mijn opslag is vol maar ik heb maar 1 leven") =================
+   localStorage mag op een iPhone maar ongeveer 5 MB bevatten. Eén groot leven (grote organisatie, lang logboek, tijdmachine) past daar
+   niet meer in. IndexedDB mag veel meer. De levens (levensloop.v2, .l.<id>, .s.<id>) staan voortaan in IndexedDB; kleine dingen
+   (foutenlog, uitleg, meetscherm) blijven in localStorage.
+   - KV: een kopie van alle sleutels in het geheugen (dus lezen blijft direct), schrijven gaat meteen op de achtergrond naar IndexedDB
+   - eerste start: alles uit localStorage kopiëren, teruglezen en vergelijken, pas daarna uit localStorage weghalen
+   - lukt IndexedDB niet (of duurt het te lang), dan werkt alles zoals vroeger met localStorage
+   - staat er in allebei een leven (bijv. één keer zonder IndexedDB gestart), dan wint het nieuwste
+   - is de opslag toch vol met één leven, dan kun je de tijdmachine inkorten */
+const KV={mode:'ls',m:null,q:new Map(),db:null,t:0,
+  get(k){return this.mode==='idb'?(this.m.has(k)?this.m.get(k):null):localStorage.getItem(k)},
+  set(k,v){if(this.mode==='idb'){this.m.set(k,v);this.q.set(k,v);this.kick()}else localStorage.setItem(k,v)},
+  del(k){if(this.mode==='idb'){this.m.delete(k);this.q.set(k,null);this.kick()}else localStorage.removeItem(k)},
+  keys(){return this.mode==='idb'?[...this.m.keys()]:Object.keys(localStorage)},
+  kick(){if(this.t)return;this.t=1;Promise.resolve().then(()=>{this.t=0;this.flush()})},
+  flush(){if(!this.q.size||!this.db)return;const batch=this.q;this.q=new Map();let tx;
+    const back=()=>{for(const [k,v] of batch)if(!this.q.has(k))this.q.set(k,v)};
+    try{tx=this.db.transaction('kv','readwrite');const st=tx.objectStore('kv');for(const [k,v] of batch){if(v==null)st.delete(k);else st.put(v,k)}}
+    catch(e){back();setTimeout(()=>this.flush(),2000);return}
+    const fail=()=>{back();const er=tx.error;try{errLog(er||'opslaan mislukt','opgevangen')}catch(x){}if(er&&er.name==='QuotaExceededError'){try{storeFull(er)}catch(x){}}else setTimeout(()=>this.flush(),2000)};
+    tx.onerror=fail;tx.onabort=fail}};
+const isLifeKey44=k=>k===V2||k.startsWith(V2L)||k.startsWith(V2S);
+function idbOpen44(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('levensloop',1)}catch(e){rej(e);return}
+  r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))})}
+function idbAll44(db){return new Promise((res,rej)=>{const m=new Map();const tx=db.transaction('kv','readonly');const cur=tx.objectStore('kv').openCursor();
+  cur.onsuccess=()=>{const c=cur.result;if(c){m.set(c.key,c.value);c.continue()}};tx.oncomplete=()=>res(m);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+function idbWrite44(db,entries,clear){return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');const st=tx.objectStore('kv');if(clear)st.clear();for(const [k,v] of entries)st.put(v,k);
+  tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+// het nieuwste moment waarop een van de levens in deze sleutels is bijgewerkt
+function newest44(get){try{const ix=JSON.parse(get(V2)||'null');if(!ix)return -1;let t=0;for(const id of ix.ids||[]){const s=get(V2L+id);if(!s)continue;const m=/"updated":(\d+)/.exec(s);if(m)t=Math.max(t,+m[1])}return t}catch(e){return -1}}
+// voorbereiden: kopiëren en controleren; pas als het spel nog niet gestart is, gaat de oude kopie weg en schakelen we om (fin44)
+async function idbInit44(){if(!window.indexedDB)return null;
+  // nog alleen de heel oude opslag (v1): eerst gewoon omzetten zoals vroeger, de volgende keer gaat het naar IndexedDB
+  if(localStorage.getItem(LS_KEY)&&!localStorage.getItem(V2))return null;
+  const db=await idbOpen44();let m=await idbAll44(db);
+  const lsKeys=Object.keys(localStorage).filter(isLifeKey44);let moved=0;
+  if(lsKeys.length&&localStorage.getItem(V2)&&(!m.has(V2)||newest44(k=>localStorage.getItem(k))>newest44(k=>m.has(k)?m.get(k):null))){
+    try{toast('Je levens worden verhuisd naar een grotere opslag…')}catch(e){}
+    const entries=lsKeys.map(k=>[k,localStorage.getItem(k)]);const keep=[...m].filter(([k])=>!isLifeKey44(k));
+    await idbWrite44(db,keep.concat(entries),true);const back=await idbAll44(db);
+    for(const [k,v] of entries)if(back.get(k)!==v){await idbWrite44(db,keep,true).catch(()=>{});throw new Error('controle mislukt: '+k)}
+    m=back;moved=entries.reduce((s,[,v])=>s+v.length,0)}
+  return {db,m,lsKeys,moved}}
+function fin44(p){for(const k of p.lsKeys)localStorage.removeItem(k);KV.db=p.db;KV.m=p.m;KV.mode='idb';KV.moved=p.moved;
+  try{p.db.onversionchange=()=>{try{p.db.close()}catch(e){}}}catch(e){}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')KV.flush()})}
+// de opslag gebruikt voortaan KV in plaats van localStorage
+lsPut=function(k,v){if(LSW[k]===v)return;KV.set(k,v);LSW[k]=v};
+lsDel=function(k){try{KV.del(k)}catch(e){}delete LSW[k]};
+writeLife=function(id){const l=STORE.lives[id];if(!l)return;
+  lsPut(V2L+id,lifeStr(l));
+  const act=S?S.id:STORE.last;const pk=l.done?null:snapPack(l,act===id?0:3);if(pk)lsPut(V2S+id,JSON.stringify(pk));else if(KV.get(V2S+id)!=null)lsDel(V2S+id)};
+removeGone=function(){for(const k of KV.keys())if(k.startsWith(V2L)||k.startsWith(V2S)){const id=k.slice(k.startsWith(V2L)?V2L.length:V2S.length);if(!STORE.lives[id])lsDel(k)}};
+lsReadV2=function(){const ix=JSON.parse(KV.get(V2)||'null');if(!ix||ix.v!==2)return null;
+  const st={lives:{},last:ix.last,meta:ix.meta};
+  for(const id of ix.ids||[]){const t=KV.get(V2L+id);if(t==null)continue;LSW[V2L+id]=t;const l=JSON.parse(t);
+    const s=KV.get(V2S+id);if(s!=null){LSW[V2S+id]=s;try{l.snaps=snapUnpack(l,JSON.parse(s))}catch(e){console.warn('opnames',id,e);l.snaps=[]}}else if(!l.done)l.snaps=[];
+    st.lives[id]=l}
+  LSW[V2]=KV.get(V2);return st};
+// volle opslag: ook met maar één leven iets kunnen doen
+storeFull=function(e){console.warn('opslag',e);if(LSFULL)return;LSFULL=true;
+  const others=Object.values(STORE.lives).filter(l=>!l.done&&(!S||l.id!==S.id)&&(l.snaps||[]).length);const mine=S&&(S.snaps||[]).length>2;
+  const retry=t=>{LSFULL=false;if(lsSave())toast(t);};
+  try{modal({title:'Je opslag is vol',em:'💾',cat:'Opslaan',text:`Dit leven kon niet worden bewaard. Maak ruimte vrij, dan probeer ik het meteen opnieuw.${others.length?` De tijdmachine van je ${others.length} andere ${others.length===1?'leven':'levens'} wissen scheelt het meest.`:mine?' De tijdmachine van dit leven inkorten scheelt het meest: je kunt dan nog 2 jaar terug.':''}`,choices:opts([
+    ...(others.length?[{t:'Tijdmachine van andere levens wissen',cls:'go',on:()=>{closeModal();for(const l of others){l.snaps=[];delete PACKC[l.id];lsDel(V2S+l.id)}retry('Ruimte gemaakt en opgeslagen')}}]:[]),
+    ...(mine?[{t:'Tijdmachine van dit leven inkorten',s:'Je kunt daarna nog 2 jaar terug in de tijd',cls:others.length?'':'go',on:()=>{closeModal();S.snaps=S.snaps.slice(-2);delete PACKC[S.id];retry('Ruimte gemaakt en opgeslagen')}}]:[]),
+    {t:'Naar mijn levens (oude levens verwijderen)',on:()=>{closeModal();LSFULL=false;closeSheet();renderStart();show('start')}},
+    {t:'Later',cls:'ghost',on:()=>{closeModal();toast('Let op: je laatste stappen zijn nog niet bewaard')}}])})}catch(x){}};
+// eerst IndexedDB klaarzetten, dan pas het spel starten (hooguit 12 seconden wachten, anders deze keer gewoon met localStorage)
+{const boot0=boot;boot=function(d){let done=false;const go=()=>{if(done)return;done=true;boot0(d)};
+  const t=setTimeout(go,12000);
+  idbInit44().then(p=>{clearTimeout(t);if(p&&!done)fin44(p);go()},e=>{clearTimeout(t);try{errLog(e,'opgevangen')}catch(x){}go()})}}
 /* @@END extra */
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
