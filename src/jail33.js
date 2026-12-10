@@ -22,6 +22,7 @@
 .jlog p{margin:3px 0;font-size:13px;line-height:1.4}.jbtn{border:0;font:inherit;font-weight:800;border-radius:12px;padding:10px 14px;background:var(--tab-2);color:var(--brand-2)}
 .jic{display:none;font-size:21px;line-height:1}#scr-game.jailmode .tabbar button:not(.agebig) .tic{display:none}#scr-game.jailmode .jic{display:block}
 #scr-game.jailmode #stats{display:none}
+#scr-game.jailmode::after{content:'';display:block;flex:none;height:calc(50px + max(8px,env(safe-area-inset-bottom,0px)));background:#eef1f5}
 #jback{display:none;position:absolute;right:14px;top:8px;z-index:5}#scr-game.jailmode.jlog #jback{display:block}`;document.head.appendChild(st)}
 
 // ---------- 33.3 dagritme ----------
