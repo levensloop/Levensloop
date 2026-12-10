@@ -16,16 +16,17 @@ const LAD41=[['Dealer','🧢','Op straat verkopen, inkopen bij een leverancier',
 const EM41=['🦈','🐺','🦂','🐍','🦅','👑','🐉','🃏','⚡','🌹'];
 const NAMEN41=['De Zuidkant','Het Syndicaat','De Familie','Clan Noord','De Nachtploeg','Het Netwerk','De Havenjongens','La Organización','De Kring','Het Bolwerk'];
 
-const org41On=()=>!!(S.crim&&((S.crim.dr&&S.crim.dr.on)||(S.crim.emp40&&(S.crim.emp40.rt.length||S.crim.emp40.gk.length||S.crim.emp40.bg.length||S.crim.emp40.ab.length))||S.crim.org41));
+const org41On=()=>!!(S.crim&&((S.crim.dr&&S.crim.dr.on)||(S.crim.org&&S.crim.org.type==='bende')||(S.crim.emp40&&(S.crim.emp40.rt.length||S.crim.emp40.gk.length||S.crim.emp40.bg.length||S.crim.emp40.ab.length))||S.crim.org41));
 function ORG(){const C=S.crim;if(!C.org41){C.org41={n:null,em:pick(EM41),lvl:0,y0:year(),om:0,kl:{}};C.org41.lvl=lvlStart41()}return C.org41}
 function lvl41(){return S.crim&&S.crim.org41?S.crim.org41.lvl:(org41On()?ORG().lvl:0)}
 // oude levens: begin op de trede die al bij je past (zonder klus)
 function lvlStart41(){const E_=S.crim.emp40;let l=0;for(let i=1;i<5;i++){const r=LAD41[i][3];if(req41(r,true).every(x=>x.ok))l=i;else break}
   if(E_){if(E_.gk.length||E_.bg.length)l=Math.max(l,2);if(E_.rt.length)l=Math.max(l,3);if(E_.ab.length)l=4}return l}
-function men41(){const cw=CW();return (cw?cw.mem.filter(m=>!m.jail).length:0)+(S.crim.org&&Array.isArray(S.crim.org.mem)?S.crim.org.mem.filter(m=>!m.fam39m).length:0)+famIn39().length+((S.crim.dr&&S.crim.dr.run)||0)+NET38().filter(x=>!x.out).length}
+function men41(){const ids=new Set();let lp=0;try{for(const e of LD42())if(!vast42(e)){ids.add(e.p.id);if(e.k==='eigen'&&rol42(e)==='loper')lp++}}catch(e){}const cw=CW();if(cw)for(const m of cw.mem)if(!m.jail)ids.add(m.id);return ids.size+Math.max(0,((S.crim.dr&&S.crim.dr.run)||0)-lp)+NET38().filter(x=>!x.out).length}
 function omzet41(){const o=S.crim.org41;return o?o.om||0:0}
 function req41(r,noOrg){const d=S.crim.dr||{};const om=noOrg?(((S.crim.emp40&&Object.entries(S.crim.emp40.y||{}).filter(([k])=>k!=='kg').reduce((a,[,b])=>a+b,0))||0)+(d.on?(d.kl||0)*1200*(S.cpi||1):0)):omzet41();
-  return [{ic:'💊',t:'Klanten',v:d.kl||0,n:r.kl,ok:(d.kl||0)>=r.kl},{ic:'💶',t:'Omzet per jaar',v:om,n:Math.round(r.om*1000*(S.cpi||1)),ok:om>=r.om*1000*(S.cpi||1),money:1},{ic:'⭐',t:'Reputatie',v:CR().rep||0,n:r.rep,ok:(CR().rep||0)>=r.rep},{ic:'👥',t:'Mensen',v:men41(),n:r.men,ok:men41()>=r.men}]}
+  const kl=noOrg||typeof klTot42!=='function'?(d.kl||0):klTot42();
+  return [{ic:'💊',t:'Klanten',v:kl,n:r.kl,ok:kl>=r.kl},{ic:'💶',t:'Omzet per jaar',v:om,n:Math.round(r.om*1000*(S.cpi||1)),ok:om>=r.om*1000*(S.cpi||1),money:1},{ic:'⭐',t:'Reputatie',v:CR().rep||0,n:r.rep,ok:(CR().rep||0)>=r.rep},{ic:'👥',t:'Mensen',v:men41(),n:r.men,ok:men41()>=r.men}]}
 const title41=()=>LAD41[lvl41()][0];
 const name41=()=>(S.crim.org41&&S.crim.org41.n)||'Je organisatie';
 
@@ -106,11 +107,13 @@ E('k41_naam',{sys:1,need:()=>!inJail()&&!!S.crim.org41&&!S.crim.org41.n,t:'Een n
  ['🎲 Laat de straat maar kiezen',()=>{const o=ORG();o.n=pick(NAMEN41);return `Op straat noemen ze jullie voortaan ${o.n}.`}]]});
 
 // ---------- 41.4 onder Werk en in het misdaadscherm ----------
-const orgJob41=()=>!!(S.alive&&!inJail()&&ageY()>=16&&org41On()&&S.crim.org41&&((S.crim.dr&&S.crim.dr.on)||(S.crim.emp40&&(S.crim.emp40.rt.length||S.crim.emp40.gk.length||S.crim.emp40.bg.length))));
+const orgJob41=()=>!!(S.alive&&!inJail()&&ageY()>=16&&org41On()&&S.crim.org41&&((S.crim.dr&&S.crim.dr.on)||(S.crim.emp40&&(S.crim.emp40.rt.length||S.crim.emp40.gk.length||S.crim.emp40.bg.length))||(S.crim.org41.ar||[]).some(a=>a.kl>0)||(S.crim.org&&S.crim.org.type==='bende'&&S.crim.org.turf>0)));
 F8.sub.push(()=>{if(!orgJob41()||S.job)return '';return `${title41()} · ${name41()}`});
 F8.job.push(el=>{if(!orgJob41())return false;const o=ORG();row(el,{ic:LAD41[o.lvl][1],t:title41(),s:`${o.em} ${name41()} · trede ${o.lvl+1} van 5 · vorig jaar ${fmt(o.om||0)}`,cls:'cur',on:openOrg41});return true});
 F8.busy.push(()=>orgJob41());
 sheetCrime=(f=>function(el){const r=f.apply(this,arguments);try{if(ageY()>=16&&(org41On()||(CR().rep||0)>=40)){const rows=[...el.querySelectorAll('.mrow')];const dr=rows.find(b=>((b.querySelector('.mtx b')||{}).textContent||'')==='Drugshandel');const o=S.crim.org41;
   const opts_={ic:o?o.em:'🏴',t:o&&o.n?o.n:'Je organisatie',s:o?`${title41()} · trede ${o.lvl+1} van 5 · straathandel, routes, gokken, mensen`:'Drugshandel, smokkel, gokhallen, je mensen: alles op één plek',on:openOrg41};
-  if(dr){const box=document.createElement('div');row(box,opts_);dr.replaceWith(box.firstChild)}else{const s=[...el.querySelectorAll('.shead')].find(h=>/Vijanden/.test(h.textContent));row(s?s.parentNode:sec(el,'Je organisatie'),opts_)}}}catch(e){}return r})(sheetCrime);
+  if(dr){const box=document.createElement('div');row(box,opts_);dr.replaceWith(box.firstChild)}else{const s=[...el.querySelectorAll('.shead')].find(h=>/Vijanden/.test(h.textContent));row(s?s.parentNode:sec(el,'Je organisatie'),opts_)}
+  // fase 42: je bende hoort bij je organisatie, de losse rij Onderwereld vervalt
+  if(o&&(!S.crim.org||S.crim.org.type==='bende')){const u=[...el.querySelectorAll('.shead')].find(h=>h.textContent==='Onderwereld');if(u)u.parentNode.remove()}}}catch(e){}return r})(sheetCrime);
 EVMETA.k41_1=['Je organisatie','🧢'];EVMETA.k41_2=['Je organisatie','📦'];EVMETA.k41_3=['Je organisatie','🚢'];EVMETA.k41_naam=['Je organisatie','✏️'];

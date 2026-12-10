@@ -1,0 +1,38 @@
+// Fase 42, één samengesmolten organisatie: vijf levens met elk een eigen invalshoek. Gebruik: URL=... node lives.js lives42.js
+const BASE=`window.W={q:{}};const op=Q.push;Q.push=function(...a){for(const x of a)if(x)W.q[x.id]=(W.q[x.id]||0)+1;return op.apply(this,a)};S.settings.mg=0;
+  window.CLK=async(build,re)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const el=document.createElement('div');document.body.appendChild(el);build(el);const b=[...el.querySelectorAll('.mrow')].find(x=>re.test(x.textContent));el.remove();if(!b||b.disabled)return false;b.click();await sl(40);return true};
+  window.PICK=async re=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));await sl(20);const b=[...document.querySelectorAll('#mch button')].find(x=>(!re||re.test(x.textContent))&&!x.disabled);if(b){b.click();await sl(40)}return !!b};
+  window.DONE=()=>{try{closeModal()}catch(e){}try{closeSheet()}catch(e){}Q.length=0};
+  window.PLUS=(a,r)=>{const el=document.createElement('div');document.body.appendChild(el);sheetAr42(el,a.id);const b=[...el.querySelectorAll('button')].find(x=>new RegExp('Meer '+r).test(x.getAttribute('aria-label')||''));if(b)b.click();el.remove();return !!b};`;
+const SETUP=(extra='')=>`async()=>{${BASE};${extra}}`;
+module.exports=[
+ {name:'Van de straat naar je eigen wijken (NL): mensen aannemen, een wijk inpikken, dealers erheen',cc:'NL',start:24,years:8,nlog:5,setup:SETUP("if(S.job)S.job=null;S.money=4e5;CR().rep=120;const d=D27();d.on=1;d.kl=25;d.area='station';d.run=1;S.crim.org41={n:'De Zuidkant',em:'🦈',lvl:1,y0:year(),om:0,kl:{}};"),
+  year:async()=>{if(inJail()){W.j=(W.j||0)+1;return}S.money=Math.max(S.money,3e5);
+    if(await CLK(sheetMen41,/Op straat/))await PICK(/Dealer/);DONE();if(await CLK(sheetMen41,/Op straat/))await PICK(/Spierballen/);DONE();
+    if(!AR42().length||Math.random()<.5){if(await CLK(sheetAreas42,/overnemen/))await PICK(/inpikken|Langzaam|Afkopen/);DONE();mig42()}
+    for(const a of AR42()){PLUS(a,'dealers');if(!sp42(a).length)PLUS(a,'spierballen')}DONE();
+    W.ar=AR42().length;W.ld=LD42().length;W.kl=AR42().reduce((s,a)=>s+a.kl,0);W.inc=Math.max(W.inc||0,S.crim.org41.ar42||0)},
+  check:async()=>({ok:W.ar>=1&&W.ld>=4&&W.kl>0&&W.inc>0,msg:`gebieden ${W.ar}, leden ${W.ld}, klanten in je gebieden ${W.kl}, beste jaar ${fmt(W.inc)}${W.j?`, ${W.j} jaar vast`:''}`})},
+ {name:'Uitbreiden naar andere steden (DE): elk jaar een stad openen met een luitenant en dealers',cc:'DE',start:35,years:7,nlog:4,setup:SETUP("if(S.job)S.job=null;S.money=2e6;CR().rep=300;const d=D27();d.on=1;d.kl=60;d.area='station';S.crim.org41={n:'Die Brüder',em:'🐺',lvl:3,y0:year(),om:0,kl:{}};S.crim.org=null;ens42();for(let i=0;i<4;i++)newMem42('straat','dealer');"),
+  year:async()=>{if(inJail()){W.j=(W.j||0)+1;return}S.money=Math.max(S.money,1e6);
+    if(await CLK(sheetAreas42,/nieuwe stad openen/)){await PICK();await PICK();}DONE();
+    for(const a of AR42().filter(a=>a.k==='stad'))for(let i=0;i<2;i++)PLUS(a,'dealers');DONE();
+    const st=AR42().filter(a=>a.k==='stad');W.st=st.map(a=>`${a.n} ${a.kl}`).join(', ');W.n=st.length;W.lt=st.filter(a=>a.lt).length;W.inc=Math.max(W.inc||0,S.crim.org41.ar42||0)},
+  check:async()=>({ok:W.n>=2&&W.lt>=2&&W.inc>0,msg:`steden ${W.n} (met luitenant ${W.lt}): ${W.st}; beste jaar ${fmt(W.inc)}`})},
+ {name:'Kartel in het buitenland (ES): oud filiaal wordt een land, zelf een land openen met een lokale partner',cc:'ES',start:45,years:5,nlog:4,setup:SETUP("if(S.job)S.job=null;S.money=4e6;CR().rep=600;S.crim.org41={n:'Cartel del Sur',em:'🌵',lvl:4,y0:year(),om:0,kl:{}};S.crim.emp40={rt:[],gk:[],bg:[],ab:[{cc:'MX',p:'Rosa Díaz',st:'actief',y:year()-3}],tot:0,y:{}};"),
+  year:async()=>{if(inJail()){W.j=(W.j||0)+1;return}S.money=Math.max(S.money,3e6);mig42();
+    if(await CLK(sheetAreas42,/Een land openen/)){await PICK();await PICK(/lokale partner/)}DONE();
+    const L_=AR42().filter(a=>a.k==='land');W.l=L_.map(a=>`${a.n} ${a.kl}${a.pn?' ('+a.pn.split(' ')[0]+')':''}`).join(', ');W.n=L_.length;W.ab=S.crim.emp40.ab.length;W.inc=Math.max(W.inc||0,S.crim.org41.ar42||0)},
+  check:async()=>({ok:W.n>=2&&W.ab===0&&W.inc>0,msg:`landen ${W.n}: ${W.l}; oude filialen over ${W.ab}; beste jaar ${fmt(W.inc)}`})},
+ {name:'Oud leven met bende, loopjongens en crew (UK): alles komt samen zonder iets kwijt te raken',cc:'UK',start:38,years:6,nlog:4,setup:SETUP("if(S.job)S.job=null;S.money=3e5;CR().rep=250;delete S.crim.org41;S.crim.org={type:'bende',name:'The Firm',rep:50,turf:3,mem:[]};S.crim.g29=null;for(let i=0;i<6;i++)gangRecruit();const d=D27();d.on=1;d.kl=40;d.area='station';d.run=3;S.crim.cw={n:'De Ploeg',em:'🦅',mem:[],ppl:[],jobs:0};W.m0=S.crim.org.mem.length;"),
+  year:async()=>{if(inJail()){W.j=(W.j||0)+1;return}S.money=Math.max(S.money,2e5);if(!S.crim.org41)return;mig42();
+    const wk=AR42().filter(a=>a.k==='wijk');W.h=(W.h||[]);W.h.push(`${ageY()}:${wk.length}/${myWk().length}/${wk.map(a=>a.gr+(rv42(a)?'r'+rv42(a).str:'')).join('-')}`);W.wk=wk.length;W.gr=wk.length?Math.min(...wk.map(a=>a.gr)):0;W.turf=myWk().length;W.lp=LD42().filter(e=>rol42(e)==='loper').length;W.run=D27().run;W.ld=LD42().length;W.roles=LD42().every(e=>R42[rol42(e)]);W.name=S.crim.org.name+' / '+(S.crim.org41.n||'-');
+    const el=document.createElement('div');sheetCrew(el);const b=[...el.querySelectorAll('.mrow')].find(x=>/erbij zetten/.test(x.textContent)&&!x.disabled);if(b)b.click();W.cw=S.crim.cw.mem.length;
+    const c=document.createElement('div');sheetCrime(c);W.ow=[...c.querySelectorAll('.shead')].some(h=>h.textContent==='Onderwereld')},
+  check:async()=>({ok:W.wk===W.turf&&!/^(De Zuidkant|Het Syndicaat|De Familie|Clan Noord|De Nachtploeg|Het Netwerk|De Havenjongens|La Organización|De Kring|Het Bolwerk) /.test(W.name)&&W.lp===W.run&&W.roles&&!W.ow&&W.ld>=W.m0,msg:`wijken ${W.wk} (bende ${W.turf}, laagste greep ${W.gr}%), lopers ${W.lp}/${W.run}, leden ${W.ld}, crew ${W.cw}, naam ${W.name}, verloop ${(W.h||[]).join(' ')}, pop-ups ${Object.keys(W.q).filter(k=>/g29|c_bende|a42/.test(k)).map(k=>k+W.q[k]).join(',')}, losse rij Onderwereld ${W.ow}`})},
+ {name:'Vast met luitenants (MX): je gebieden draaien door; daarna tikt een aap door alle schermen',cc:'MX',start:40,years:7,nlog:4,setup:SETUP("if(S.job)S.job=null;S.money=1e6;S.crim.dirty=5e5;CR().rep=350;S.crim.org41={n:'El Cartel',em:'🦂',lvl:3,y0:year(),om:0,kl:{}};S.crim.org=null;ens42();for(const c of ['Guadalajara','Monterrey']){const a=mkAr42('stad',c,'🏙️',{cc:'MX',kl:40,gr:60,rv:newRv42()});AR42().push(a);const l=newMem42('straat','lt',a.id);a.lt=l.id;for(let i=0;i<3;i++)newMem42('straat','dealer',a.id)}Q.length=0;jail(30,'drugshandel');Q.length=0;"),
+  year:async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));if(inJail()){W.jin=(W.jin||0)+1;W.jinc=Math.max(W.jinc||0,S.crim.org41.ar42||0);W.jar=AR42().length;return}
+    S.money=Math.max(S.money,5e5);for(let k=0;k<6;k++){const A=AR42();const bs_=[sheetOrg41,sheetMen41,sheetAreas42,el=>A.length&&sheetAr42(el,A[k%A.length].id)];const el=document.createElement('div');document.body.appendChild(el);bs_[k%4](el);const bs=[...el.querySelectorAll('.mrow,button')].filter(b=>!b.disabled&&b.onclick);el.remove();if(!bs.length)continue;bs[Math.floor(Math.random()*bs.length)].click();await sl(40);
+      for(let j=0;j<3;j++){const m=document.querySelector('#modal');if(m.hidden)break;const cb=[...m.querySelectorAll('#mch button')].filter(b=>!b.disabled);if(!cb.length)break;cb[Math.floor(Math.random()*cb.length)].click();await sl(40)}DONE();W.n=(W.n||0)+1}},
+  check:async()=>({ok:W.jin>=2&&W.jinc>0&&W.jar>=1&&(W.n||0)>=12,msg:`${W.jin} jaar vast, opbrengst in de cel tot ${fmt(W.jinc||0)}, gebieden in de cel ${W.jar}; daarna ${W.n} keer getikt, nu ${AR42().length} gebieden en ${LD42().length} leden`})},
+];
