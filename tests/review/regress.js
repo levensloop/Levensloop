@@ -692,6 +692,10 @@ F8T('36.3','terugval: een oude celmaat of de oude crew belt; je kind wil je niet
   const hook=F8.year.find(f=>/j36_exgev/.test(f.toString()));let q=0;for(let i=0;i<60&&!q;i++){Q.length=0;hook();q=Q.some(x=>x.id==='j36_exgev')}Q.length=0;const r0=fr.rel;EV.j36_exgev.ch[2][1]({id:fr.id});const nee=fr.rel<r0;
   const k=mkPerson('kind','m',S.m-14*12,{rel:20});S.rel.push(k);jail(20,'heling');Q.length=0;k.rel=20;release('vrij');const kq=Q.some(x=>x.id==='j36_kind'&&x.c.id===k.id);Q.length=0;const a=EV.j36_kind.ch[0][1]({id:k.id});
   return {ok:!!fr&&q&&nee&&kq&&!!a,msg:`oud-celmaat als vriend ${!!fr}, belt ${q}, nee zeggen kost band ${nee}, kind wil je niet zien ${kq}`}});
+F8T('33.5','percentage uitgezeten klopt ook als er extra straf bij komt (nooit negatief of boven 100%)','NL','',async()=>{S.m=30*12;Q.length=0;jail(24,'inbraak');Q.length=0;const J=S.crim.jail;const hook=F8.year.find(f=>/ritYear/.test(f.toString()));const out=[];
+  for(let y=0;y<3;y++){J.left-=12;J.left+=30;hook();render();const t=$('#jdash').textContent;const m=t.match(/(-?\d+)% uitgezeten/);out.push(m?+m[1]:null)}
+  S.crim.jail={left:75,total:3,resp:40,gb:0,gang:null,work:false,tunnel:0,study:0,cell:null,contra:0,type:'zwaar',name:'EBI Vught'};render();const m2=$('#jdash').textContent.match(/(-?\d+)% uitgezeten/);const old=m2?+m2[1]:null;S.crim.jail=null;render();
+  return {ok:out.every(v=>v!=null&&v>=0&&v<=100)&&out[2]>0&&old!=null&&old>=0&&old<=100,msg:`na extra straf: ${out.join('%, ')}%, oud leven met kapotte totaal: ${old}%`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
