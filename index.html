@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261211-0009';
+const APP_VERSION='20261211-0011';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -13928,6 +13928,25 @@ sheetAreas42=function(el){mig42();const A=AR42();const st=A.filter(a=>a.k==='sta
   {const s=sec(el,'🌍 Buitenland');const ld=A.filter(a=>a.k==='land');for(const a of ld)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
     if(l<4)row(s,{ic:'🔒',t:'Het buitenland',s:'Open vanaf trede 5: Kartelbaas',dis:true});
     else if(ld.length<4)row(s,{ic:'➕',t:'Een land openen',s:S.acts.ab42?'Dit jaar al gedaan':`${fmt(cpiK(500000))} · een luitenant of een lokale partner`,dis:!!S.acts.ab42||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}};
+
+// ---------- 42.6.6 tevredenheid in één keer (vraag Thijmen 11 dec: zoals bij ondernemen, een feest of een bonus) ----------
+// Elk één keer per jaar, voor iedereen tegelijk: een feest, een bonus, of je luitenants verwennen. Kosten groeien mee met hoeveel mensen je hebt.
+const FEEST42=['in een lege loods aan de haven','op een privéstrand','op een boot die de hele nacht vaart','in een kasteel dat je voor één nacht huurt','in je eigen club, met een bekende dj'];
+function happy42(k){const LD=LD42().filter(e=>!vast42(e));const n=LD.length;if(!n){toast('Je hebt nog niemand');return}const lts=LD.filter(e=>rol42(e)==='lt');if(k==='lt'&&!lts.length){toast('Je hebt geen luitenants');return}
+  const kost={feest:cpiK(Math.max(20000,n*400)),bonus:cpiK(n*2500),lt:cpiK(Math.max(1,lts.length)*30000)}[k];
+  doAct({feest:'Een groot feest',bonus:'Een bonus voor iedereen',lt:'Je luitenants verwennen'}[k],()=>{if(!canPay(kost))return 'Je hebt het geld niet.';payDirty(kost);S.acts['ht42'+k]=1;
+    if(k==='feest'){const v=ri(6,10);for(const e of LD)loyAdd42(e,v);hap(4);S.crim.heat=clamp((S.crim.heat||0)+2);return `${name41()} geeft een feest ${pick(FEEST42)}. Iedereen is er, tot de zon opkomt. Trouw van je mensen: +${v}%. Kosten: ${fmt(kost)}.`}
+    if(k==='bonus'){const v=ri(10,15);for(const e of LD)loyAdd42(e,v);return `Iedereen krijgt een envelop. Niemand had het verwacht. Trouw van je mensen: +${v}%. Kosten: ${fmt(kost)}.`}
+    const v=ri(15,22);for(const e of lts)loyAdd42(e,v);return `Een weekend ${pick(['Monaco','Ibiza','Dubai','Marbella'])} voor je luitenants: een jacht, een villa, alles betaald. Trouw van je luitenants: +${v}%. Kosten: ${fmt(kost)}.`},true,{feest:'🎉',bonus:'💶',lt:'⭐'}[k])}
+function happySec42(el){if(!S.crim.org41)return;const LD=LD42().filter(e=>!vast42(e));const n=LD.length;if(!n)return;const lts=LD.filter(e=>rol42(e)==='lt').length;
+  const avg=Math.round(LD.reduce((s,e)=>s+loy42(e),0)/n),low=LD.filter(e=>loy42(e)<30).length;const jl=inJail();
+  const s=sec(el,`Tevredenheid · trouw ${avg}%${low?` · ⚠️ ${low.toLocaleString('nl-NL')} weinig trouw`:''}`);
+  const f=cpiK(Math.max(20000,n*400)),b=cpiK(n*2500),l=cpiK(Math.max(1,lts)*30000);
+  row(s,{ic:'🎉',t:'Een groot feest',s:S.acts.ht42feest?'Dit jaar al gegeven':`${fmt(f)} · iedereen +6 tot 10% trouw · valt een beetje op`,dis:!!S.acts.ht42feest||!canPay(f)||jl,dots:true,on:()=>happy42('feest')});
+  row(s,{ic:'💶',t:'Een bonus voor iedereen',s:S.acts.ht42bonus?'Dit jaar al gegeven':`${fmt(b)} · iedereen +10 tot 15% trouw`,dis:!!S.acts.ht42bonus||!canPay(b)||jl,dots:true,on:()=>happy42('bonus')});
+  if(lts)row(s,{ic:'⭐',t:'Je luitenants verwennen',s:S.acts.ht42lt?'Dit jaar al gedaan':`${fmt(l)} · ${lts} ${lts===1?'luitenant':'luitenants'} +15 tot 22% trouw`,dis:!!S.acts.ht42lt||!canPay(l)||jl,dots:true,on:()=>happy42('lt')})}
+sheetMen41=(f=>function(el){const r=f.apply(this,arguments);try{const h=[...el.querySelectorAll('.shead')].find(x=>x.textContent==='Mensen aannemen');const box=document.createElement('div');happySec42(box);
+  if(box.firstChild){if(h)el.insertBefore(box.firstChild,h.parentNode);else el.appendChild(box.firstChild)}}catch(e){}return r})(sheetMen41);
 /* ================= FASE 43: de Kartelbaas =================
    Vraag Thijmen (10 dec): als kartelbaas moet je kunnen wat echte kartelbazen kunnen: grote politieke spelers bevriend maken en omkopen,
    compounds bouwen. Keuzes: politieke vrienden, compounds, een eigen leger, vliegtuigen en duikboten, uitlevering en oorlog met de staat;
