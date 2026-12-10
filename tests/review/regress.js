@@ -849,6 +849,10 @@ F8T('42.7','in het groot verkopen: knop in Straathandel, alles of één soort, p
   bulk42();await sl(30);[...document.querySelectorAll('#mch button')].find(x=>/^.*Alles/.test(x.textContent)).click();await sl(40);closeModal();const empty_=!invUnits();const g=S.crim.dirty;const cheap=g>0&&g<sv*.7;
   d.inv={wiet:100};d.q={wiet:60};const e2=document.createElement('div');sheetDrugs(e2);const lim=[...e2.querySelectorAll('.mrow')].find(x=>/In het groot verkopen/.test(x.textContent)).disabled;
   return {ok:has&&one&&g1>0&&empty_&&cheap&&lim,msg:`knop ${has}, alleen coke ${one} (${fmt(g1)}), alles weg ${empty_}, totaal ${fmt(g)} bij straatwaarde ${fmt(sv)}, derde keer dicht ${lim}`}});
+F8T('42.8','verkennen: 52 weken per jaar in plaats van 12, teller in de kop, daarna dicht','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=30*12;Q.length=0;CR().rep=400;S.acts={};
+  const el=document.createElement('div');sheetHeist(el,'juwelier');const head=/nog 52 weken dit jaar/.test(el.textContent);S.acts.wk25=20;const e2=document.createElement('div');sheetHeist(e2,'juwelier');const open_=[...e2.querySelectorAll('.mrow')].some(b=>/Uitzoeken/.test(b.textContent)&&!b.disabled);
+  S.acts.wk25=52;const e3=document.createElement('div');sheetHeist(e3,'juwelier');const shut=/genoeg verkend/.test(e3.textContent);
+  return {ok:head&&open_&&shut,msg:`teller ${head}, na 20 weken nog open ${open_}, na 52 dicht ${shut}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 

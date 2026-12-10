@@ -8,6 +8,8 @@
    25.4 afloop: buit verdelen, spullen omzetten via de heler, verraad en crewleden die later praten (h25_*) */
 
 // ---------- 25.1 doelwitten ----------
+// hoeveel weken per jaar je mag verkennen, voor alle overvallen en bevrijdingen samen (was 12; vraag Thijmen 10 dec: hoger)
+const WK25=52;
 const HCLS25=[['klein','Klein werk','🏪','Snel binnen, snel weer buiten. Geen crew nodig.',16,0],['middel','Middelgroot','💎','Verkennen loont. Je hebt een kleine crew nodig.',18,0],
   ['groot','Het grote werk','🏦','Weken voorbereiden, een grote crew, een grote buit.',21,0],['overheid','De overheid beroven','🏛️','Het grootste risico. Alleen voor wie een naam heeft.',21,4]];
 Object.assign(HEISTS,{
@@ -68,7 +70,7 @@ sheetHeist=function(el,tk){if(!HEISTS[tk]||!HEISTS[tk].cls)tk='juwelier';const H
   if(H.cls==='klein'){const s=sec(el,'Toeslaan');row(s,{ic:H.em,t:`${h25Name(tk)} overvallen`,s:why||'Een of twee momenten · snel binnen en buiten',cls:'special',dis:!!why,dots:true,on:()=>h25Run(tk)});return}
   // verkennen
   const iv=p.intel;card(el,`<h3>🔭 Verkennen</h3><div class="pstats">${INT25.map(([k,n,e])=>`<span>${e} ${n}</span><i><b style="width:${iv[k]}%;background:var(--good)"></b></i>`).join('')}</div><span class="muted">${p.wk?`${p.wk} ${p.wk===1?'week':'weken'} verkend${p.seen?`, ${p.seen} keer opgevallen`:''}.`:'Nog niets verkend. Elke week leer je meer, maar je kunt ook opvallen.'}${p.ins?' Je hebt een insider.':''}</span>`);
-  const sv=sec(el,'Een week verkennen');const wl=12-(S.acts.wk25||0);
+  const wl=WK25-(S.acts.wk25||0);const sv=sec(el,`Een week verkennen · nog ${Math.max(0,wl)} ${wl===1?'week':'weken'} dit jaar`);
   for(const [k,n,e,d] of INT25)row(sv,{ic:e,t:n,s:wl<=0?'Je hebt dit jaar genoeg verkend':iv[k]>=100?'Je weet alles':`Uitzoeken ${d}`,dis:wl<=0||iv[k]>=100||inJail(),on:()=>scout25(tk,k)});
   if(['groot','overheid'].includes(H.cls)){const k=Math.round(H.loot[1]*.015*(S.cpi||1));row(sv,{ic:'🤝',t:'Een insider omkopen',s:p.ins?'Al gedaan':`${fmt(k)} · in één keer veel te weten, maar hij kan later praten`,dis:!!p.ins||S.money<k,dots:true,on:()=>doAct('Insider',()=>{cash(-k);p.ins=1;for(const [x] of INT25)iv[x]=Math.min(100,iv[x]+ri(20,35));return pick(['Een schoonmaker vertelt je alles wat hij weet, voor de juiste prijs.','Een ontevreden bewaker geeft je de plattegrond en de roosters.','Iemand van de IT-afdeling tekent precies uit waar de camera\'s hangen.'])},true,'🤝')});}
   // plan
