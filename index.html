@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261211-0035';
+const APP_VERSION='20261211-0110';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -14319,6 +14319,22 @@ F8.year.push(()=>{if(!S.alive||!S.crim||!S.crim.org41)return;if(!k43On()&&!S.cri
   if(!K.ux&&uxOk43()&&year()>(K.uxc||0)&&chance(uxReq43())){Q.push({id:'k43_verzoek',c:{}});return}
   const pA=clamp((dreig43()-kracht43())/200+.06,.02,.35)*(la.k43dub?.3:1);if(chance(pA)){Q.push({id:'k43_aanslag',c:{rv:rvName43()}});return}
   const cand=K.pol.filter(x=>!x.out&&!x.omk&&!x.vij&&!polLock43(x));if(cand.length&&chance(.25))Q.push({id:'k43_kans',c:{id:pick(cand).id}})});
+
+// ---------- 43.9 de FIOD (vraag Thijmen 11 dec: te moeilijk, je politieke vrienden moeten je uit de brand kunnen helpen) ----------
+// Wie helpt: de top, de minister, de burgemeester en de politiechef (omgekocht of vriend), en uit je netwerk een Kamerlid, officier, rechter of wethouder.
+// 1. een onderzoek kan al stil worden gelegd voordat het begint; 2. bij een onderzoek de keuze "Je politieke vrienden laten bellen"; 3. elk jaar minder verdenking.
+function fiodHelp43(){const out=[];const cc=S.p.country;
+  if(S.crim.k43){const K=S.crim.k43;for(const [k,o,v] of [['pres',.95,.7],['min',.9,.65],['burg',.45,.3],['chef',.4,.25]]){const p=polPow43(k,cc);if(!p)continue;const x=K.pol.find(y=>y.k===k&&y.cc===cc&&!y.out);if(x)out.push({p:p===1?o:v,t:`${x.first} ${x.last} (${lc43(polT43(x))})`,x})}}
+  for(const [k,v] of [['kamerlid',.75],['officier',.6],['rechter',.55],['wethouder',.5]]){const x=(S.crim.net38||[]).find(y=>y.k===k&&!y.out);if(x)out.push({p:v,t:`${x.first} ${x.last} (${lc43(NT38[k][1].replace(/^(Een|De) /,''))})`})}
+  return out.sort((a,b)=>b.p-a.p)}
+const fiodCh43=['🏛️ Je politieke vrienden laten bellen',()=>{const H=fiodHelp43();const h=H[0];if(!h)return '';const p=Math.min(.97,h.p+(H.length>1?.05:0));if(h.x)h.x.band=clamp(h.x.band-5);const w=WW();S.flags.ww30q=0;
+  if(chance(p)){w.v=Math.max(0,w.v-50);return `Eén telefoontje van ${h.t}. Een dag later wordt het onderzoek "om capaciteitsredenen" gestopt. Je geld blijft van jou.`}
+  const c=Math.round((S.crim.dirty||0)*.5);S.crim.dirty=Math.max(0,(S.crim.dirty||0)-c);w.v=Math.max(0,w.v-20);
+  return `${h.t} probeert het, maar deze keer is de druk te groot. Ze nemen de helft van je zwarte geld in beslag${c?` (${fmt(c)})`:''}, maar er komt geen rechtszaak.`},()=>fiodHelp43().length>0];
+for(const id of ['c_fiod','w30_onderzoek']){const E0=EV[id];if(!E0)continue;E0.ch.unshift(fiodCh43);const n0=E0.need;
+  E0.need=c=>{if(n0&&!n0(c))return false;if(c.pf43==null){const H=fiodHelp43();const p=H.length?Math.min(.8,H[0].p*.7):0;c.pf43=chance(p)?1:0;
+    if(c.pf43){const w=WW();w.v=Math.max(0,w.v-30);S.flags.ww30q=0;L(`🏛️ ${cap(H[0].t)} zorgde dat een onderzoek van de FIOD naar je geld werd stilgelegd voordat het begon.`,'good')}}return !c.pf43}}
+F8.year.push(()=>{try{if(!S.alive||!S.crim||!S.crim.k43||!S.crim.ww)return;const r=polPow43('min')*10+polPow43('pres')*20+polPow43('burg')*4+polPow43('chef')*3;if(r)S.crim.ww.v=Math.max(0,S.crim.ww.v-Math.round(r))}catch(e){}});
 /* ================= FASE 44: opslag in IndexedDB (vraag Thijmen 10 dec: "mijn opslag is vol maar ik heb maar 1 leven") =================
    localStorage mag op een iPhone maar ongeveer 5 MB bevatten. Eén groot leven (grote organisatie, lang logboek, tijdmachine) past daar
    niet meer in. IndexedDB mag veel meer. De levens (levensloop.v2, .l.<id>, .s.<id>) staan voortaan in IndexedDB; kleine dingen
@@ -14461,6 +14477,44 @@ if(typeof sheetOrg==='function')sheetOrg=(f=>function(el){const r=f.apply(this,a
 snap=function(){if(!S||!Array.isArray(S.snaps))return;if(S.snaps.some(x=>x.m===S.m))return;const last=S.snaps[S.snaps.length-1];if(last&&S.m>last.m&&S.m-last.m<12)return;
   const c=Object.assign({},S);delete c.snaps;delete c.log;if(c.flags&&c.flags.mk){c.flags=Object.assign({},c.flags);delete c.flags.mk}
   S.snaps.push({m:S.m,ll:S.log.length,d:JSON.stringify(c)});while(S.snaps.length>11)S.snaps.shift()};
+/* ================= FASE 46: vrienden als je wordt opgepakt, en nieuwe vijanden (vraag Thijmen 11 dec) =================
+   46.1 als je wordt opgepakt, kunnen je politieke vrienden helpen: bij de inval van de recherche (p28_inval), bij je rechtszaak
+        (s_trial) en in de gevangenis (k46_gratie, één keer per jaar)
+   46.2 een rechercheur die weg is (pensioen, zaak gesloten) of een rivaal die dood of gevlucht is, blijft niet eeuwig "weg" staan:
+        na een paar jaar kan er een nieuwe komen (vroeger kwam er nooit meer een) */
+
+// ---------- 46.1 wie kan helpen bij politie en justitie ----------
+// [sleutel, kans als omgekocht, kans als vriend] uit Het kartel; [sleutel, kans] uit je netwerk
+function crimHelp46(kind){const out=[];const cc=S.p.country;const strong=kind==='gratie';
+  if(S.crim.k43){const K=S.crim.k43;for(const [k,o,v] of strong?[['pres',.85,.55],['min',.75,.45]]:[['pres',.9,.6],['min',.85,.55],['chef',.55,.35],['burg',.3,.2]]){const p=polPow43(k,cc);if(!p)continue;const x=K.pol.find(y=>y.k===k&&y.cc===cc&&!y.out);if(x)out.push({p:p===1?o:v,t:`${x.first} ${x.last} (${lc43(polT43(x))})`,x})}}
+  for(const [k,v] of strong?[['rechter',.45],['kamerlid',.35],['officier',.35]]:[['rechter',.65],['officier',.6],['kamerlid',.45],['recherche',kind==='inval'?.45:0],['wethouder',.25]]){if(!v)continue;const x=(S.crim.net38||[]).find(y=>y.k===k&&!y.out);if(x)out.push({p:v,t:`${x.first} ${x.last} (${lc43(NT38[k][1].replace(/^(Een|De) /,''))})`})}
+  out.sort((a,b)=>b.p-a.p);if(out.length>1)out[0]=Object.assign({},out[0],{p:Math.min(.95,out[0].p+.05)});return out}
+const useHelp46=h=>{if(h&&h.x)h.x.band=clamp(h.x.band-5)};
+// bij de rechtszaak
+if(EV.s_trial)EV.s_trial.ch.unshift(['🏛️ Je politieke vrienden laten ingrijpen',c=>{const h=crimHelp46('zaak')[0];if(!h)return '';useHelp46(h);
+  if(chance(h.p)){hap(10);repAdd(4);return `${h.t} belt een paar mensen. Een week later laat het OM de zaak vallen: "onvoldoende bewijs". Je bent vrij.`}
+  const m=Math.max(1,Math.round(c.m*.5));jail(m,c.w);return `${h.t} doet wat mogelijk is, maar de zaak is te groot. De straf valt wel lager uit: ${m>=12?(m/12).toLocaleString('nl-NL',{maximumFractionDigits:1})+' jaar':m+' maanden'}.`},()=>crimHelp46('zaak').length>0]);
+// bij de inval van de recherche
+if(EV.p28_inval)EV.p28_inval.ch.unshift(['📞 Je politieke vrienden bellen',()=>{const h=crimHelp46('inval')[0];if(!h)return '';useHelp46(h);
+  if(chance(h.p*.85)){const d=DOS();d.ev=Math.max(0,d.ev-40);d.it=d.it.slice(0,-3);S.crim.dosQ=0;return `Je belt ${h.t}. Tien minuten later gaat de telefoon van de teamleider. Het arrestatieteam pakt in en vertrekt. Je dossier verdwijnt voorlopig in een la.`}
+  const m=dosMonths(),w=dosWhat();dosClear();Q.push({id:'s_trial',c:{w,m}});return `${h.t} neemt niet op. Je gaat mee.`},()=>crimHelp46('inval').length>0]);
+// in de gevangenis: één keer per jaar kunnen je vrienden proberen je eruit te halen
+E('k46_gratie',{sys:1,need:()=>inJail()&&!(S.crim.jail&&(S.crim.jail.ds35||S.crim.jail.k43))&&crimHelp46('gratie').length>0,t:'Hulp van buiten',x:()=>{const h=crimHelp46('gratie')[0];return `Je advocaat komt op bezoek met een boodschap van ${h.t}: "Ik kan iets regelen. Gratie, of een fout in je dossier. Wil je dat?"`},ch:[
+ ['🙏 Ja, regel het',()=>{const h=crimHelp46('gratie')[0];useHelp46(h);if(chance(h.p)){release('gratie');S.crim.post=null;return `Een maand later gaat de celdeur open. ${h.t} heeft woord gehouden. Officieel: "gratie om humanitaire redenen".`}
+   if(chance(.5)){const J=S.crim.jail;if(J){const k=Math.round(J.left*.3);J.left=Math.max(1,J.left-k);return `Gratie lukt niet, maar je straf wordt wel ${k} maanden korter.`}}return 'Het lukt niet. De pers zit er te dicht bovenop. Volgend jaar misschien.'}],
+ ['🙅 Nee, dat valt te veel op',()=>'Je zit je straf uit. Je vrienden onthouden dat je ze niet in gevaar bracht.']]});
+EVMETA.k46_gratie=['Gevangenis','🏛️'];
+F8.year.push(()=>{try{if(!S.alive||!inJail()||!S.crim||Q.some(q=>q.id==='k46_gratie'))return;if(crimHelp46('gratie').length&&(S.crim.jail.left||0)>=12)Q.push({id:'k46_gratie',c:{}})}catch(e){}});
+
+// ---------- 46.2 nieuwe vijanden ----------
+// vóór de jaarhaak van fase 37: wie al een paar jaar weg is, maakt plaats, zodat er een nieuwe kan komen
+F8.year.unshift(()=>{try{if(!S.alive||!S.crim||!S.crim.nm37)return;const N=S.crim.nm37;N.was37=N.was37||[];
+  if(N.rc&&N.rc.gone){if(!N.rcY)N.rcY=year();if(year()-N.rcY>=3){N.was37.push({k:'rc',n:`${N.rc.first} ${N.rc.last}`,y:year()});N.rc=null;N.rcY=year()-6}}
+  const rv=N.rv;if(rv&&(rv.alive===false||rv.st==='gevlucht')){if(!N.rvG)N.rvG=year();if(year()-N.rvG>=2){N.was37.push({k:'rv',n:rv.nick,y:year()});N.rv=null;N.rvY=year()-5;N.rvG=0}}
+  if(N.was37.length>6)N.was37=N.was37.slice(-6)}catch(e){}});
+// het scherm Je vijanden: wie er vroeger was
+sheetNm37=(f=>function(el){const r=f.apply(this,arguments);try{const N=NM();if(N.was37&&N.was37.length){const s=sec(el,'Vroeger');for(const x of N.was37.slice().reverse())row(s,{ic:x.k==='rc'?'🕵️':'🦈',t:x.n,s:x.k==='rc'?`rechercheur · tot ${x.y}`:`rivaal · tot ${x.y}`,dis:true});
+  const em=[...el.querySelectorAll('p.empty')].find(p=>/nog geen vaste vijanden/.test(p.textContent));if(em)em.textContent='Op dit moment heeft niemand het op je gemunt. Dat kan zo weer veranderen.'}}catch(e){}return r})(sheetNm37);
 /* @@END extra */
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
