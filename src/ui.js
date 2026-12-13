@@ -84,7 +84,7 @@ function chipsFrom(b){const a=snapSt(),out=[];for(const [k,n] of [['h','Geluk'],
   const dm=a.m-b.m;if(Math.abs(dm)>=1)out.push(`<span class="chip ${dm>0?'up':'dn'}">${dm>0?'+':'-'}${fmt(Math.abs(dm))}</span>`);return out.join('')}
 function result(title,text,chips,next,o={}){modal({title,text,chips,cat:o.cat,em:o.em,person:o.person,green:o.green,choices:[{t:'OK',cls:'go',on:()=>{closeModal();next&&next()}}]})}
 const curCat=()=>sheetStack.length?sheetStack[sheetStack.length-1].title:'';
-function doAct(title,fn,logIt=true,em){const cat=curCat();const b=snapSt();let r;BUY=1;try{r=fn()}catch(e){BUY=0;if(e===NOMONEY){toast(S.money<=0?'Je hebt geen geld. Dit kun je niet betalen.':`Te duur: je hebt maar ${fmt(S.money)}.`);haptic(30);return}throw e}BUY=0;if(r==null)return;if(logIt&&r)L(r);const ch=chipsFrom(b);checkAch();result(title,r,ch,()=>{if(!S.alive){closeSheet();afterQ();return}refreshSheet();render();saveLife();if(afterModal){const f=afterModal;afterModal=null;f()}},{cat,em})}
+function doAct(title,fn,logIt=true,em){const cat=curCat();const b=snapSt();let r;BUY=1;try{r=fn()}catch(e){BUY=0;if(e===NOMONEY){toast(S.money<=0?'Je hebt geen geld. Dit kun je niet betalen.':`Te duur: je hebt maar ${fmt(S.money)}.`);haptic(30);return}throw e}BUY=0;if(r==null)return;if(logIt&&r)L(r);const ch=chipsFrom(b);checkAch();result(title,r,ch,()=>{if(!S.alive){closeSheet();afterQ();return}refreshSheet();render();(typeof saveSoon==='function'?saveSoon:saveLife)();if(afterModal){const f=afterModal;afterModal=null;f()}},{cat,em})}
 function ask(title,text,yes,fn,cls,em){modal({title,text,em,cat:curCat(),choices:[{t:yes,cls:cls||'bad',on:()=>{closeModal();fn()}},{t:'Annuleren',cls:'ghost',on:closeModal}]})}
 
 /* ---------- gebeurtenissen ---------- */

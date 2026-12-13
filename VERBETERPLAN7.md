@@ -1,0 +1,83 @@
+# Verbeterplan 7: de top moet je verdienen (fase 43 tot en met 50)
+
+Vraag van Thijmen (13 december 2026): "Ik heb nu een imperium met eigenlijk alles max, toch verdien ik maar 20 miljoen en ik ben er best vlug gekomen. Er zijn nu niet echt uitdagingen." En: "Alles waar je geld aan uitgeeft, zoals eilanden en auto's, moet als bezit staan. Breid bezittingen uit; er moet überhaupt meer met geld gedaan kunnen worden."
+
+Zijn keuzes:
+- Wat mist: het ging te snel, er is geen einddoel, er is niets om geld aan uit te geven.
+- Zwaarte: zwaar, je kunt alles verliezen.
+- Aan de top: een landelijk opsporingsteam, kartels die jou willen, verraad van binnenuit, politiek en macht.
+- Kosten: groter = duurder.
+- Einddoelen: eruit stappen, je zaak doorgeven, legaal worden, de hele wereld.
+- Uitgeven: luxe met risico, beveiliging, macht kopen, je mensen.
+- Tempo: de top kost een heel leven (25 tot 35 jaar); Kartelbaas word je rond je vijftigste.
+
+Werkwijze per fase (zoals altijd): bouwen, regressietests, vijf levens met elk een eigen invalshoek, migratie voor oude levens, online, melding, door naar de volgende fase.
+
+Bestaande levens: niemand verliest iets wat hij al heeft. Wie al bovenaan staat, houdt zijn trede, zijn gebieden en zijn geld, maar krijgt vanaf de eerste update de nieuwe kosten en de nieuwe tegenstanders. Zo wordt jouw huidige leven meteen weer spannend.
+
+## Fase 43 · Trager omhoog, groter is duurder
+
+- De ladder kost een heel leven. Elke trede vraagt naast klanten, omzet, reputatie en mensen ook een aantal jaren op de vorige trede (2, 4, 6, 8) en een minimumleeftijd (Groothandelaar 25, Drugsbaron 35, Kartelbaas 45). De eisen zelf gaan omhoog.
+- Vaste lasten die meegroeien met je organisatie: per gebied huur, beveiliging en omkoping; lonen stijgen met je trede ("een luitenant van een kartel wil meer dan een luitenant van een dealer").
+- Hoe groter, hoe minder elk nieuw gebied extra oplevert (de markt raakt verzadigd, de prijzen zakken).
+- Slecht bestuur kost geld: gebieden zonder luitenant, te weinig spierballen of te lage trouw lekken geld.
+- In het overzicht: een eerlijke rekening (wat binnenkomt, wat eruit gaat, wat netto overblijft).
+- Doel: een volle organisatie levert op topniveau rond 5 tot 8 miljoen netto per jaar op, niet vanzelf 20 miljoen.
+
+## Fase 44 · Het landelijke opsporingsteam
+
+- Vanaf trede 3 bouwt een speciaal team jaren een zaak tegen jou op, met een eigen meter in vijf stappen: verdenking, onderzoek, afluisteren, een infiltrant, het arrestatieteam.
+- Elk jaar doen ze een zet, en kies jij een tegenzet: versleutelde telefoons, de mol zoeken, je geld beter verstoppen, getuigen laten zwijgen (op spelniveau), advocaten, een tijd stil liggen, vluchten.
+- Komt het tot een inval, dan volgt een megaproces: beslag op alles wat je hebt, een zware straf, en je organisatie valt uit elkaar tenzij je een goede opvolger hebt.
+- Je netwerk (rechters, officieren) en je boekhouder kunnen helpen, maar maken de zaak ook groter als ze omvallen.
+
+## Fase 45 · Kartels die jou willen
+
+- Grote buitenlandse kartels met een naam, een baas en een sterkte. Ze breiden uit naar jouw steden en landen.
+- Oorlog per gebied: aanvallen, wraak, vredesbesprekingen, een deel van je winst afstaan, of samenwerken.
+- Aanslagen op jou en je familie (op spelniveau): je beveiliging (fase 48) bepaalt de kans dat het misgaat.
+- Een ranglijst van de grootste organisaties ter wereld, met jouw plek.
+
+## Fase 46 · Verraad van binnenuit
+
+- Luitenants krijgen ambitie: hoe sterker hun gebied en hoe langer ze het leiden, hoe meer ze zelf de baas willen worden.
+- Een rechterhand die alles weet, en die je kan verraden aan het opsporingsteam of aan een kartel.
+- Een greep naar de macht: als je vastzit of zwak staat, probeert iemand je organisatie over te nemen. Jij kiest: afkopen, wegsturen, afrekenen of delen.
+- Je mensen trouw houden kost aandacht en geld (fase 48: je mensen).
+
+## Fase 47 · Politiek en macht
+
+- Het netwerk uit fase 38 wordt groter: burgemeesters, korpschefs, havenbazen, rechters van de hoge raad, ministers.
+- Macht kopen heeft effect op het hele spel: lagere straffen, minder controles in de haven, een minister die een onderzoek stopt, zelfs wetten die veranderen (bijvoorbeeld wiet legaal in jouw land).
+- Elk jaar kost het geld, en een schandaal kan alles in één keer laten omvallen.
+
+## Fase 48 · Bezit 2.0: alles wat je koopt is van jou
+
+- Eén overzicht met al je bezit: huizen, eilanden, auto's, motoren, boten, vliegtuigen, kunst, horloges, bedrijven, zaken van je organisatie, met de waarde van alles bij elkaar. Wat je ergens koopt (ook een eiland of een villa), staat daar.
+- Nieuwe dingen om te kopen of te bouwen:
+  - een privé-eiland dat je uitbouwt (haven, landingsbaan, villa, personeel);
+  - een landgoed met paarden, een wijngaard, een eigen kerkje;
+  - een voetbalclub, een renstal, een racepaard, een nachtclub, een hotel;
+  - een jacht met bemanning, een privéjet met piloot.
+- Luxe met risico: een leefstijl die niet past bij je inkomen trekt de FIOD en de pers aan.
+- Beveiliging: lijfwachten, een gepantserde auto, schuilplaatsen, een bunker. Ze beschermen tegen aanslagen en invallen (fase 45).
+- Je mensen: trainen, duurdere en betere leden, bonussen; ze worden er trouwer en beter van.
+
+## Fase 49 · Meer doen met je geld (voor iedereen)
+
+Niet alleen voor criminelen. Eerst bekijk ik wat er al is (beleggen, vastgoed, stichting, personeel) en daarna komt er bij wat ontbreekt, bijvoorbeeld:
+- investeren in start-ups en bedrijven van anderen, met winst of verlies;
+- een vastgoedportefeuille: panden verhuren, opknappen, doorverkopen;
+- geld uitlenen aan vrienden en familie (en zien of je het terugkrijgt);
+- mecenas worden: een museum, een school of een ziekenhuisvleugel met jouw naam;
+- sponsoren: een sportclub, een festival, een talent;
+- veilingen, verzamelingen en een eigen kunstcollectie die in waarde stijgt;
+- een familiefonds voor je kinderen en kleinkinderen.
+
+## Fase 50 · Einddoelen
+
+- **Eruit stappen**: met schoon geld met pensioen. Een paar jaar ligt je verleden nog op de loer (oude vijanden, een cold case), daarna ben je vrij.
+- **Je zaak doorgeven**: een kind of luitenant klaarstomen; na je dood of pensioen speel je verder als die opvolger, met de organisatie zoals jij hem achterliet.
+- **Legaal worden**: in jaren je imperium ombouwen tot echte bedrijven, met als doel een schoon bedrijvenimperium.
+- **De hele wereld**: elke stad en elk land beheersen, en nummer 1 worden op de ranglijst.
+- Elk einddoel geeft een eigen prestatie en een eigen slot op je doodscherm.

@@ -38,7 +38,7 @@ function fightFlow(o){const F=fx();const me={hp:Math.round(55+S.st.health*.45)},
     if(res==='win')S.fights.w++;else if(res==='lose')S.fights.l++;
     const pre=ko==='foe'?'Knock-out! ':ko==='me'?'Je gaat knock-out. ':res==='flee'?'':(foe.hp>0&&me.hp>0?(res==='win'?'Na zeven rondes sta jij er het sterkst voor. ':`Na zeven rondes staat ${midNm(o.foe.first)} er beter voor. `):'');
     const txt=(auto?`${round} ${round===1?'ronde':'rondes'} tegen ${midNm(o.foe.first)}. `:'')+pre+(o.end(res,{rounds:round,myHp:me.hp,foeHp:foe.hp,ko})||'');if(txt)L(txt,res==='win'?'good':res==='lose'?'bad':'');
-    result(o.title,txt,chipsFrom(b),()=>{refreshSheet();render();saveLife();o.next&&o.next()},{cat:o.cat,em:o.em||'🥊'})};
+    result(o.title,txt,chipsFrom(b),()=>{refreshSheet();render();(typeof saveSoon==='function'?saveSoon:saveLife)();o.next&&o.next()},{cat:o.cat,em:o.em||'🥊'})};
   const turn=()=>{round++;const mv=myMoves();
     // minigames uit: het gevecht speelt zichzelf, met dezelfde regels (beste aanval op kans × schade, nooit wegrennen)
     if(typeof mgOn==='function'&&!mgOn()){auto=1;const best=mv.map(id=>{const M=MOVES[id];return [id,M.sub?(foe.hp<=foe.max*.5?999:0):hitP(M.acc,F.sk,o.foe.sk)*(M.d[0]+M.d[1])/2-(M.self?(M.self[0]+M.self[1])/2:0)]}).sort((x,y)=>y[1]-x[1])[0];return attack(best[0])}
