@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261213-0202';
+const APP_VERSION='20261213-0210';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -12070,7 +12070,7 @@ E('g29_maffia',{sys:1,need:()=>!inJail()&&S.crim.org&&S.crim.org.type==='bende'&
 F8.year.push(()=>{if(!S.alive||!S.crim)return;const o=S.crim.org;if(!o)return;
   if(o.type==='maffia'){if(o.rank>=2&&!G29().wk.some(w=>w.own==='fam')){const w=G29().wk.find(x=>!x.own)||G29().wk[0];w.own='fam';L(`De familie geeft jou ${w.n.toLowerCase()} om te beheren.`,'sys')}return}
   if(o.type!=='bende')return;sync29();const g=G29();
-  if(inJail()){const j=S.crim.jail;if(j&&j.left>=24&&!o.away){o.away=1;const s=o.mem.find(m=>m.id===o.succ);if(s){L(`${s.first} leidt ${o.name} zolang jij vastzit.`,'sys')}else{L(`Zonder leider valt ${o.name} uit elkaar terwijl jij vastzit.`,'bad');S.crim.org=null}}return}o.away=0;
+  if(inJail()){const j=S.crim.jail;if(j&&j.left>=24&&!o.away){o.away=1;const g41=S.crim.org41;const s=o.mem.find(m=>m.id===o.succ)||(g41&&((g41.rh&&o.mem.find(m=>m.id===g41.rh))||o.mem.find(m=>m.o42&&m.o42.r==='lt'&&!(m.jail&&m.jail.until>S.m))));if(s){L(`${s.first} leidt ${o.name} zolang jij vastzit.`,'sys')}else{L(`Zonder leider valt ${o.name} uit elkaar terwijl jij vastzit.`,'bad');S.crim.org=null}}return}o.away=0;
   if(o.fam===1){const t=Math.round(myWk().reduce((a,w)=>a+w.v,0)*600*(S.cpi||1));S.crim.dirty=Math.max(0,(S.crim.dirty||0)-t)}
   for(const p of o.mem){const x=g29p(p);x.loy=clamp(x.loy+(o.rep>50?1:-2)+(x.rk?1:0)-(o.fam===1?1:0))}
   for(const r of g.rv)r.str=clamp(r.str+ri(-3,5),10,95);
@@ -13408,7 +13408,9 @@ const R42={dealer:['💊','Dealer','Verkoopt in een gebied',10],loper:['🏃','L
 const FAM42={loopjongen:'loper',dealer:'dealer',spierballen:'spierballen',boekhouder:'boekhouder',rechterhand:'lt'};
 const SK42={chauffeur:'rijden',kraker:'kraken',spierballen:'kracht',hacker:'hack'};
 const SRC42={straat:'🧢 van de straat',prof:'💼 prof',celmaat:'⛓️ oude celmaat',bende:'🏴 van het eerste uur'};
-const CAP42=[5,12,25,40,60];
+const CAP42=[10,25,60,120,200];
+// hoeveel mensen je per jaar kunt aannemen, per trede (vraag Thijmen 13 dec: limieten omhoog)
+const HIRE42=[5,8,12,20,30];const hireMax42=()=>HIRE42[Math.max(0,Math.min(4,lvl41()))];
 const PMUL42=[.75,1,1.35],PGROW42=[1.5,1,.6],PSTEAL42=[.5,1,1.6],PTXT42=['Goedkoop','Normaal','Duur'];
 const PUIT42=['Meer klanten, minder winst per verkoop. Je rivaal voelt het.','Gewone straatprijs.','Minder klanten, meer winst. Klanten lopen sneller over naar je rivaal.'];
 const DMIX42={wiet:1,hasj:1,pillen:1.15,coke:1.8,heroine:1.6};
@@ -13481,7 +13483,7 @@ function lose42(a){if(a.k==='wijk'){const g=S.crim.g29,w=g&&g.wk.find(x=>x.n===a
 // één gebied, één jaar
 function yr42(a,jl,LD){if(a.k==='land'&&typeof yrLand43==='function')return yrLand43(a,jl,LD);const st=a.stil>=year();if(st){a.inc=0;a.om=0;a.ink=0;a.vast=0;a.kl=Math.round(a.kl*.7);a.pol=clamp(a.pol-15);return 0}
   const D=dl42(a,LD).length+(a.ldl||0),lt=lt42(a,LD),sp=sp42(a,LD).length,rv=rv42(a),lead=!!(lt||a.pn);if(!Array.isArray(a.dr)||!a.dr.length)a.dr=['wiet'];
-  const cap=Math.min(cap42(a),D*30);const run=jl?(lead?.75:.3):1;
+  const cap=Math.min(cap42(a),D*30);const run=jl?(lead?.75:(typeof rhOk46==='function'&&rhOk46()?.6:.3)):1;
   const grow=D*ri(3,5)*PGROW42[a.pr]*(lead?1.2:.8)*(.5+a.gr/100);const steal=rv?rv.str/8*PSTEAL42[a.pr]*(a.tr>=year()?.4:1):0;
   a.kl=Math.max(0,Math.min(cap,Math.round(a.kl*(jl&&!lead?.8:1)+grow-steal)));
   const cost=(((S.crim.emp40&&S.crim.emp40.rt)||[]).some(r=>(r.keep||0)>0)||lvl41()>=2)?.35:.45;
@@ -13553,7 +13555,7 @@ EVMETA.a42_inval=['Je organisatie','🚨'];EVMETA.a42_rivaal=['Je organisatie','
 
 // ---------- 42.2 aannemen ----------
 function hire42(src){if(inJail()){toast('Niet vanuit de cel');return}const LD=LD42();if(LD.length>=CAP42[lvl41()]){toast(`Je organisatie is vol (${CAP42[lvl41()]}). Klim op de ladder voor meer plek.`);return}
-  if((S.acts.h42||0)>=5){toast('Je hebt dit jaar al genoeg mensen aangenomen');return}
+  if((S.acts.h42||0)>=hireMax42()){toast('Je hebt dit jaar al genoeg mensen aangenomen');return}
   if(src==='familie'){openSheet('De familiezaak',sheetFam39,true);return}
   if(src==='celmaat'){const ids=new Set(LD.map(e=>e.p.id));const pool=S.rel.filter(p=>p.alive!==false&&p.ex34&&!ids.has(p.id)&&!(p.jail&&p.jail.until>S.m));
     if(!pool.length){toast('Je hebt geen oude celmaten buiten');return}
@@ -13580,6 +13582,7 @@ function memMenu42(e){const p=e.p,r=rol42(e),a=e.m.ar&&ar42(e.m.ar),cw=CW(),inCw
   if(e.k==='eigen'&&S.crim.org&&S.crim.org.type==='bende')ch.push({t:'👑 Aanwijzen als opvolger',s:S.crim.org.succ===p.id?'Is al je opvolger':'Neemt het over als jij lang vastzit',dis:S.crim.org.succ===p.id,on:()=>{closeModal();S.crim.org.succ=p.id;g29p(p).rk=Math.max(1,g29p(p).rk);loyAdd42(e,8);toast(`${p.first} is je opvolger`);refreshSheet()}});
   ch.push({t:'🚪 Ontslaan',s:'Wie weinig trouw is, kan gaan praten',on:()=>{closeModal();doAct('Ontslaan',()=>{const leak=loy42(e)<40&&chance(.4);rm42(e);if(leak){const v=dosAdd('informant','een ontslagen lid praat');return `${p.first} vertrekt. Een paar weken later hoor je dat hij met de recherche praat. Je dossier groeit: +${v}%.`}return `${p.first} pakt zijn spullen en vertrekt.`},true,'🚪')}});
   if(typeof kill39==='function')ch.push({t:'💀 Laten verdwijnen (spelregel)',s:'Hij weet te veel',on:()=>{closeModal();doAct('Afrekenen',()=>{rm42(e);kill39(p,p.first);for(const x of LD42())loyAdd42(x,-3);return `${p.first} komt niet meer opdagen. Je mensen vragen niet waarom.`},true,'💀')}});
+  if(typeof memExtra46==='function')ch.splice(1,0,...memExtra46(e));
   modal({title:nm42(p),em:faceOf(p),cat:name41(),text:`${R42[r][0]} ${R42[r][1]} · ${SRC42[e.m.src]||'lid'} · trouw ${loy42(e)}% · ${e.m.sal?fmt(salE42(e))+' per jaar':'deelt in de buit'}${lead?' · leidt '+lead.n:a?' · '+a.n:''}${vast42(e)?' · 🔒 zit vast':''}`,choices:opts(ch)})}
 function roleMenu42(e){const d=S.crim.dr,cur=rol42(e);modal({title:`Welke rol krijgt ${e.p.first}?`,em:'🎭',cat:name41(),text:'',choices:opts(Object.keys(R42).filter(r=>r!==cur).map(r=>{const lock=r==='loper'&&(e.k!=='eigen'||!d||!d.on||(d.run||0)>=5);
   return {t:`${R42[r][0]} ${R42[r][1]}`,s:lock?'Alleen je eigen mensen, met een straathandel en minder dan 5 lopers':r==='lt'?'Kies daarna welk gebied hij leidt':R42[r][2],dis:lock,on:()=>{closeModal();setRole42(e,r);if(r==='lt'&&AR42().length)leadMenu42(e);else{toast(`${e.p.first} is nu ${R42[r][1].toLowerCase()}`);refreshSheet()}}}}))})}
@@ -13634,7 +13637,7 @@ sheetMen41=function(el){mig42();const LD=LD42(),l=lvl41();const pay=LD.filter(e=
       const bits=[lead?`leidt ${lead.n}`:a?a.n:r==='dealer'?'⚠️ nog geen gebied':r==='loper'?'je eigen straathandel':r==='boekhouder'?`kunde ${bkSk42(e)}%${e.m.auto?' · 🔁 wast elk jaar':''}`:'',e.k==='fam'?'👪 familie':SRC42[e.m.src]||'',cw?'🦅 crew':'',vast42(e)?'🔒 zit vast':'',lo<30?`⚠️ trouw ${lo}%`:`trouw ${lo}%`].filter(Boolean);
       row(s,{ic:faceOf(e.p),t:`${e.p.first} · ${R42[r][0]} ${R42[r][1].toLowerCase()}`,s:bits.join(' · '),r:e.m.sal?fmt(salE42(e)):'',dots:true,on:()=>memMenu42(e)})}
     if(L_.length>40)empty(s,`… en nog ${L_.length-40} leden`)}
-  {const s=sec(el,'Mensen aannemen');const full=LD.length>=CAP42[l];const many=(S.acts.h42||0)>=5;const why=full?`Vol: klim op de ladder voor meer plek`:many?'Genoeg voor dit jaar':null;
+  {const s=sec(el,'Mensen aannemen');const full=LD.length>=CAP42[l];const many=(S.acts.h42||0)>=hireMax42();const why=full?`Vol: klim op de ladder voor meer plek`:many?'Genoeg voor dit jaar':null;
     row(s,{ic:'🧢',t:'Op straat',s:why||'Goedkoop en onervaren: dealers, lopers, spierballen, chauffeurs',dis:!!why||inJail(),dots:true,on:()=>hire42('straat')});
     row(s,{ic:'👪',t:'Familie',s:'Trouw, vanaf 16 jaar',dis:inJail(),on:()=>hire42('familie')});
     const cm=S.rel.filter(p=>p.alive!==false&&p.ex34&&!LD.some(e=>e.p.id===p.id)).length;
@@ -13703,7 +13706,7 @@ function step42(el,ic,t,n,sub,a,r){const d=document.createElement('div');d.class
   el.appendChild(d);const [bm,bp]=d.querySelectorAll('button');bm.disabled=!n;if(!n)bm.style.opacity=.4;
   bm.onclick=()=>{const e=(r==='dealer'?dl42(a):sp42(a)).pop();if(e){e.m.ar=null;toast(`${e.p.first} wacht nu op een nieuwe plek`);refreshSheet()}};
   bp.onclick=()=>{const LD=LD42();const free=LD.find(e=>rol42(e)===r&&!e.m.ar&&!vast42(e));if(free){free.m.ar=a.id;toast(`${free.p.first} gaat naar ${a.n}`);refreshSheet();return}
-    if(inJail()){toast('Niet vanuit de cel');return}if(LD.length>=CAP42[lvl41()]){toast(`Je organisatie is vol (${CAP42[lvl41()]})`);return}if((S.acts.h42||0)>=5){toast('Je hebt dit jaar al genoeg mensen aangenomen');return}
+    if(inJail()){toast('Niet vanuit de cel');return}if(LD.length>=CAP42[lvl41()]){toast(`Je organisatie is vol (${CAP42[lvl41()]})`);return}if((S.acts.h42||0)>=hireMax42()){toast('Je hebt dit jaar al genoeg mensen aangenomen');return}
     S.acts.h42=(S.acts.h42||0)+1;const p=newMem42('straat',r,a.id);toast(`${p.first} aangenomen als ${R42[r][1].toLowerCase()} · ${fmt(p.o42.sal)} per jaar`);refreshSheet()}}
 function expel42(a){const r=rv42(a);if(!r)return;const k=Math.round(r.str*900*(S.cpi||1));const sp=sp42(a).length;
   modal({title:`${r.n} verdrijven`,em:r.em,cat:a.n,text:`${r.ldr} leidt ${r.n} (sterkte ${r.str}). Jij hebt ${sp} spierballen hier en ${a.gr}% greep.`,choices:opts([
@@ -13821,7 +13824,7 @@ function migLand43(a){const old=Math.max((a.inc||0)/.55,(a.kl||0)*3200*(S.cpi||1
   a.ub=ub;a.ldl=Math.max(a.ldl||0,need43(a,ub));a.om=Math.round(Math.max(old,a.y<year()?T43(a,ub)*.8:0));a.kl=Math.round(a.om/(3000*(S.cpi||1)))}
 function yrLand43(a,jl,LD){if(a.ub==null)migLand43(a);if(!Array.isArray(a.dr)||!a.dr.length)a.dr=['coke'];
   if(a.stil>=year()){a.inc=0;a.om=Math.round((a.om||0)*.6);a.ink=a.vast=a.lon=a.verl=0;a.pol=clamp(a.pol-15);a.kl=Math.round(a.om/(3000*(S.cpi||1)));return 0}
-  const lt=lt42(a,LD),rv=rv42(a),lead=!!(lt||a.pn),sp=sp42(a,LD).length,run=jl?(lead?.75:.3):1;
+  const lt=lt42(a,LD),rv=rv42(a),lead=!!(lt||a.pn),sp=sp42(a,LD).length,run=jl?(lead?.75:(typeof rhOk46==='function'&&rhOk46()?.6:.3)):1;
   const cap=ppl43(a,LD)*2.5e6*(S.cpi||1);const tgt=Math.min(T43(a),cap)*PL43[a.pr];
   const press=rv?rv.str/400*PP43[a.pr]*(a.tr>=year()?.4:1):0;
   let om=a.om||0;om+=(tgt-om)*(lead?.35:.12);om*=1-press;if(jl&&!lead)om*=.8;a.om=Math.round(Math.max(0,om));a.kl=Math.round(a.om/(3000*(S.cpi||1)));
@@ -14046,6 +14049,60 @@ function sheetKt45(el){const K=KT(),me=macht45();const all=K.k.map(k=>({k,m:kmac
     row(s,{ic:k.em,t:`${i+1}. ${k.n}`,s:`${COUNTRIES[k.cc]?flagOf(k.cc)+' ':''}${KTS45[k.st][0]} ${KTS45[k.st][1]} · sterkte ${k.str} · ±${fmt(x.m*1e6*(S.cpi||1))}${k.hate>=60?' · ⚠️ ze haten je':''}`,cls:k.st==='oorlog'?'special':'',dots:true,dis:inJail(),on:()=>kartelMenu45(k)})})}
 sheetOrg41=(f=>function(el){const r=f.apply(this,arguments);try{if(lvl41()<2)return r;const h=[...el.querySelectorAll('.shead')].find(x=>x.textContent==='Meer');if(!h)return r;const K=S.crim.kt45;const w=K?K.k.filter(k=>k.st==='oorlog').length:0;
   const b=row(h.parentNode,{ic:'🌍',t:'De kartels',s:K?`${w?`⚔️ oorlog met ${w}`:'geen oorlog'} · ranglijst van de wereld`:'De grootste organisaties ter wereld',cls:w?'special':'',on:()=>openSheet('De kartels',sheetKt45,true)});const first=h.nextElementSibling;if(first&&b&&b!==first)h.parentNode.insertBefore(b,first)}catch(e){}return r})(sheetOrg41);
+/* ================= FASE 46: verraad van binnenuit =================
+   Vraag Thijmen (13 dec): luitenants die zelf de baas willen worden, een rechterhand die je kan verraden, een greep naar de macht.
+   46.1 ambitie (e.m.amb 0–100): luitenants krijgen er elk jaar meer van, zeker met een groot gebied, lage trouw of jaren aan het roer;
+        loon, bonussen en feesten drukken het; in de ledenlijst zichtbaar
+   46.2 je rechterhand (ORG().rh): weet alles; houdt een greep naar de macht tegen en laat je gebieden beter draaien als je vastzit
+        (rhOk46: trouw ≥ 60); maar met lage trouw kan hij je verraden aan het opsporingsteam (v46_rh)
+   46.3 een greep naar de macht (v46_greep): een luitenant met veel ambitie probeert het als jij zwak staat (in de cel, lage trouw,
+        oorlog, een team dichtbij); afkopen, wegsturen (hij neemt zijn gebied mee), afrekenen (spelregel) of delen (ORG().deel46:
+        hij krijgt elk jaar een deel van wat je gebieden overhouden). In de cel beslist je rechterhand.
+   46.4 je mensen trouw houden (in Leden): bonus voor iedereen, een groot feest, een rechterhand kiezen */
+
+const hij46=p=>p&&p.g==='v'?'ze':'hij',Hij46=p=>p&&p.g==='v'?'Ze':'Hij',hem46=p=>p&&p.g==='v'?'haar':'hem',zijn46=p=>p&&p.g==='v'?'haar':'zijn';
+const RH46=()=>{const o=S.crim.org41;return o&&o.rh?ld42(o.rh):null};
+const rhOk46=()=>{const e=RH46();return !!(e&&!vast42(e)&&loy42(e)>=60)};
+const amb46=e=>e.m.amb||0;
+function ambAdd46(e,v){e.m.amb=clamp(Math.round((e.m.amb||0)+v))}
+const weak46=()=>{const L_=LD42();const avg=L_.length?L_.reduce((s,e)=>s+loy42(e),0)/L_.length:100;return inJail()||avg<45||(S.crim.kt45&&S.crim.kt45.k.some(k=>k.st==='oorlog'))||(typeof OT==='function'&&OT()&&OT().st>=3)};
+// in Leden en het ledenmenu
+function memExtra46(e){if(e.k==='fam')return [];const o=ORG(),rh=o.rh===e.p.id,r=rol42(e);const out=[];
+  if(r==='lt'||amb46(e)>=30)out.push({t:`🔥 Ambitie ${amb46(e)}%`,s:amb46(e)>=70?`${Hij46(e.p)} wil zelf de baas worden. Pas op als je zwak staat.`:amb46(e)>=40?`${Hij46(e.p)} denkt na over meer`:`Tevreden met ${zijn46(e.p)} plek`,dis:true});
+  out.push({t:rh?'👑 Je rechterhand':'👑 Rechterhand maken',s:rh?'Weet alles van je zaken':'Weet daarna alles · houdt een greep naar de macht tegen · kan je ook verraden',dis:rh||vast42(e),on:()=>{closeModal();o.rh=e.p.id;loyAdd42(e,10);ambAdd46(e,-15);toast(`${e.p.first} is je rechterhand`);refreshSheet()}});return out}
+sheetMen41=(f=>function(el){const r=f.apply(this,arguments);try{if(!S.crim.org41)return r;const L_=LD42().filter(e=>e.k!=='fam');if(!L_.length)return r;const o=ORG(),rh=RH46();
+  // ambitie in de lijst
+  for(const b of el.querySelectorAll('.mrow')){const bt=(b.querySelector('b')||{}).textContent||'';const e=L_.find(x=>bt.startsWith(x.p.first+' · '));if(!e)continue;const a=amb46(e);if(a>=40){const sm=b.querySelector('small')||b;sm.insertAdjacentText('beforeend',` · ${a>=70?'🔥':''}ambitie ${a}%`)}if(o.rh===e.p.id){const t=b.querySelector('b')||b;t.insertAdjacentText('beforeend',' 👑')}}
+  const s=sec(el,'Je mensen trouw houden');const pay=L_.reduce((x,e)=>x+salE42(e),0);const kB=Math.max(cpiK(5000),Math.round(pay*.25)),kF=cpiK(50000)*(lvl41()+1);
+  row(s,{ic:'👑',t:rh?`Rechterhand: ${rh.p.first}`:'Geen rechterhand',s:rh?`Trouw ${loy42(rh)}%${rhOk46()?' · houdt alles bij elkaar als jij vastzit':' · ⚠️ te weinig trouw om op te vertrouwen'}`:'Kies iemand die alles weet en alles bij elkaar houdt',dots:true,dis:inJail(),on:()=>{const C=L_.filter(e=>!vast42(e)).sort((a,b)=>loy42(b)-loy42(a)).slice(0,10);modal({title:'Wie wordt je rechterhand?',em:'👑',cat:name41(),text:'Hij weet daarna alles. Kies iemand die trouw is.',choices:opts(C.map(e=>({t:nm42(e.p),ic:faceOf(e.p),s:`${R42[rol42(e)][1]} · trouw ${loy42(e)}% · ambitie ${amb46(e)}%`,on:()=>{closeModal();o.rh=e.p.id;loyAdd42(e,10);ambAdd46(e,-15);toast(`${e.p.first} is je rechterhand`);refreshSheet()}})))})}});
+  row(s,{ic:'🎁',t:'Een bonus voor iedereen',s:S.acts.bn46?'Dit jaar al gegeven':`${fmt(kB)} · trouw omhoog, ambitie omlaag`,dis:!!S.acts.bn46||!canPay(kB)||inJail(),dots:true,on:()=>doAct('Bonus',()=>{S.acts.bn46=1;payDirty(kB);for(const e of LD42())if(e.k!=='fam'){loyAdd42(e,8);ambAdd46(e,-5)}return `Iedereen krijgt een envelop. ${fmt(kB)} in totaal. Je ziet het aan de gezichten.`},true,'🎁')});
+  row(s,{ic:'🎉',t:'Een groot feest geven',s:S.acts.fs46?'Dit jaar al gedaan':`${fmt(kF)} · trouw en reputatie omhoog · valt wel op`,dis:!!S.acts.fs46||!canPay(kF)||inJail(),dots:true,on:()=>doAct('Feest',()=>{S.acts.fs46=1;payDirty(kF);for(const e of LD42())loyAdd42(e,4);repAdd(3);S.crim.heat=clamp((S.crim.heat||0)+5);if(OT()&&OT().st>=1)OT().pts+=5;return `Een afgehuurde club, de beste dj's, champagne tot de ochtend. ${name41()} laat zien wie het is. Ook aan wie er stiekem foto's maakt.`},true,'🎉')});
+  if(o.deel46&&ld42(o.deel46.id))row(s,{ic:'🤝',t:`Partner: ${ld42(o.deel46.id).p.first}`,s:`Krijgt elk jaar ${Math.round(o.deel46.pct*100)}% van wat je gebieden overhouden · tik om dat te stoppen`,dots:true,on:()=>ask('De afspraak opzeggen?',`${ld42(o.deel46.id).p.first} krijgt dan niets meer. ${Hij46(ld42(o.deel46.id).p)} zal dat niet leuk vinden.`,'Opzeggen',()=>{const e=ld42(o.deel46.id);o.deel46=null;if(e){loyAdd42(e,-40);ambAdd46(e,50)}refreshSheet()})})}catch(x){console.warn(x)}return r})(sheetMen41);
+
+// ---------- de jaarhaak ----------
+F8.year.push(()=>{try{if(!S.alive||!S.crim||!S.crim.org41)return;const o=ORG(),L_=LD42(),A=AR42();const tot=A.reduce((s,a)=>s+Math.max(0,a.om||0),0)||1;
+  for(const e of L_){if(e.k==='fam'){continue}const lead=A.find(a=>a.lt===e.p.id);if(lead){ambAdd46(e,2+Math.round((lead.om||0)/tot*15)+(loy42(e)<50?4:0)+(lead.gr>70?2:0)+(year()-(lead.y||year())>5?2:0))}else ambAdd46(e,o.rh===e.p.id?1:-2)}
+  // partner krijgt zijn deel
+  if(o.deel46){const e=ld42(o.deel46.id);if(!e){o.deel46=null}else{const t=Math.round(Math.max(0,o.ar42||0)*o.deel46.pct);if(t){if(canPay(t)){payDirty(t);L(`🤝 ${e.p.first} krijgt ${zijn46(e.p)} deel: ${fmt(t)}.`,'sys')}else{loyAdd42(e,-20);ambAdd46(e,25);L(`Je kunt ${e.p.first} ${zijn46(e.p)} deel niet betalen. ${Hij46(e.p)} is woedend.`,'bad')}}}}
+  // rechterhand verraadt je
+  const rh=RH46();if(rh&&loy42(rh)<35&&typeof OT==='function'&&OT()&&OT().st>=1&&chance(.25)){if(!inJail()&&!Q.some(q=>/^v46_|^o44_|^k45_/.test(q.id))){Q.push({id:'v46_rh',c:{id:rh.p.id}});return}OT().pts+=30;ot44Log('Een bron dicht bij de baas praat.')}
+  // een greep naar de macht
+  const C=L_.filter(e=>e.k!=='fam'&&amb46(e)>=70&&A.some(a=>a.lt===e.p.id)&&!vast42(e)&&e.p.id!==(o.deel46&&o.deel46.id));if(!C.length||!weak46()||!chance(.35))return;const e=C.sort((a,b)=>amb46(b)-amb46(a))[0];
+  if(inJail()){const r=RH46();if(r&&r!==e&&rhOk46()){ambAdd46(e,-30);L(`👑 ${e.p.first} probeerde de macht te grijpen terwijl jij vastzat. ${r.p.first} hield ${hem46(e.p)} tegen.`,'good');return}
+    const mine=A.filter(a=>a.lt===e.p.id);const more=A.filter(a=>a.lt!==e.p.id&&!a.lt).slice(0,2);for(const a of mine.concat(more))drop42(a);rm42(e);L(`🗡️ ${e.p.first} grijpt de macht terwijl jij vastzit. ${Hij46(e.p)} neemt ${mine.concat(more).map(a=>a.n).join(', ')} mee en begint voor zichzelf.`,'bad big');return}
+  if(!Q.some(q=>/^v46_|^o44_inval/.test(q.id)))Q.push({id:'v46_greep',c:{id:e.p.id}})}catch(x){console.warn(x)}});
+
+// ---------- gebeurtenissen ----------
+E('v46_greep',{sys:1,need:c=>!inJail()&&!!ld42(c.id),t:'Een greep naar de macht',x:c=>{const e=ld42(c.id),A=AR42().filter(a=>a.lt===c.id);return `${e.p.first} leidt ${A.map(a=>a.n).join(' en ')||'een gebied'} al jaren. Nu vindt ${hij46(e.p)} dat ${hij46(e.p)} de baas moet zijn. Een paar van je mensen staan al achter ${hem46(e.p)}. "Jij of ik," zegt hij.`},ch:[
+ ['💶 Afkopen',c=>{const e=ld42(c.id);const A=AR42().filter(a=>a.lt===c.id);const k=Math.max(cpiK(200000),Math.round(A.reduce((s,a)=>s+Math.max(0,a.inc||0),0)*1.5));if(!canPay(k)){ambAdd46(e,10);return `Je hebt het geld er niet voor. ${Hij46(e.p)} lacht.`}payDirty(k);e.m.amb=0;loyAdd42(e,20);return `Een tas met ${fmt(k)} en een betere plek. ${e.p.first} gaat weer zitten. Voorlopig.`}],
+ ['🚪 Wegsturen',c=>{const e=ld42(c.id);const A=AR42().filter(a=>a.lt===c.id);for(const a of A)drop42(a);rm42(e);for(const x of LD42())if(x.k!=='fam'&&amb46(x)>=50&&chance(.3)){rm42(x)}return `${e.p.first} vertrekt, en neemt ${A.map(a=>a.n).join(' en ')||zijn46(e.p)+' mensen'} mee. ${Hij46(e.p)} is nu je concurrent.`}],
+ ['💀 Met hem afrekenen (spelregel)',c=>{const e=ld42(c.id);const A=AR42().filter(a=>a.lt===c.id);rm42(e);kill39(e.p,e.p.first);for(const a of A){a.lt=null;a.gr=clamp(a.gr-15)}for(const x of LD42()){if(x.k!=='fam'){ambAdd46(x,-20);loyAdd42(x,-5)}}return `${e.p.first} wordt nooit meer gezien. De boodschap is duidelijk: niemand neemt het van jou over.`},()=>typeof kill39==='function'],
+ ['🤝 Delen: hij wordt je partner',c=>{const e=ld42(c.id);ORG().deel46={id:e.p.id,pct:.1};e.m.amb=0;loyAdd42(e,30);return `${e.p.first} krijgt voortaan elk jaar 10% van wat je gebieden overhouden. ${Hij46(e.p)} is tevreden, en gevaarlijk dichtbij.`}]]});
+E('v46_rh',{sys:1,need:c=>!inJail()&&!!ld42(c.id),t:'Je rechterhand',x:c=>{const e=ld42(c.id);return (typeof tipped44==='function'&&tipped44())?`Je contact bij de politie heeft slecht nieuws: ${e.p.first}, je rechterhand, heeft afspraken met het opsporingsteam.`:`${e.p.first} gedraagt zich vreemd. Hij stelt vragen die hij niet hoeft te stellen, en is soms uren onbereikbaar.`},ch:[
+ ['🚪 Hem eruit gooien',c=>{const e=ld42(c.id);ORG().rh=null;rm42(e);if(OT())OT().pts+=10;return `${e.p.first} is weg. Wat hij al verteld heeft, krijg je niet meer terug.`}],
+ ['💀 Met hem afrekenen (spelregel)',c=>{const e=ld42(c.id);ORG().rh=null;rm42(e);kill39(e.p,`je rechterhand ${e.p.first}`);if(OT()){OT().pts=Math.max(0,OT().pts-20);if(OT().inf===e.p.id)OT().inf=null}return `${e.p.first} gaat nergens meer naartoe. Het team mist zijn beste getuige, en zoekt nu ook een moordenaar.`},()=>typeof kill39==='function'],
+ ['🗣️ Een goed gesprek en meer geld',c=>{const e=ld42(c.id);e.m.sal=Math.round((e.m.sal||cpiK(30000))*1.5);loyAdd42(e,25);if(chance(.5)){if(OT())OT().pts+=15;return `${e.p.first} belooft beterschap. Je weet niet of hij liegt.`}return `${e.p.first} huilt bijna. Hij was bang, zegt hij. Je gelooft hem.`}]]});
+EVMETA.v46_greep=['Je organisatie','🗡️'];EVMETA.v46_rh=['Je organisatie','👑'];
 /* ================= Sneller na een tik op OK (13 dec, melding Thijmen: "het spel reageert traag") =================
    1. Het logboek wordt niet meer elke keer helemaal opnieuw opgebouwd (tot 700 regels): nieuwe regels worden er alleen
       achteraan bijgezet. Bij een ander leven, terugspoelen of een ingekort logboek: gewoon helemaal opnieuw.
