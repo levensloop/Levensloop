@@ -93,7 +93,7 @@ function lose42(a){if(a.k==='wijk'){const g=S.crim.g29,w=g&&g.wk.find(x=>x.n===a
 // één gebied, één jaar
 function yr42(a,jl,LD){if(a.k==='land'&&typeof yrLand43==='function')return yrLand43(a,jl,LD);const st=a.stil>=year();if(st){a.inc=0;a.om=0;a.ink=0;a.vast=0;a.kl=Math.round(a.kl*.7);a.pol=clamp(a.pol-15);return 0}
   const D=dl42(a,LD).length+(a.ldl||0),lt=lt42(a,LD),sp=sp42(a,LD).length,rv=rv42(a),lead=!!(lt||a.pn);if(!Array.isArray(a.dr)||!a.dr.length)a.dr=['wiet'];
-  const cap=Math.min(cap42(a),D*30);const run=jl?(lead?.75:(typeof rhOk46==='function'&&rhOk46()?.6:.3)):1;
+  const cap=Math.min(cap42(a),Math.round(D*30*(1+.1*((S.crim.org41&&S.crim.org41.tr48)||0))));const run=jl?(lead?.75:(typeof rhOk46==='function'&&rhOk46()?.6:.3)):1;
   const grow=D*ri(3,5)*PGROW42[a.pr]*(lead?1.2:.8)*(.5+a.gr/100);const steal=rv?rv.str/8*PSTEAL42[a.pr]*(a.tr>=year()?.4:1):0;
   a.kl=Math.max(0,Math.min(cap,Math.round(a.kl*(jl&&!lead?.8:1)+grow-steal)));
   const cost=(((S.crim.emp40&&S.crim.emp40.rt)||[]).some(r=>(r.keep||0)>0)||lvl41()>=2)?.35:.45;
