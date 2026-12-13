@@ -22,7 +22,9 @@ Bestaande levens: niemand verliest iets wat hij al heeft. Wie al bovenaan staat,
 - Hoe groter, hoe minder elk nieuw gebied extra oplevert (de markt raakt verzadigd, de prijzen zakken).
 - Slecht bestuur kost geld: gebieden zonder luitenant, te weinig spierballen of te lage trouw lekken geld.
 - In het overzicht: een eerlijke rekening (wat binnenkomt, wat eruit gaat, wat netto overblijft).
-- Doel: een volle organisatie levert op topniveau rond 5 tot 8 miljoen netto per jaar op, niet vanzelf 20 miljoen.
+- Landen worden veel groter (vraag Thijmen: "11,49 miljoen omzet per land is erg weinig"). Elk land krijgt een eigen markt naar grootte: Nederland en België klein, Duitsland en het VK groter, de VS en Brazilië enorm. Een volledig uitgebouwd land draait 50 tot 300 miljoen omzet per jaar. Dat kost wel jaren opbouwen (eerst een havenstad, dan het hele land) en veel mensen.
+- De kosten groeien mee: inkoop, lonen, omkoping, beveiliging en verliezen bij vangsten nemen het grootste deel van de omzet in. Een goed bestuurd kartel houdt netto ongeveer een vijfde tot een kwart over; slecht bestuur kost je geld.
+- Doel: grote getallen aan de top (honderden miljoenen omzet), maar je moet ervoor werken en je kunt het kwijtraken.
 
 ## Fase 44 · Het landelijke opsporingsteam
 
