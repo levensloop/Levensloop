@@ -256,7 +256,7 @@ function openStudy(push){openSheet('Studie kiezen',el=>{
 function fundPick(ty,f){const fee=ty==='mbo'?1300:2600;
   modal({title:'Studiefinanciering',em:'🎓',cat:'Opleiding',text:`Collegegeld: ${fmt(fee)} per jaar. Hoe betaal je het?`,choices:opts([
     {t:'Studielening',on:()=>go('lening')},{t:'Je ouders vragen',dis:!living(['moeder','vader']).length,on:()=>{const w=S.flags.wealth;const ok=chance(w==='rijk'?.9:w==='midden'?.5:.12);go(ok?'ouders':'lening',ok?null:'Je ouders kunnen het niet betalen. Je sluit een studielening af.')}},
-    {t:`Zelf betalen (${fmt(fee)}/jaar)`,on:()=>go('zelf')}])});
+    {t:`Zelf betalen (${fmt(fee)}/jaar)${S.money<fee*2?' · let op: je hebt maar '+fmt(Math.max(0,S.money)):''}`,on:()=>go('zelf')}])});
   function go(fund,msg){closeModal();enroll(ty,f,fund);closeSheet();render();saveLife();if(msg)L(msg);toast(msg||'Ingeschreven!')}}
 const BIZEM={foodtruck:'🚚',restaurant:'🍝',cafe:'🍺',webshop:'🛒',saas:'☁️',bouwbedrijf:'🏗️',kapsalon:'💇',consultancy:'📊',hotel:'🏨',app:'📱'};
 /* ================= BEZIT ================= */

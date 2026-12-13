@@ -17,7 +17,7 @@ t('1.3','werkgebeurtenis in de wachtrij na ontslag','NL',async()=>{S.m=30*12;set
   // en de uitkomst van een werk-minigame zonder baan mag niet crashen
   const r=EV.w_tech.ch[1][1]({id:null});return {ok:!shown&&typeof r==='string',msg:shown?'pop-up verscheen toch':'overgeslagen; uitkomst zonder baan: '+r.slice(0,30)}});
 
-t('1.4','niet gokken of inzetten als je rood staat','NL',async()=>{S.m=25*12;S.money=-50000;openSheet('Activiteiten',sheetAct);await sl(50);
+t('1.4','niet gokken of inzetten als je rood staat','NL',async()=>{S.m=25*12;S.money=-50000;openSheet('Activiteiten',sheetAct);await sl(50);{const g=[...document.querySelectorAll('#sheet-b .mrow')].find(r=>/^🎰Gokken/.test(r.textContent));if(g){g.click();await sl(50)}}
   const row=[...document.querySelectorAll('#sheet-b .mrow')].find(r=>/Casino/.test(r.textContent));const dis=row&&row.disabled&&/rood/.test(row.textContent);closeSheet();
   amountModal('Inzet',Math.min(S.money,100000),()=>{});await sl(30);const open=!document.querySelector('#modal').hidden;closeModal();
   return {ok:dis&&!open,msg:`casino-rij ${dis?'uit met "Je staat rood"':'NIET uit'}, bedragvenster ${open?'opent toch':'opent niet'}`}});
@@ -1042,6 +1042,28 @@ F8T('50.4','de hele wereld: hoogste trede, 8 landen en nummer 1 op de ranglijst 
   for(const cc of ['NL','BE','DE','UK','FR','ES','IT','US'])AR42().push(mkAr42('land',COUNTRIES[cc].n,flagOf(cc),{cc}));ORG().rk43={om:9e8,net:1e8};const r1=rank50();Q.length=0;hook();checkAch();
   S.cause='ouderdom';S.died=ageY();const rib=epithet()==='Wereldheerser';
   return {ok:not&&r1===1&&!!S.crim.w50&&S.ach.includes('wereld50')&&rib,msg:`eerst niet ${not}, nummer ${r1}, gehaald ${!!S.crim.w50}, prestatie ${S.ach.includes('wereld50')}, lint ${rib}`}});
+F8T('51.1','studeren zonder geld: bij rood een keuze (lening neemt het rood mee), geen schuldeisers om collegegeld','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=19*12;Q.length=0;S.money=500;S.debt=0;S.job=null;enroll('wo','geneeskunde','zelf');S.edu.cur.perf=95;S.edu.cur.bsaOk=true;
+  advance();if(S.edu.cur)S.edu.cur.perf=95;if(S.money>=0)S.money=-1500;const rood=S.money<0&&!!S.edu.cur;const hook=F8.year.find(f=>/f51_studie/.test(f.toString())&&/kostgeld|Kostgeld/.test(f.toString()));Q.length=0;hook();const q=Q.some(x=>x.id==='f51_studie');
+  Q.length=0;Q.push({id:'s_schuld'});const before=Q.slice();processQ();await sl(30);const t=document.querySelector('#modal:not([hidden])')?document.querySelector('#modal').textContent:'';const swap=/Collegegeld/.test(t)&&!/Schuldeisers/.test(t.slice(0,40));
+  const b=[...document.querySelectorAll('#mch button')].find(x=>/studielening/.test(x.textContent));if(b){b.click();await sl(30)}try{closeModal()}catch(e){}Q.length=0;
+  const lening=S.edu.cur&&S.edu.cur.fund==='lening'&&S.money>=0&&S.debt>0;
+  return {ok:rood&&q&&swap&&lening,msg:`rood na een jaar ${rood}, keuze in de wachtrij ${q}, schuldeisers vervangen door de keuze ${swap}, lening met rood erin ${lening} (studieschuld ${fmt(S.debt)})`}});
+F8T('51.2','kostgeld bij je ouders vanaf 18 met inkomen; vanaf 24 vragen ze of je op jezelf gaat; zonder ouders de vaste lasten','NL','',async()=>{S.m=25*12;Q.length=0;S.money=20000;S.home={k:'ouders'};setJob('marketing',1);S.flags.uit51=0;S.flags.kg51=1;
+  const hook=F8.year.find(f=>/Woonlasten ouderlijk huis/.test(f.toString()));const m0=S.money;let asked=0;for(let i=0;i<6;i++){Q.length=0;hook();if(Q.some(q=>q.id==='f51_ouders'))asked++;S.flags.uit51=S.flags.uit51&&S.flags.uit51<year()-3?S.flags.uit51:S.flags.uit51}
+  const paid=m0-S.money;const one=Math.round(paid/6);S.money=10000;const k0=S.money;setJob('marketing',1);Q.length=0;S.flags.uit51=year();hook();const kost=k0-S.money;
+  for(const p of S.rel)if(['moeder','vader'].includes(p.role))p.alive=false;S.money=50000;Q.length=0;hook();const lasten=50000-S.money;
+  S.job=null;S.m=17*12;S.money=1000;hook();const kid=S.money===1000;
+  return {ok:one>0&&one<=4800&&asked>=1&&lasten>0&&kid,msg:`kostgeld per jaar ${fmt(one)}, ouders vroegen ${asked} keer in 6 jaar, zonder ouders vaste lasten ${fmt(lasten)}, onder de 18 niets ${kid}`}});
+F8T('51.3','ontslag pas na een waarschuwing; de waarschuwing heeft keuzes','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=30*12;Q.length=0;setJob('marketing',1);S.job.perf=10;S.job.warn51=0;S.job.lyrs=3;
+  let fired=0;for(let i=0;i<12;i++){if(!S.job)break;S.job.perf=10;advance()}const warned=Q.some(q=>q.id==='f51_warn')||(S.job&&S.job.warn51);const first=S.job?S.job.warn51:null;
+  Q.length=0;Q.push({id:'f51_warn'});if(S.job){processQ();await sl(30);const t=document.querySelector('#modal').textContent;const b=[...document.querySelectorAll('#mch button')].find(x=>/verbeterplan/.test(x.textContent));const p0=S.job.perf;if(b){b.click();await sl(30)}try{closeModal()}catch(e){}Q.length=0;
+    return {ok:!!warned&&/afscheid nemen/.test(t)&&S.job.perf>p0,msg:`na 12 maanden met 10% prestaties: nog in dienst, gewaarschuwd in ${first}; keuze werkt (${p0} → ${Math.round(S.job.perf)})`}}
+  return {ok:false,msg:'meteen ontslagen zonder waarschuwing'}});
+F8T('51.4','Activiteiten opgeruimd: gokken in één rij, misdaad in één rij voor gewone mensen, witwassen alleen met zwart geld, kinderen zien geen 18+-rijen','NL','',async()=>{S.m=30*12;Q.length=0;S.crim.dirty=0;S.crim.ww=null;S.crim.org41=null;S.crim.org=null;CR().rep=0;S.crim.hist=[];if(S.str)S.str.st='';
+  const rows=()=>{const el=document.createElement('div');sheetAct(el);return [...el.querySelectorAll('.mrow')].map(b=>b.textContent)};const r1=rows();const gok=r1.some(t=>/^🎰Gokken/.test(t))&&!r1.some(t=>/^🎰Casino/.test(t));const mis=r1.some(t=>/^🕶️Misdaad/.test(t))&&!r1.some(t=>/Overval plannen/.test(t));const wit0=!r1.some(t=>/Witwassen/.test(t));
+  CR().rep=50;S.crim.dirty=5000;const r2=rows();const crookFull=r2.some(t=>/Overval plannen/.test(t))&&r2.some(t=>/Witwassen/.test(t));
+  CR().rep=0;S.crim.dirty=0;S.m=7*12;const r3=rows();const kid=!r3.some(t=>/Cosmetische chirurgie|Testament|Adoptie/.test(t));S.m=30*12;
+  return {ok:gok&&mis&&wit0&&crookFull&&kid&&r1.length<r2.length,msg:`gewone volwassene ${r1.length} rijen (gokken samen ${gok}, misdaad samen ${mis}, geen witwassen ${wit0}); crimineel ${r2.length} rijen, alles zichtbaar ${crookFull}; kind van 7: ${r3.length} rijen, geen 18+ ${kid}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
