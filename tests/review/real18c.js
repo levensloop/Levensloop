@@ -4,7 +4,7 @@ const AUTO=fs.readFileSync(path.join(__dirname,'..','auto.js'),'utf8');const N=+
 const CC=(process.env.CC||'NL,NL,NL,BE,UK,US,DE,NL').split(',');
 async function one(b,i){const p=await b.newPage({viewport:{width:390,height:797}});
  await p.addInitScript(`(()=>{const k=6;const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,(ms||0)/k,...a);try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}})();`);
- await p.goto(process.env.URL||'http://localhost:8767/');await p.addScriptTag({content:AUTO});
+ await p.goto(process.env.URL||'http://localhost:8767/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
  const r=await p.evaluate(async(cc)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));randomize();CF.country=cc;CF.city=COUNTRIES[cc].cities[0];startCreated();await sl(20);await AUTO(5000);
   const hits=[];let seen=S.log.length;const has=r=>S.rel.some(p=>p.role===r&&p.alive!==false);
   const R=[[/\bje baas\b|\bje collega|op je werk\b|je werkgever/i,s=>!s.job&&!s.wasJob,'werk zonder baan'],[/\bje partner\b|\bje (?:man|vrouw)\b(?! en )/i,s=>!s.partner&&!s.exP,'partner zonder partner'],

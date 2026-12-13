@@ -6,7 +6,7 @@ const warp=`(()=>{const k=6;const st=window.setTimeout,si=window.setInterval;win
 const TERMS=/\bNederland\b|Den Haag|\bAOW\b|studiefinanciering|Koningsdag|Sinterklaas|Belastingdienst|\bUWV\b|eigen risico|Tweede Kamer|Schiphol|Pinkpop|Lowlands|Mysteryland|\bvmbo\b|\bhavo\b|\bvwo\b|\bmbo\b|\bhbo\b|Marktplaats|Staatsloterij|\bNOS\b|frikandel|stroopwafel|hagelslag|Malieveld|Binnenhof|Ziggo|Feyenoord|Ajax|\bPSV\b|FC Utrecht|Eredivisie|KNVB|Koninklijke|\bASML\b|Heineken|Ahold|Adyen|Hollandia|B\.V\.|\bkabinet\b|Kamerlid|Prinsjesdag|groep 8|Elfsteden|Albert Heijn|Efteling|\bprovincies heeft\b|Willem van Oranje/g;
 (async()=>{const b=await chromium.launch();const res={};
  await Promise.all((process.env.CC||'US,JP,BR,TR').split(',').map(async cc=>{const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(warp);
-  await p.goto('http://localhost:8765/');await p.addScriptTag({content:AUTO});
+  await p.goto('http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
   const texts=await p.evaluate(async(cc)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const $=s=>document.querySelector(s);window.__TX=new Set();
    randomize();CF.country=cc;CF.city=pick(COUNTRIES[cc].cities);CF.g='v';startCreated();await sl(30);await AUTO(10000);
    const sheetTx=async()=>{for(const tab of ['#t-job','#t-assets','#t-rel','#t-act']){$(tab).click();await sl(15);window.__TX.add('['+tab+'] '+$('#sheet-b').textContent.slice(0,3000));

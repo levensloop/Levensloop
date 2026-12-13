@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');const fs=require('fs');const path=require('path');
 const AUTO=fs.readFileSync(path.join(__dirname,'..','auto.js'),'utf8');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:797}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n')[1].trim().slice(0,80)));
- await p.goto('http://localhost:8765/');await p.addScriptTag({content:AUTO});
+ await p.goto('http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
  const out=await p.evaluate(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const o=[];const tryS=(lbl)=>{try{openSheet('School',sheetSchool,true);closeSheet()}catch(e){o.push('SCHOOL '+lbl+': '+e.message+' stage='+S.edu.stage+' lvl='+S.edu.lvl+' cur='+JSON.stringify(S.edu.cur))}};
   for(const a of [3,5,8,12,13,16,18,19]){newLife({first:'T',last:'Y',g:'m',country:'NL',city:'Utrecht',by:2000,mode:'year',chaos:0});closeModal();show('game');for(let i=0;i<a&&S.alive;i++){advance();Q=[]}closeModal();
     document.querySelector('#t-job').click();await sl(10);const rows=[...document.querySelectorAll('#sheet-b .mrow')].map(r=>(r.querySelector('b')||r).textContent.trim());o.push(a+'j stage='+S.edu.stage+': '+rows.join(' | '));

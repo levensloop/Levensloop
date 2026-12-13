@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13']});
 await c.addInitScript(()=>{try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}});
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(process.env.URL||'http://localhost:8767/');await p.waitForTimeout(500);
+await p.goto(process.env.URL||'http://localhost:8767/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500);
 const res=await p.evaluate(async()=>{
  const SC=[
   {n:'peuter 3 (m)',a:3,g:'m'},{n:'kind 8 (v)',a:8,g:'v'},{n:'tiener 14 (m)',a:14,g:'m'},{n:'tiener 17 (v)',a:17,g:'v'},

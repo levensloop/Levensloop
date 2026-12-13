@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:797}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
- await p.goto('http://localhost:8765/');
+ await p.goto('http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});
  const out=await p.evaluate(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const o=[];
   newLife({first:'T',last:'Y',g:'m',country:'NL',city:'Eindhoven',by:1990,mode:'year',chaos:1});closeModal();show('game');S.m=32*12;S.money=5e6;S.edu.stage='klaar';S.edu.lvl='wo';
   const dump=async(title,fn,depth)=>{openSheet(title,fn,false);await sl(15);const rows=[...document.querySelectorAll('#sheet-b .mrow')];const names=rows.map(r=>((r.querySelector('b')||r).textContent||'').trim().slice(0,34)+(r.disabled?'*':''));o.push(`## ${title}: ${names.join(' | ')}`);

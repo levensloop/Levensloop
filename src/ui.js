@@ -75,7 +75,7 @@ function modal(o){o.title=locText(o.title);o.text=locText(o.text);if(o.cat)o.cat
   openRaw(h,green?'green':'');
   const box=$('#mch'),live=[];
   for(const c of o.choices||[]){const b=document.createElement('button');b.className='btn'+(c.cls?' '+c.cls:'')+(c.s||c.ic?' sub':'');if(c.s||c.ic)b.innerHTML=`${c.ic?`<span class="cic">${c.ic}</span>`:''}<span class="ctx"><span>${he(c.t)}</span>${c.s?`<small>${he(c.s)}</small>`:''}</span>`;else b.textContent=c.t;if(c.dis)b.disabled=true;else if(c.cls!=='ghost')live.push(c);b.onclick=()=>c.on();box.appendChild(b)}
-  if(o.surprise)$('#msur').onclick=()=>pick(live).on();
+  if(o.surprise)$('#msur').onclick=()=>{const c=pick(live);if(c)c.on()};
   if(o.close)$('#pclose').onclick=()=>{closeModal();o.onClose&&o.onClose()};
   if(o.after)o.after();
 }
@@ -452,7 +452,7 @@ function sheetCareers(el){const M=meta();const s=sec(el,'');for(const j of JOBS.
 function sheetRibbons(el){const M=meta();const s=sec(el,'');for(const [n,ic,d] of RIB){const has=M.ribbons.includes(n);row(s,{ic:has?ic:'🔒',t:n,s:d,dis:!has})}}
 function sheetCemetery(el){const s=sec(el,'');const ls=Object.values(STORE.lives).filter(l=>l.done||!l.alive).map(l=>l.done?l:{id:l.id,name:`${l.p.first} ${l.p.last}`,by:l.p.by,age:l.died,score:'?',ribbon:l.ribbon}).sort((a,b)=>(+b.score||0)-(+a.score||0));
   if(!ls.length)empty(s,'Nog niemand begraven.');for(const l of ls)row(s,{ic:'💀',t:l.name,s:`${l.by} · ${l.age} jaar · score ${l.score}${l.ribbon?' · '+l.ribbon:''}`,on:l.story?()=>storyModal(l):null})}
-function sheetRewind(el){const s=sec(el,'Hoe ver terug?');for(const n of [1,3,5,10]){const t=rewindTarget(n);row(s,{ic:'⏪',t:`${n} jaar terug`,s:t?`Terug naar je ${t.m/12}e verjaardag`:'Nog niet zo ver mogelijk',dis:!t,dots:true,on:()=>{rewind(n);closeSheet();show('game');render();saveLife();toast(`Teruggespoeld naar je ${ageY()}e`)}})}
+function sheetRewind(el){const s=sec(el,'Hoe ver terug?');for(const n of [1,3,5,10]){const t=rewindTarget(n);row(s,{ic:'⏪',t:`${n} jaar terug`,s:t?`Terug naar toen je ${Math.floor(t.m/12)} was`:'Nog niet zo ver mogelijk',dis:!t,dots:true,on:()=>{rewind(n);closeSheet();show('game');render();saveLife();toast(`Teruggespoeld naar je ${ageY()}e`)}})}
   empty(el,'Je kunt tot 10 jaar terugspoelen, ook nadat je overleden bent.')}
 
 /* ================= DOOD ================= */

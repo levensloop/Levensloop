@@ -4,7 +4,7 @@ const AUTO=fs.readFileSync(path.join(__dirname,'..','auto.js'),'utf8');
 (async()=>{const b=await chromium.launch();const all=[];
  await Promise.all(['NL','UK','NL','US'].map(async cc=>{const p=await b.newPage({viewport:{width:390,height:797}});
  await p.addInitScript(`(()=>{const k=6;const st=window.setTimeout;window.setTimeout=(f,ms,...a)=>st(f,(ms||0)/k,...a);try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}})();`);
- await p.goto(process.env.URL||'http://localhost:8767/');await p.addScriptTag({content:AUTO});
+ await p.goto(process.env.URL||'http://localhost:8767/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
  const r=await p.evaluate(async(cc)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));randomize();CF.country=cc;CF.city=COUNTRIES[cc].cities[0];S&&(S.settings.bigFam=1);startCreated();S.settings.bigFam=1;ensureBigFam&&ensureBigFam();await sl(20);await AUTO(5000);
   const hits={};const add=(k,t)=>{if(!hits[k])hits[k]=[];if(hits[k].length<4)hits[k].push(t)};
   for(let y=0;y<80&&S.alive;y++){document.querySelector('#t-age').click();await sl(10);await AUTO(30000);let k=0;while(S.alive&&Q.length&&k++<20){document.querySelector('#t-age').click();await sl(10);await AUTO(30000)}

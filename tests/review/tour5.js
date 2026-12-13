@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright');const OUT=process.env.OUT||'.';
 (async()=>{const b=await chromium.launch();const errs=[];
  for(const [dev,w] of [['iPhone SE',375],['iPhone 14 Pro Max',430]]){const ctx=await b.newContext({...devices[dev],deviceScaleFactor:1});await ctx.addInitScript(()=>{try{localStorage.setItem('levensloop.hint','1')}catch(e){}});
-  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8765/');
+  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});
   const shot=async n=>{await p.waitForTimeout(400);await p.screenshot({path:`${OUT}/${w}-${n}.png`})};
   await p.evaluate(()=>{randomize();CF.country='NL';CF.city='Eindhoven';CF.first='Maximiliaan-Alexander';CF.last='van den Heuvel-Oosterhout';startCreated()});await shot('uitleg');
   await p.evaluate(()=>{closeModal();for(let i=0;i<42;i++){S.st.health=90;Q.length=0;advance();Q.length=0}if(typeof ensureBigFam==='function')ensureBigFam();render();saveLife()});

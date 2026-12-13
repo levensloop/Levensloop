@@ -14,7 +14,7 @@ const LSNEW=process.env.OLD!=='1';// nieuwe opslag verwacht (zet OLD=1 om tegen 
     p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|Failed to load resource|net::/.test(m.text()))errs.push('console: '+m.text().slice(0,200))});
     // alleen bij de eerste keer laden de oude opslag terugzetten, niet bij herladen
     await p.addInitScript(ls=>{if(sessionStorage.getItem('fx'))return;sessionStorage.setItem('fx','1');localStorage.clear();for(const k in ls)localStorage.setItem(k,ls[k])},fx.localStorage);
-    await p.goto(URL);await p.addScriptTag({content:AUTO});
+    await p.goto(URL);await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
     const r=await p.evaluate(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const out=[];
       const ids=Object.keys(STORE.lives);
       for(const id of ids){const l=STORE.lives[id];const o={id,name:l.done?l.name:(l.p.first+' '+l.p.last),done:!!l.done,ok:true,msg:''};
@@ -32,11 +32,12 @@ const LSNEW=process.env.OLD!=='1';// nieuwe opslag verwacht (zet OLD=1 om tegen 
         out.push(o)}
       return {ids,out}});
     // herladen: zijn alle levens er nog? En is de oude opslag netjes omgezet?
-    await p.reload();const after=await p.evaluate(()=>Object.keys(STORE.lives));
+    await p.reload();await p.waitForFunction(()=>typeof STORE!=='undefined'&&STORE&&Object.keys(STORE.lives||{}).length>0,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(300);const after=await p.evaluate(()=>Object.keys(STORE.lives));
+    const kvm=await p.evaluate(()=>typeof KV!=='undefined'?KV.mode:'-');
     const st=await p.evaluate(()=>{let n=0;for(const k of Object.keys(localStorage))n+=localStorage.getItem(k).length;return {v1:localStorage.getItem('levensloop.v1')!=null,v2:localStorage.getItem('levensloop.v2')!=null,kb:Math.round(n/1024)}});
     const oldKb=Math.round(Object.values(fx.localStorage).reduce((a,v)=>a+v.length,0)/1024);
-    if(typeof LSNEW!=='undefined'&&LSNEW&&(st.v1||!st.v2)){r.out.push({ok:false,name:'opslag',msg:`niet omgezet (v1 ${st.v1}, v2 ${st.v2})`})}
-    r.out.push({ok:true,name:'opslag',msg:`${oldKb} KB → ${st.kb} KB`});
+    if(typeof LSNEW!=='undefined'&&LSNEW&&(st.v1||(!st.v2&&kvm!=='idb'))){r.out.push({ok:false,name:'opslag',msg:`niet omgezet (v1 ${st.v1}, v2 ${st.v2})`})}
+    r.out.push({ok:true,name:'opslag',msg:`${oldKb} KB → ${st.kb} KB in localStorage · opslag ${kvm}`});
     const lost=r.ids.filter(id=>!after.includes(id));
     const real=errs.filter(e=>!known(e)),kn=errs.length-real.length;knownN+=kn;
     const bad=r.out.filter(o=>!o.ok).length+lost.length+real.length;fail+=bad;

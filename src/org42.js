@@ -18,7 +18,8 @@ const R42={dealer:['💊','Dealer','Verkoopt in een gebied',10],loper:['🏃','L
 const FAM42={loopjongen:'loper',dealer:'dealer',spierballen:'spierballen',boekhouder:'boekhouder',rechterhand:'lt'};
 const SK42={chauffeur:'rijden',kraker:'kraken',spierballen:'kracht',hacker:'hack'};
 const SRC42={straat:'🧢 van de straat',prof:'💼 prof',celmaat:'⛓️ oude celmaat',bende:'🏴 van het eerste uur'};
-const CAP42=[10,25,60,120,200];
+const CAP42=[10,25,60,120,Infinity]; // Kartelbaas: geen limiet (vraag Thijmen 10 dec); lagere treden verhoogd (13 dec)
+let ALL42=false;
 // hoeveel mensen je per jaar kunt aannemen, per trede (vraag Thijmen 13 dec: limieten omhoog)
 const HIRE42=[5,8,12,20,30];const hireMax42=()=>HIRE42[Math.max(0,Math.min(4,lvl41()))];
 const PMUL42=[.75,1,1.35],PGROW42=[1.5,1,.6],PSTEAL42=[.5,1,1.6],PTXT42=['Goedkoop','Normaal','Duur'];
@@ -67,7 +68,9 @@ function mkAr42(k,n,em,x){return Object.assign({id:uid(),k,n,em,lt:null,dr:['wie
 const dl42=(a,LD)=>(LD||LD42()).filter(e=>rol42(e)==='dealer'&&e.m.ar===a.id&&!vast42(e));
 const sp42=(a,LD)=>(LD||LD42()).filter(e=>rol42(e)==='spierballen'&&e.m.ar===a.id&&!vast42(e));
 const lt42=(a,LD)=>a.lt?(LD||LD42()).find(e=>e.p.id===a.lt&&!vast42(e))||null:null;
-const cap42=a=>(a.sz||5)*25;
+// steden en landen zijn grotere markten (vraag Thijmen 10 dec: de opbrengst per stad en land was te laag)
+const AMUL42={wijk:1,stad:1.5,land:2.5},ACAP42={wijk:1,stad:3,land:4},AGROW42={wijk:1,stad:1.5,land:2.5},AZAAK42={wijk:1,stad:2,land:3};
+const cap42=a=>(a.sz||5)*25*(ACAP42[a.k]||1);
 function rv42(a){if(a.k==='wijk'){const g=S.crim.g29;return (a.rvId&&g&&g.rv.find(r=>r.id===a.rvId))||null}return a.rv||null}
 function newRv42(land){const [n,em]=pick(land?RIV42:RIV29.concat(RIV42));return {n,em,ldr:pick(LDR29),str:ri(20,55)}}
 function drop42(a,txt){const o=S.crim.org41;if(!o)return;for(const e of LD42())if(e.m.ar===a.id)e.m.ar=null;o.ar=AR42().filter(x=>x!==a);if(txt)L(txt,'bad')}
@@ -94,11 +97,11 @@ function lose42(a){if(a.k==='wijk'){const g=S.crim.g29,w=g&&g.wk.find(x=>x.n===a
 function yr42(a,jl,LD){if(a.k==='land'&&typeof yrLand43==='function')return yrLand43(a,jl,LD);const st=a.stil>=year();if(st){a.inc=0;a.om=0;a.ink=0;a.vast=0;a.kl=Math.round(a.kl*.7);a.pol=clamp(a.pol-15);return 0}
   const D=dl42(a,LD).length+(a.ldl||0),lt=lt42(a,LD),sp=sp42(a,LD).length,rv=rv42(a),lead=!!(lt||a.pn);if(!Array.isArray(a.dr)||!a.dr.length)a.dr=['wiet'];
   const cap=Math.min(cap42(a),Math.round(D*30*(1+.1*((S.crim.org41&&S.crim.org41.tr48)||0))));const run=jl?(lead?.75:(typeof rhOk46==='function'&&rhOk46()?.6:.3)):1;
-  const grow=D*ri(3,5)*PGROW42[a.pr]*(lead?1.2:.8)*(.5+a.gr/100);const steal=rv?rv.str/8*PSTEAL42[a.pr]*(a.tr>=year()?.4:1):0;
+  const grow=D*ri(3,5)*PGROW42[a.pr]*(lead?1.2:.8)*(.5+a.gr/100)*(AGROW42[a.k]||1);const steal=rv?rv.str/8*PSTEAL42[a.pr]*(a.tr>=year()?.4:1):0;
   a.kl=Math.max(0,Math.min(cap,Math.round(a.kl*(jl&&!lead?.8:1)+grow-steal)));
   const cost=(((S.crim.emp40&&S.crim.emp40.rt)||[]).some(r=>(r.keep||0)>0)||lvl41()>=2)?.35:.45;
   // inkoop: zelf (cost) of eerst uit jouw voorraad (alleen vervoer en versnijden, 12%); wat ontbreekt koopt het gebied zelf in
-  const base=a.kl*2000*PMUL42[a.pr]*(S.cpi||1)*run*(typeof sat43==='function'?sat43():1);let rev=0,cv=0,from=0;const dd=S.crim.dr;
+  const base=a.kl*2000*PMUL42[a.pr]*(AMUL42[a.k]||1)*(S.cpi||1)*run*(typeof sat43==='function'?sat43():1);let rev=0,cv=0,from=0;const dd=S.crim.dr;
   for(const k of a.dr){const rk=base*(DMIX42[k]||1)/a.dr.length;rev+=rk;let f=0;
     const rs=a.res&&a.res[k]||0;if(a.src42==='voorraad'&&rk>0&&(rs||(dd&&dd.inv&&dd.inv[k]>0))){const q=(a.resq&&a.resq[k])||(dd&&dd.q&&dd.q[k])||60;const up=dPrice(k)*(.5+q/200);const need=Math.max(1,Math.ceil(rk/up));
       let t=Math.min(rs,need);if(a.res)a.res[k]=rs-t;if(t<need&&dd&&dd.inv&&dd.inv[k]>0){const t2=Math.min(dd.inv[k],need-t);dd.inv[k]-=t2;t+=t2;if(!dd.inv[k]){delete dd.inv[k];if(dd.q)delete dd.q[k]}}f=t/need}
@@ -106,12 +109,12 @@ function yr42(a,jl,LD){if(a.k==='land'&&typeof yrLand43==='function')return yrLa
   if(a.res){const D_=D27();for(const k in a.res)if(a.res[k]>0){D_.inv[k]=(D_.inv[k]||0)+a.res[k];D_.q[k]=Math.max(D_.q[k]||0,(a.resq&&a.resq[k])||60)}delete a.res;delete a.resq}
   a.fv=rev?Math.round(from/rev*100):0;if(from>0)S.crim.heat=clamp((S.crim.heat||0)+Math.min(5,Math.round(from/cpiK(100000))+1));
   let om=rev;
-  if(a.bg){if(a.gr<40&&chance(.4))a.bg--;om+=a.bg*ri(6,16)*1000*(S.cpi||1)*run}
-  if(a.gk&&!(a.gk.dicht>=year()))om+=ri(60,120)*1000*(S.cpi||1)*run;
+  if(a.bg){if(a.gr<40&&chance(.4))a.bg--;om+=a.bg*ri(6,16)*1000*(AZAAK42[a.k]||1)*(S.cpi||1)*run}
+  if(a.gk&&!(a.gk.dicht>=year()))om+=ri(60,120)*1000*(AZAAK42[a.k]||1)*(S.cpi||1)*run;
   const vast=typeof vast43==='function'?vast43(a,lead,om):0;
   let g=Math.round(om-cv-vast);a.om=Math.round(om);a.ink=Math.round(cv);a.vast=Math.round(vast);a.lon=0;a.verl=0;
   a.inc=g;
-  a.pol=clamp(Math.round(a.pol+D*1.2+(a.dr.some(k=>k==='coke'||k==='heroine')?2:0)+(a.pr===0?2:0)+(a.gk?2:0)-7-(hasNet('politie')?5:0)-(a.omk>=year()-1?12:0)),5,95);
+  a.pol=clamp(Math.round(a.pol+D*1.2*Math.min(1,125/Math.max(1,cap42(a)))+(a.dr.some(k=>k==='coke'||k==='heroine')?2:0)+(a.pr===0?2:0)+(a.gk?2:0)-7-(hasNet('politie')?5:0)-(a.omk>=year()-1?12:0)),5,95);
   a.gr=clamp(Math.round(a.gr+(lead?4:a.k==='wijk'?(a.gr>40?-3:0):-5)+sp*4-(rv?rv.str/12:0)+(a.kl>cap*.8&&cap?2:0)),0,100);
   if(rv&&a.k!=='wijk')rv.str=clamp(rv.str+ri(-1,4),10,95);
   if(!rv&&a.k!=='wijk'&&chance(.12))a.rv=newRv42(a.k==='land');
@@ -165,7 +168,7 @@ EVMETA.a42_inval=['Je organisatie','🚨'];EVMETA.a42_rivaal=['Je organisatie','
 
 // ---------- 42.2 aannemen ----------
 function hire42(src){if(inJail()){toast('Niet vanuit de cel');return}const LD=LD42();if(LD.length>=CAP42[lvl41()]){toast(`Je organisatie is vol (${CAP42[lvl41()]}). Klim op de ladder voor meer plek.`);return}
-  if((S.acts.h42||0)>=hireMax42()){toast('Je hebt dit jaar al genoeg mensen aangenomen');return}
+  
   if(src==='familie'){openSheet('De familiezaak',sheetFam39,true);return}
   if(src==='celmaat'){const ids=new Set(LD.map(e=>e.p.id));const pool=S.rel.filter(p=>p.alive!==false&&p.ex34&&!ids.has(p.id)&&!(p.jail&&p.jail.until>S.m));
     if(!pool.length){toast('Je hebt geen oude celmaten buiten');return}
@@ -236,18 +239,18 @@ sheetOrg41=function(el){const o=ORG(),l=o.lvl,E_=S.crim.emp40,y=(E_&&E_.y)||{},d
 // de leden
 let F42='all';
 sheetMen41=function(el){mig42();const LD=LD42(),l=lvl41();const pay=LD.filter(e=>e.k!=='fam').reduce((s,e)=>s+salE42(e),0);const avg=LD.length?Math.round(LD.reduce((s,e)=>s+loy42(e),0)/LD.length):0;
-  card(el,`<h3>👥 Leden · ${LD.length}</h3><span class="muted">${pay?`Lonen ${fmt(pay)} per jaar`:'Nog geen lonen'}${LD.length?` · trouw ${avg}%`:''} · plek voor ${CAP42[l]} mensen op deze trede</span>`);
+  card(el,`<h3>👥 Leden · ${LD.length}</h3><span class="muted">${pay?`Lonen ${fmt(pay)} per jaar`:'Nog geen lonen'}${LD.length?` · trouw ${avg}%`:''} · ${isFinite(CAP42[l])?`plek voor ${CAP42[l]} mensen op deze trede`:'geen limiet aan je leden'}</span>`);
   const cnt={};for(const e of LD){const r=rol42(e);cnt[r]=(cnt[r]||0)+1}if(F42!=='all'&&!cnt[F42])F42='all';
   if(LD.length){const box=document.createElement('div');box.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px';
     for(const [k,t] of [['all',`Iedereen ${LD.length}`]].concat(Object.keys(R42).filter(r=>cnt[r]).map(r=>[r,`${R42[r][0]} ${cnt[r]}`]))){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',F42===k?'true':'false');
       b.style.cssText=`min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid ${F42===k?'#2b9cf2':'#dbe6f1'};background:${F42===k?'#2b9cf2':'#fff'};color:${F42===k?'#fff':'#1f2a3c'};font-weight:800;font-family:inherit;font-size:14px`;b.onclick=()=>{F42=k;refreshSheet()};box.appendChild(b)}el.appendChild(box)}
   const ord=Object.keys(R42);const L_=LD.filter(e=>F42==='all'||rol42(e)===F42).sort((a,b)=>(rol42(a)==='lt'?-1:0)-(rol42(b)==='lt'?-1:0)||ord.indexOf(rol42(a))-ord.indexOf(rol42(b))||loy42(b)-loy42(a));
   {const s=sec(el,LD.length?'':'Nog niemand');if(!LD.length)empty(s,'Neem hieronder mensen aan: dealers voor je gebieden, lopers voor je straathandel, spierballen tegen je rivalen.');
-    for(const e of L_.slice(0,40)){const r=rol42(e),a=e.m.ar&&ar42(e.m.ar),lead=AR42().find(x=>x.lt===e.p.id),cw=CW()&&cwOf(e.p.id),lo=loy42(e);
+    for(const e of (ALL42?L_:L_.slice(0,40))){const r=rol42(e),a=e.m.ar&&ar42(e.m.ar),lead=AR42().find(x=>x.lt===e.p.id),cw=CW()&&cwOf(e.p.id),lo=loy42(e);
       const bits=[lead?`leidt ${lead.n}`:a?a.n:r==='dealer'?'⚠️ nog geen gebied':r==='loper'?'je eigen straathandel':r==='boekhouder'?`kunde ${bkSk42(e)}%${e.m.auto?' · 🔁 wast elk jaar':''}`:'',e.k==='fam'?'👪 familie':SRC42[e.m.src]||'',cw?'🦅 crew':'',vast42(e)?'🔒 zit vast':'',lo<30?`⚠️ trouw ${lo}%`:`trouw ${lo}%`].filter(Boolean);
       row(s,{ic:faceOf(e.p),t:`${e.p.first} · ${R42[r][0]} ${R42[r][1].toLowerCase()}`,s:bits.join(' · '),r:e.m.sal?fmt(salE42(e)):'',dots:true,on:()=>memMenu42(e)})}
-    if(L_.length>40)empty(s,`… en nog ${L_.length-40} leden`)}
-  {const s=sec(el,'Mensen aannemen');const full=LD.length>=CAP42[l];const many=(S.acts.h42||0)>=hireMax42();const why=full?`Vol: klim op de ladder voor meer plek`:many?'Genoeg voor dit jaar':null;
+    if(L_.length>40&&!ALL42)row(s,{ic:'👥',t:`Toon alle ${L_.length} leden`,s:`… en nog ${L_.length-40} leden`,on:()=>{ALL42=true;refreshSheet()}})}
+  {const s=sec(el,'Mensen aannemen');const full=LD.length>=CAP42[l];const many=false; /* geen jaarlimiet (vraag Thijmen 10 dec) */const why=full?`Vol: klim op de ladder voor meer plek`:many?'Genoeg voor dit jaar':null;
     row(s,{ic:'🧢',t:'Op straat',s:why||'Goedkoop en onervaren: dealers, lopers, spierballen, chauffeurs',dis:!!why||inJail(),dots:true,on:()=>hire42('straat')});
     row(s,{ic:'👪',t:'Familie',s:'Trouw, vanaf 16 jaar',dis:inJail(),on:()=>hire42('familie')});
     const cm=S.rel.filter(p=>p.alive!==false&&p.ex34&&!LD.some(e=>e.p.id===p.id)).length;
@@ -263,7 +266,7 @@ function sheetAreas42(el){mig42();const A=AR42(),LD=LD42(),d=S.crim.dr||{},l=lvl
     if(d.on)row(s,{ic:(AREA27[d.area]||['','🧢'])[1],t:AREA27[d.area]?AREA27[d.area][0]:'Je eigen hoek',s:`Jij zelf · ${d.run||0} ${d.run===1?'loper':'lopers'} · ${d.kl||0} klanten`,r:o41St(),on:()=>openSheet('Straathandel',sheetDrugs,true)});
     else row(s,{ic:'🧢',t:'Zelf beginnen met dealen',s:'Je eigen hoek op straat',on:()=>openSheet('Straathandel',sheetDrugs,true)});
     for(const a of A.filter(a=>a.k==='wijk'||(a.k==='stad'&&a.n===S.p.city)))row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
-    const o=S.crim.org;if(!o||o.type==='bende'){const G=G29();for(const w of G.wk.filter(w=>w.own!=='me'))row(s,{ic:w.em,t:w.n,s:`${ownName(w)} · ${S.acts.tk29?'dit jaar al een wijk geprobeerd':'overnemen'}`,dis:!!S.acts.tk29||inJail()||ageY()<16,dots:true,on:()=>{ens42();take29(w)}})}
+    const o=S.crim.org;if(!o||o.type==='bende'){const G=G29();for(const w of G.wk.filter(w=>w.own!=='me'))row(s,{ic:w.em,t:w.n,s:`${ownName(w)} · ${(+S.acts.tk29||0)>=8?'dit jaar al 8 wijken geprobeerd':S.acts.tk29?`overnemen · nog ${8-S.acts.tk29} dit jaar`:'overnemen'}`,dis:(+S.acts.tk29||0)>=8||inJail()||ageY()<16,dots:true,on:()=>{ens42();take29(w)}})}
     else empty(s,`Je zit in ${o.name}. Eigen wijken kan pas als je eruit stapt.`)}
   {const s=sec(el,`${flagOf(S.p.country)} Andere steden`);const st=A.filter(a=>a.k==='stad'&&a.n!==S.p.city);for(const a of st)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
     const mx=[0,0,2,4,8][l];const free=((COUNTRIES[S.p.country]||{}).cities||[]).filter(c=>c!==S.p.city&&!A.some(a=>a.k==='stad'&&a.n===c));
@@ -272,14 +275,14 @@ function sheetAreas42(el){mig42();const A=AR42(),LD=LD42(),d=S.crim.dr||{},l=lvl
     else if(free.length)row(s,{ic:'➕',t:'Een nieuwe stad openen',s:S.acts.st42?'Dit jaar al gedaan':`${free.slice(0,3).join(', ')}${free.length>3?' …':''} · een luitenant en dealers nodig`,dis:!!S.acts.st42||inJail(),dots:true,on:()=>newCity42(free)})}
   {const s=sec(el,'🌍 Buitenland');const ld=A.filter(a=>a.k==='land');for(const a of ld)row(s,{ic:a.em,t:a.n,s:arSub42(a,LD),r:a.inc?fmt(a.inc):'',on:()=>openSheet(a.n,el=>sheetAr42(el,a.id),true)});
     if(l<4)row(s,{ic:'🔒',t:'Het buitenland',s:'Open vanaf trede 5: Kartelbaas',dis:true});
-    else if(ld.length<4)row(s,{ic:'➕',t:'Een land openen',s:S.acts.ab42?'Dit jaar al gedaan':`${fmt(cpiK(500000))} · een luitenant of een lokale partner`,dis:!!S.acts.ab42||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}}
+    else if(Object.keys(COUNTRIES).some(cc=>cc!==S.p.country&&!ld.some(a=>a.cc===cc)))row(s,{ic:'➕',t:'Een land openen',s:(+S.acts.ab42||0)>=4?'Dit jaar al 4 landen geopend':`${fmt(cpiK(500000))} · een luitenant of een lokale partner${S.acts.ab42?` · nog ${4-S.acts.ab42} dit jaar`:''}`,dis:(+S.acts.ab42||0)>=4||inJail()||!canPay(cpiK(500000)),dots:true,on:newLand42})}}
 const o41St=()=>{const o=S.crim.org41;return o&&o.st?fmt(o.st):''};
 function newCity42(free){const k=cpiK(40000);modal({title:'Een nieuwe stad',em:'🏙️',cat:name41(),text:`Een eigen plek in een andere stad kost ${fmt(k)}: een pand, wat spullen en een eerste voorraad. Daarna heb je een luitenant nodig die het leidt, en dealers.`,choices:opts(free.slice(0,6).map(c=>({t:c,ic:'🏙️',s:canPay(k)?'Openen':'Te weinig geld',dis:!canPay(k),on:()=>{closeModal();
   const a=mkAr42('stad',c,'🏙️',{cc:S.p.country,rv:newRv42(),pol:30,gr:35,kl:ri(8,15)});pickLt42(a,e=>doAct('Een nieuwe stad',()=>{S.acts.st42=1;payDirty(k);a.lt=e.p.id;e.m.ar=a.id;AR42().push(a);repAdd(6);MS(`Opende ${name41()} in ${c}`,1);return `${e.p.first} vertrekt naar ${c} met een tas geld en een telefoon vol nummers. ${a.rv.em} ${a.rv.n} zit daar al, en heeft je gezien. Stuur er nu dealers heen.`},true,'🏙️'))}})))})}
-function newLand42(){const own=S.p.country;const pool=Object.keys(COUNTRIES).filter(cc=>cc!==own&&!AR42().some(a=>a.k==='land'&&a.cc===cc)).sort(()=>Math.random()-.5).slice(0,4);const k=cpiK(500000);
+function newLand42(){const own=S.p.country;const pool=Object.keys(COUNTRIES).filter(cc=>cc!==own&&!AR42().some(a=>a.k==='land'&&a.cc===cc)).sort((a,b)=>COUNTRIES[a].n.localeCompare(COUNTRIES[b].n));const k=cpiK(500000);
   modal({title:'Een land openen',em:'🌍',cat:name41(),text:'Jouw naam opent daar deuren, en maakt vijanden.',choices:opts(pool.map(cc=>({t:COUNTRIES[cc].n,ic:flagOf(cc),s:['BR','MX','ZA','ID','MA','TR'].includes(cc)?'Veel geld, veel geweld':['US','UK','AU','CA','JP'].includes(cc)?'Strenge politie':'Een rustige markt',on:()=>{closeModal();
     const a=mkAr42('land',COUNTRIES[cc].n,flagOf(cc),{cc,rv:newRv42(true),pol:['US','UK','AU','CA','JP'].includes(cc)?45:30,gr:40,dr:['coke'],ub:0,om:0,ldl:0,kl:0});
-    const go=(fn,txt)=>doAct('Een nieuw land',()=>{S.acts.ab42=1;payDirty(k);fn();AR42().push(a);repAdd(15);MS(`Opende een kartelfiliaal in ${COUNTRIES[cc].n}`,1);return txt},true,flagOf(cc));
+    const go=(fn,txt)=>doAct('Een nieuw land',()=>{S.acts.ab42=(+S.acts.ab42||0)+1;payDirty(k);fn();AR42().push(a);repAdd(15);MS(`Opende een kartelfiliaal in ${COUNTRIES[cc].n}`,1);return txt},true,flagOf(cc));
     modal({title:`Wie leidt het in ${COUNTRIES[cc].n}?`,em:flagOf(cc),cat:name41(),text:'Iemand van jou is trouw, maar kent er niemand. Een lokale partner kent iedereen, maar houdt een deel en werkt misschien ook voor een ander.',choices:opts([
       {t:'⭐ Iemand van je eigen mensen',s:'Trouw, maar alles moet nog opgebouwd worden',on:()=>{closeModal();pickLt42(a,e=>go(()=>{a.lt=e.p.id;e.m.ar=a.id},`${e.p.first} vliegt naar ${COUNTRIES[cc].n}. Vanaf nu ben je internationaal.`))}},
       {t:'🤝 Een lokale partner',s:'Met zijn eigen dealers en klanten',on:()=>{closeModal();const q=mkPerson('partner',pick(['m','v']),S.m-ri(30,50)*12);go(()=>{a.pn=`${q.first} ${q.last}`;a.ldl=typeof need43==='function'?need43(a,0):ri(6,10);a.gr=55},`${q.first} ${q.last} wordt je partner in ${COUNTRIES[cc].n}, met zijn eigen mensen.`)}}])})}})))})}
@@ -316,7 +319,7 @@ function step42(el,ic,t,n,sub,a,r){const d=document.createElement('div');d.class
   el.appendChild(d);const [bm,bp]=d.querySelectorAll('button');bm.disabled=!n;if(!n)bm.style.opacity=.4;
   bm.onclick=()=>{const e=(r==='dealer'?dl42(a):sp42(a)).pop();if(e){e.m.ar=null;toast(`${e.p.first} wacht nu op een nieuwe plek`);refreshSheet()}};
   bp.onclick=()=>{const LD=LD42();const free=LD.find(e=>rol42(e)===r&&!e.m.ar&&!vast42(e));if(free){free.m.ar=a.id;toast(`${free.p.first} gaat naar ${a.n}`);refreshSheet();return}
-    if(inJail()){toast('Niet vanuit de cel');return}if(LD.length>=CAP42[lvl41()]){toast(`Je organisatie is vol (${CAP42[lvl41()]})`);return}if((S.acts.h42||0)>=hireMax42()){toast('Je hebt dit jaar al genoeg mensen aangenomen');return}
+    if(inJail()){toast('Niet vanuit de cel');return}if(LD.length>=CAP42[lvl41()]){toast(`Je organisatie is vol (${CAP42[lvl41()]})`);return}
     S.acts.h42=(S.acts.h42||0)+1;const p=newMem42('straat',r,a.id);toast(`${p.first} aangenomen als ${R42[r][1].toLowerCase()} · ${fmt(p.o42.sal)} per jaar`);refreshSheet()}}
 function expel42(a){const r=rv42(a);if(!r)return;const k=Math.round(r.str*900*(S.cpi||1));const sp=sp42(a).length;
   modal({title:`${r.n} verdrijven`,em:r.em,cat:a.n,text:`${r.ldr} leidt ${r.n} (sterkte ${r.str}). Jij hebt ${sp} spierballen hier en ${a.gr}% greep.`,choices:opts([

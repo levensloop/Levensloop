@@ -19,12 +19,12 @@ const fee38=x=>Math.round(NT38[x.k][4]*(S.cpi||1));
 
 // ---------- 38.1 werven ----------
 function recruit38(k){const T=NT38[k],cpi=S.cpi||1,kost=Math.round(T[3]*cpi);if(!canPay(kost)){toast('Niet genoeg geld');return}
-  doAct('Omkopen',()=>{payDirty(kost);S.acts.nw38=1;const cr=CR();const p=clamp(.35+((cr.rep||0)-T[5])/600+(hasNet('politie')?.05:0),.12,.8);
+  doAct('Omkopen',()=>{payDirty(kost);S.acts.nw38=(+S.acts.nw38||0)+1;const cr=CR();const p=clamp(.35+((cr.rep||0)-T[5])/600+(hasNet('politie')?.05:0),.12,.8);
     if(chance(p)){const g=pick(['m','v']);const q=mkPerson('ambtenaar',g,S.m-ri(35,60)*12);NET38().push({k,id:q.id,first:q.first,last:q.last,g,ap:q.ap,y:year(),loy:ri(50,80)});repAdd(4);
       return `${q.first} ${q.last} neemt de envelop aan. ${T[1]} werkt voortaan voor jou. Elk jaar kost het ${fmt(fee38({k}))}.`}
     dosAdd('tip','poging tot omkoping');if(chance(.25))Q.push({id:'s_trial',c:{w:'omkoping van een ambtenaar',m:ri(12,36)}});return 'Het geld wordt teruggeschoven. "Dit gesprek heeft niet plaatsgevonden." Maar er wordt wel een notitie van gemaakt.'},true,T[0])}
-function recruitMenu38(){const cpi=S.cpi||1,rep=CR().rep||0;const ch=Object.entries(NT38).filter(([k])=>!NET38().some(x=>x.k===k&&!x.out)).map(([k,T])=>({t:T[1],ic:T[0],s:rep<T[5]?`Je bent nog niet bekend genoeg (reputatie ${T[5]})`:`${fmt(Math.round(T[3]*cpi))} + ${fmt(Math.round(T[4]*cpi))} per jaar · ${T[2]}`,dis:rep<T[5]||!canPay(Math.round(T[3]*cpi))||!!S.acts.nw38,on:()=>{closeModal();recruit38(k)}}));
-  if(!ch.length){toast('Je hebt al overal iemand');return}modal({title:'Iemand benaderen',em:'💼',cat:'Corruptie',text:S.acts.nw38?'Je hebt dit jaar al iemand benaderd. Te veel in één jaar valt op.':'Wie wil je op je loonlijst? Mislukt het, dan komt het in je dossier.',choices:opts(ch)})}
+function recruitMenu38(){const cpi=S.cpi||1,rep=CR().rep||0;const ch=Object.entries(NT38).filter(([k])=>!NET38().some(x=>x.k===k&&!x.out)).map(([k,T])=>({t:T[1],ic:T[0],s:rep<T[5]?`Je bent nog niet bekend genoeg (reputatie ${T[5]})`:`${fmt(Math.round(T[3]*cpi))} + ${fmt(Math.round(T[4]*cpi))} per jaar · ${T[2]}`,dis:rep<T[5]||!canPay(Math.round(T[3]*cpi))||(+S.acts.nw38||0)>=8,on:()=>{closeModal();recruit38(k)}}));
+  if(!ch.length){toast('Je hebt al overal iemand');return}modal({title:'Iemand benaderen',em:'💼',cat:'Corruptie',text:(+S.acts.nw38||0)>=8?'Je hebt dit jaar al 8 mensen benaderd. Meer valt te veel op.':'Wie wil je op je loonlijst? Mislukt het, dan komt het in je dossier.',choices:opts(ch)})}
 
 // ---------- de jaarhaak: betalen, onderzoeken, effecten, mollen ----------
 F8.year.push(()=>{if(!S.alive)return;const N=NET38();const act=N.filter(x=>!x.out);
@@ -79,7 +79,7 @@ function sheetNet38(el){const N=NET38(),cpi=S.cpi||1;const act=N.filter(x=>!x.ou
   {const rc=S.crim.nm37&&S.crim.nm37.rc;if(rc&&rc.paid&&!rc.gone)row(s,{ic:'🕵️',t:`${rc.first} ${rc.last}`,s:'De rechercheur die jou zou pakken · kijkt nu de andere kant op'})}
   for(const x of act){const T=NT38[x.k];row(s,{ic:T[0],t:`${x.first} ${x.last}`,role:T[1].replace(/^Een /,'').toLowerCase(),s:`${T[2]} · ${fmt(fee38(x))} per jaar`})}
   if(!act.length&&!(typeof hasCon==='function'&&hasCon('agent')))empty(s,'Nog niemand.');
-  row(s,{ic:'➕',t:'Iemand benaderen',s:S.acts.nw38?'Dit jaar al iemand benaderd':'Agenten, rechters, douane, politici',dis:!!S.acts.nw38,dots:true,on:recruitMenu38});
+  row(s,{ic:'➕',t:'Iemand benaderen',s:(+S.acts.nw38||0)>=8?'Dit jaar al 8 mensen benaderd':`Agenten, rechters, douane, politici${S.acts.nw38?` · nog ${8-S.acts.nw38} dit jaar`:''}`,dis:(+S.acts.nw38||0)>=8,dots:true,on:recruitMenu38});
   const gone=N.filter(x=>x.out);if(gone.length){const g=sec(el,'Vroeger');for(const x of gone.slice(-4))row(g,{ic:NT38[x.k][0],t:`${x.first} ${x.last}`,s:{gestopt:'gestopt toen je niet meer betaalde',ontslagen:'ontslagen na een onderzoek',gevlucht:'naar het buitenland',gevallen:'door jou laten vallen'}[x.out]||x.out})}
   const list=crewList38();if(list.length){const M=S.crim.mol38;const m=sec(el,'🐀 Mollen');
     if(M&&!M.gone&&M.found&&moleP38())row(m,{ic:'🐀',t:`${moleP38().p.first} is de mol`,s:M.fed?'Je voert valse informatie':'Wat doe je ermee?',dots:!M.fed,on:M.fed?null:()=>{Q.unshift({id:'c38_mol',c:{}});processQ()}});

@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
 const MIN=+process.env.MIN||30;
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});await ctx.addInitScript(()=>{try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}});const p=await ctx.newPage();
  const cdp=await ctx.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:3});
- const t0=Date.now();await p.goto(process.env.URL||'http://localhost:8765/');await p.waitForFunction(()=>typeof STORE!=='undefined');const load=Date.now()-t0;
+ const t0=Date.now();await p.goto(process.env.URL||'http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.waitForFunction(()=>typeof STORE!=='undefined');const load=Date.now()-t0;
  const r=await p.evaluate(async()=>{const T=f=>{const t=performance.now();f();return Math.round(performance.now()-t)};const o={};
   newLife({first:'P',last:'Q',g:'m',country:'NL',city:'Eindhoven',by:1990,mode:'year',chaos:1});closeModal();show('game');
   let adv=0;const ta=performance.now();for(let i=0;i<60&&S.alive;i++){advance();Q=[];S.st.health=Math.max(S.st.health,60);adv++}o.ouderWordenMs=Math.round((performance.now()-ta)/adv);

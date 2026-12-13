@@ -84,7 +84,7 @@ t('2.2a','compacte opnames: na herladen precies hetzelfde','NL',async()=>{const 
   STORE=st;loadLife(id);const a0=ageY();rewind(10);const ok10=ageY()===a0-10;
   return {ok:same&&ok10,msg:`${before.length} opnames ${same?'gelijk':'VERSCHILLEN'} · 10 jaar terug ${ok10?'werkt':'mislukt'} · opslag van dit leven ${Math.round(kb/1024)} KB`}});
 
-t('2.2b','volle opslag geeft een melding','NL',async()=>{S.m=20*12;saveLife();const junk='x'.repeat(500000);let i=0;try{for(;i<40;i++)localStorage.setItem('junk'+i,junk)}catch(e){}
+t('2.2b','volle opslag geeft een melding','NL',async()=>{S.m=20*12;saveLife();if(typeof KV!=='undefined'&&KV.mode==='idb'){LSFULL=false;storeFull({name:'QuotaExceededError'});await sl(50);const t0=document.querySelector('#modal').textContent;closeModal();LSFULL=false;return {ok:/opslag is vol/.test(t0),msg:(/opslag is vol/.test(t0)?'melding verschijnt':'GEEN melding')+' (IndexedDB)'}}const junk='x'.repeat(500000);let i=0;try{for(;i<40;i++)localStorage.setItem('junk'+i,junk)}catch(e){}
   for(let k=0;k<30;k++)S.log.push({a:20,y:2040,t:'vul '.repeat(2000),c:''});saveLife();await sl(50);const t=document.querySelector('#modal').textContent;closeModal();
   for(let k=0;k<i;k++)localStorage.removeItem('junk'+k);LSFULL=false;
   return {ok:/opslag is vol/.test(t),msg:/opslag is vol/.test(t)?'melding "Je opslag is vol" verschijnt':'GEEN melding'}});
@@ -512,7 +512,7 @@ F8T('28.1','strengheid per land: pakkans en straffen verschillen, drugs extra zw
   return {ok:pr.JP>pr.NL&&pr.MX<pr.NL&&len['US Inbreken']>len['NL Inbreken']&&len['ID Drugshandel']>len['NL Drugshandel']*1.8&&half&&back,msg:`pakkans inbraak NL ${pr.NL.toFixed(2)}, JP ${pr.JP.toFixed(2)}, MX ${pr.MX.toFixed(2)} · straf ${JSON.stringify(len)} · tijdelijk aanpassen werkt ${half&&back}`}});
 F8T('28.2','dossier loopt vol door getuigen, camera, taps; bij 100% slaat de recherche toe','NL','',async()=>{S.m=30*12;const hook=F8.year.find(f=>/p28_interpol/.test(f.toString()));delete S.crim.dos;S.crim.open=[{w:'Inbreken',m:20,a:29},{w:'Overval op een juwelier',m:40,a:29,h25:1}];S.crim.dr={on:1,run:2,inv:{},q:{}};let n=0;
   for(let i=0;i<30&&DOS().ev<100;i++){S.crim.heat=90;Q.length=0;hook();n++}const kinds=[...new Set(DOS().it.map(x=>x.k))];const qd=Q.some(q=>q.id==='p28_inval');Q.length=0;
-  const r=EV.p28_inval.ch[0][1]({});const t=Q.find(q=>q.id==='s_trial');Q.length=0;
+  const r=EV.p28_inval.ch.find(c=>!/politieke vrienden/.test(c[0]))[1]({});const t=Q.find(q=>q.id==='s_trial');Q.length=0;
   return {ok:qd&&kinds.length>=2&&t&&t.c.m>=40&&DOS().ev===0&&!S.crim.open.length,msg:`na ${n} jaar vol (${kinds.join(', ')}), inval ${qd}, eis ${t&&t.c.m} mnd voor "${t&&t.c.w}"`}});
 F8T('28.3','dossier wegwerken: corrupte agent, telefoon weg; advocaat kost geld en scheelt straf','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const drive=async(pk,max=30)=>{const seen=[];for(let k=0;k<max;k++){await sl(25);const m=document.querySelector('#modal');if(m.hidden)break;const t=((m.querySelector('.ptitle')||{}).textContent||'').trim();const bs=[...m.querySelectorAll('#mch button')].filter(b=>!b.disabled&&!/Annuleren/.test(b.textContent));if(!bs.length)continue;seen.push(t);const b=(pk&&pk(t,bs,m.textContent))||bs[Math.floor(Math.random()*bs.length)];b.click()}try{closeModal()}catch(e){}Q.length=0;return seen};S.m=30*12;S.crim.dirty=1e5;delete S.crim.dos;const d=DOS();for(const k of ['tap','getuige','camera','camera'])dosAdd(k);const e0=d.ev;CR().con.agent={n:'Agent Bakker',y:year()};
   let el=document.createElement('div');openSheet('Je dossier',sheetDossier,true);await sl(30);const r=[...document.querySelectorAll('#sheet .row,#sheet [class*=row]')].find(x=>/Bewijs laten verdwijnen/.test(x.textContent));r&&r.click();await sl(30);await drive();const e1=d.ev;
@@ -798,11 +798,11 @@ F8T('41.3','smokkelroute met schuif: zelf houden gaat naar je straathandel, de r
   const all=F8.year;Q.length=0;for(const f of all)try{f()}catch(e){}Q.length=0;const om=S.crim.org41.om>0;
   return {ok:has&&set&&g0===0&&g6>1000&&t6<t0*.6&&om,msg:`schuif ${has} (${set}), 0% houden: ${fmt(t0)} groothandel, 60% houden: ${fmt(t6)} groothandel + ${Math.round(g6/1000)} kilo naar de straat, omzet geteld ${om}`}});
 F8T('42.1','één organisatie: lopers worden leden, mensen aannemen op straat en als prof, je bende hoort erbij, geen losse rij Onderwereld','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=30*12;Q.length=0;CR().rep=200;S.money=1e6;S.acts={};S.crim.org=null;S.crim.org41={n:'Clan Zuid',em:'🦈',lvl:2,y0:year(),om:0,kl:{}};const d=D27();d.on=1;d.kl=30;d.area='station';d.run=2;
-  mig42();const lp=LD42().filter(e=>rol42(e)==='loper').length;const bende=S.crim.org&&S.crim.org.type==='bende'&&S.crim.org.name==='Clan Zuid';
-  hire42('straat');await sl(20);[...document.querySelectorAll('#mch button')].find(b=>/Dealer/.test(b.textContent)).click();await sl(40);closeModal();
-  hire42('prof');await sl(20);[...document.querySelectorAll('#mch button')].find(b=>/Boekhouder/.test(b.textContent)).click();await sl(40);closeModal();
+  mig42();const h1=async(src,re)=>{hire42(src);await sl(20);[...document.querySelectorAll('#mch button')].find(b=>re.test(b.textContent)).click();await sl(30);for(let k=0;k<3;k++){const b=[...document.querySelectorAll('#mch button')].find(b=>/^1 persoon|Nog geen gebied/.test(b.textContent.trim()));if(!b)break;b.click();await sl(30)}closeModal()};const lp=LD42().filter(e=>rol42(e)==='loper').length;const bende=S.crim.org&&S.crim.org.type==='bende'&&S.crim.org.name==='Clan Zuid';
+  await h1('straat',/Dealer/);
+  await h1('prof',/Boekhouder/);
   const LD=LD42();const dl=LD.filter(e=>rol42(e)==='dealer').length,bk=LD.find(e=>rol42(e)==='boekhouder');const prof=bk&&bk.m.src==='prof'&&bk.m.sal>40000;
-  hire42('straat');await sl(20);[...document.querySelectorAll('#mch button')].find(b=>/Loper/.test(b.textContent)).click();await sl(40);closeModal();const run3=d.run===3&&LD42().filter(e=>rol42(e)==='loper').length===3;
+  await h1('straat',/Loper/);const run3=d.run===3&&LD42().filter(e=>rol42(e)==='loper').length===3;
   const m=document.createElement('div');sheetMen41(m);const scr=/Leden · 5/.test(m.textContent)&&/Mensen aannemen/.test(m.textContent)&&/Oude celmaten/.test(m.textContent);
   const c=document.createElement('div');sheetCrime(c);const ow=![...c.querySelectorAll('.shead')].some(h=>h.textContent==='Onderwereld')&&/Clan Zuid/.test(c.textContent);
   return {ok:lp===2&&bende&&dl===1&&prof&&run3&&scr&&ow,msg:`lopers ${lp}, bende ${bende}, dealer ${dl}, prof boekhouder ${prof} (${bk&&fmt(bk.m.sal)}), derde loper ${run3}, leden-scherm ${scr}, Onderwereld weg ${ow}`}});
@@ -854,9 +854,9 @@ F8T('42.8','verkennen: 52 weken per jaar in plaats van 12, teller in de kop, daa
   S.acts.wk25=52;const e3=document.createElement('div');sheetHeist(e3,'juwelier');const shut=/genoeg verkend/.test(e3.textContent);
   return {ok:head&&open_&&shut,msg:`teller ${head}, na 20 weken nog open ${open_}, na 52 dicht ${shut}`}});
 F8T('42.9','gebied uit jouw voorraad: keuze in het gebied, voorraad gaat eerst naar het gebied, meer winst, route vult aan zonder eigen hoek','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=40*12;Q.length=0;CR().rep=400;S.money=1e6;S.crim.dirty=1e6;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:2,y0:year(),om:0,kl:{}};S.crim.org=null;S.crim.emp40=null;ens42();
-  const d=D27();d.on=0;d.inv={coke:3000};d.q={coke:80};const mk=()=>{const a=mkAr42('stad','Den Haag','🏙️',{cc:'NL',kl:60,gr:70,pol:20,dr:['coke']});AR42().push(a);for(let i=0;i<4;i++)newMem42('straat','dealer',a.id);return a};
+  const d=D27();d.on=0;d.inv={coke:8000};d.q={coke:80};const mk=()=>{const a=mkAr42('stad','Den Haag','🏙️',{cc:'NL',kl:60,gr:70,pol:20,dr:['coke']});AR42().push(a);for(let i=0;i<4;i++)newMem42('straat','dealer',a.id);return a};
   const a=mk();const el=document.createElement('div');document.body.appendChild(el);sheetAr42(el,a.id);[...el.querySelectorAll('.mrow')].find(b=>/Inkoop: zelf inkopen/.test(b.textContent)).click();await sl(30);[...document.querySelectorAll('#mch button')].find(b=>/Uit jouw voorraad/.test(b.textContent)).click();await sl(30);el.remove();const set=a.src42==='voorraad';
-  const hook=F8.year.find(f=>/a42_inval/.test(f.toString()));Q.length=0;hook();const used=3000-(d.inv.coke||0),fv=a.fv,incV=a.inc;
+  const hook=F8.year.find(f=>/a42_inval/.test(f.toString()));Q.length=0;hook();const used=8000-(d.inv.coke||0),fv=a.fv,incV=a.inc;
   drop42(a);const b=mk();b.kl=a.kl;Q.length=0;hook();const incZ=b.inc;drop42(b);
   const c=mk();c.src42='voorraad';d.inv={};d.q={};Q.length=0;hook();const empty_=c.fv===0&&c.inc>0;
   S.crim.emp40={rt:[{id:'r',w:'container',l:'coke',port:'Rotterdam',ins:1,v:0,stil:0,y:year(),keep:50}],gk:[],bg:[],ab:[],tot:0,y:{}};const r=S.crim.emp40.rt[0];const e2=document.createElement('div');document.body.appendChild(e2);sheetRoute41(e2,r);const en=!e2.querySelector('#kp41').disabled;e2.remove();
@@ -933,7 +933,7 @@ F8T('46.1','verraad: ambitie groeit bij luitenants, rechterhand kiezen, bonus en
   const a=mkAr42('stad','Den Haag','🏙️',{cc:'NL',kl:150,om:5e5,gr:80,y:year()-8});AR42().push(a);const l=newMem42('straat','lt',a.id);a.lt=l.id;g29p(l).loy=40;for(let i=0;i<4;i++)newMem42('straat','dealer',a.id);const e=ld42(l.id);
   const hook=F8.year.find(f=>/v46_greep/.test(f.toString()));for(let i=0;i<5;i++){Q.length=0;hook()}Q.length=0;const grew=amb46(e)>=30;
   memMenu42(e);await sl(30);const mt=document.querySelector('#modal').textContent;const inMenu=/Ambitie/.test(mt)&&/Rechterhand maken/.test(mt);[...document.querySelectorAll('#mch button')].find(b=>/Rechterhand maken/.test(b.textContent)).click();await sl(30);const rh=ORG().rh===l.id;closeModal();
-  e.m.amb=60;const el=document.createElement('div');sheetMen41(el);const list=/ambitie 60%/.test(el.textContent)&&/Je mensen trouw houden/.test(el.textContent);const b=[...el.querySelectorAll('.mrow')].find(x=>/bonus voor iedereen/.test(x.textContent));b.click();await sl(40);closeModal();const bonus=amb46(e)<60&&!!S.acts.bn46;
+  e.m.amb=60;const el=document.createElement('div');sheetMen41(el);const list=/ambitie 60%/.test(el.textContent)&&/Je mensen trouw houden/.test(el.textContent);const b=[...el.querySelectorAll('.mrow')].find(x=>/bonus voor iedereen/i.test(x.textContent)&&!x.disabled);b.click();await sl(40);closeModal();const bonus=amb46(e)<60&&!!S.acts.ht42bonus;
   return {ok:grew&&inMenu&&rh&&list&&bonus,msg:`ambitie groeide naar ${amb46(e)}% ${grew}, in het menu ${inMenu}, rechterhand ${rh}, in de lijst ${list}, bonus ${bonus}`}});
 F8T('46.2','verraad: greep naar de macht als je zwak staat (vier keuzes), in de cel houdt een trouwe rechterhand het tegen, anders gaan gebieden weg; rechterhand die praat','NL','',async()=>{S.m=45*12;Q.length=0;CR().rep=700;S.crim.dirty=5e7;S.acts={};const setup=()=>{S.crim.jail=null;S.crim.org41={n:'Clan',em:'🦈',lvl:3,y0:year()-10,om:0,kl:{},ly:year()-5,ar42:2e6};S.crim.org=null;S.crim.ot44={st:-1,cool:year()+50};S.crim.kt45=null;ens42();
     const out=[];for(const c of ['Den Haag','Utrecht','Breda']){const a=mkAr42('stad',c,'🏙️',{cc:'NL',kl:150,om:5e5,inc:2e5,gr:80});AR42().push(a);const l=newMem42('straat','lt',a.id);a.lt=l.id;out.push(l)}return out};
@@ -943,9 +943,9 @@ F8T('46.2','verraad: greep naar de macht als je zwak staat (vier keuzes), in de 
   L_=setup();ld42(L_[0].id).m.amb=95;jail(60,'test');for(let t=0;t<40&&AR42().length===3;t++){Q.length=0;hook()}const lost=AR42().length<3;S.crim.jail=null;
   L_=setup();const r2=ld42(L_[2].id);ORG().rh=r2.p.id;g29p(r2.p).loy=20;ot44New();OT().st=2;let rq=null;for(let t=0;t<40&&!rq;t++){Q.length=0;for(const x of LD42())x.m.amb=0;hook();rq=Q.find(x=>x.id==='v46_rh')}let rhErr=0;for(let i=0;i<3&&rq;i++){try{const ch=EV.v46_rh.ch[i];if(ch[2]&&!ch[2](rq.c))continue;if(!ld42(rq.c.id)){continue}const r=ch[1](rq.c);if(typeof r!=='string')rhErr++}catch(x){rhErr++}}Q.length=0;
   return {ok:!err&&n>=4&&kept&&lost&&!!rq&&!rhErr,msg:`greep: ${n} keuzes, fouten ${err}; in de cel met trouwe rechterhand tegengehouden ${kept}, zonder gebieden kwijt ${lost}; rechterhand praat ${!!rq}, fouten ${rhErr}`}});
-F8T('42.11','ledenlimiet per trede omhoog (10/25/60/120/200) en meer aannemen per jaar op hogere treden','NL','',async()=>{S.m=40*12;Q.length=0;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:0,y0:year(),om:0,kl:{}};S.crim.org=null;ens42();
-  const caps=CAP42.join('/');const h0=hireMax42();ORG().lvl=4;const h4=hireMax42();const el=document.createElement('div');sheetMen41(el);const txt=/plek voor 200 mensen/.test(el.textContent);
-  return {ok:caps==='10/25/60/120/200'&&h0===5&&h4===30&&txt,msg:`limieten ${caps}, aannemen per jaar ${h0} → ${h4}, in het scherm ${txt}`}});
+F8T('42.11','ledenlimiet per trede omhoog (10/25/60/120), Kartelbaas zonder limiet, geen jaarlimiet op aannemen','NL','',async()=>{S.m=40*12;Q.length=0;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:0,y0:year(),om:0,kl:{}};S.crim.org=null;ens42();
+  const caps=CAP42.join('/');const el0=document.createElement('div');sheetMen41(el0);const t0=/plek voor 10 mensen/.test(el0.textContent);ORG().lvl=4;const el=document.createElement('div');sheetMen41(el);const txt=/geen limiet/.test(el.textContent);S.acts.h42=99;const room=room42()===Infinity;
+  return {ok:caps==='10/25/60/120/Infinity'&&t0&&txt&&room,msg:`limieten ${caps}, scherm trede 1 ${t0}, Kartelbaas zonder limiet ${txt}, ook na 99 aangenomen ruimte ${room}`}});
 F8T('47.1','macht: vijf nieuwe soorten in je netwerk, met effect op druk, routes, straf en politie','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=50*12;Q.length=0;CR().rep=800;S.crim.dirty=5e8;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:4,y0:year()-10,om:0,kl:{},ly:year()-5};S.crim.org=null;S.crim.net38=[];ens42();ot44New();
   recruitMenu38();await sl(30);const mt=document.querySelector('#modal').textContent;const listed=['burgemeester','korpschef','havenbaas','Hoge Raad','minister'].every(t=>mt.includes(t));closeModal();
   const add=k=>{const q=mkPerson('x','m',S.m-50*12);NET38().push({k,id:q.id,first:q.first,last:q.last,g:'m',y:year(),loy:80})};
@@ -1018,7 +1018,7 @@ const sl=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch();let fail=0;const only=process.argv[2];
   for(const x of T){if(only&&!x.nr.startsWith(only))continue;
     const ctx=await b.newContext({...devices['iPhone 13']});await ctx.addInitScript(()=>{try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}});
-    const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
+    const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});
     let r;try{r=await p.evaluate(async({cc,afk,src,DH})=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));
       randomize();CF.country=cc;CF.city=COUNTRIES[cc].cities[0];CF.chaos=1;CF.afk=afk||'';startCreated();closeModal();Q.length=0;
       const f=eval('('+src+')');return await f()},{cc:x.cc,afk:x.afk,src:x.run.toString(),DH:debtHelpers})}catch(e){r={ok:false,msg:'test brak af: '+e.message.split('\n')[0]}}

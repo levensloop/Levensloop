@@ -8,6 +8,10 @@ G="${LEVENSLOOP_GH:-$(cd .. && pwd)/levensloop-gh}"
 # veiligheid: alleen naar main, nooit naar de bron-branch
 [ "$(git -C "$G" rev-parse --abbrev-ref HEAD)" = "main" ] || { echo "$G staat niet op branch main, gestopt."; exit 1; }
 git -C "$G" pull -q --ff-only origin main || true
+# veiligheid (13 dec): staat er op main iets dat niet via dit script kwam (bijv. een andere sessie die index.html direct aanpaste),
+# dan zou deze update dat overschrijven. Eerst dat werk in src/ overnemen; daarna eventueel FORCE_DEPLOY=1.
+LAST="$(git -C "$G" log -1 --format=%s)"
+case "$LAST" in "Update Levensloop ("*) ;; *) [ "${FORCE_DEPLOY:-}" = "1" ] || { echo "GESTOPT: de laatste commit op main komt niet van deploy-app.sh: \"$LAST\". Neem dat werk eerst over in src/ (zie git log origin/main), anders gaat het verloren."; exit 1; };; esac
 cp -r pwa/. "$G/"
 cd "$G"
 git add -A

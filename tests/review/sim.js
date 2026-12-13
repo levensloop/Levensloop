@@ -10,7 +10,7 @@ const warp=`(()=>{const k=${WARP};const st=window.setTimeout,si=window.setInterv
 async function life(b,cc,idx){const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];
   p.on('pageerror',e=>errs.push({m:e.message,s:(e.stack||'').split('\n').slice(1,3).join(' | ').slice(0,260)}));p.on('console',m=>{if(m.type()==='error'&&!/fonts|Failed to load resource|net::/.test(m.text()))errs.push({m:'console: '+m.text().slice(0,200)})});
   if(WARP>1)await p.addInitScript(warp);
-  await p.goto(process.env.URL||'http://localhost:8765/');await p.addScriptTag({content:AUTO});
+  await p.goto(process.env.URL||'http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
   const r=await p.evaluate(async({cc,MONKEY,MAXAGE})=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const $=s=>document.querySelector(s);
     const res={cc,years:[],ev:{},stuck:[],acts:{},sizes:[],t0:performance.now()};
     try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}

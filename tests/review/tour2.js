@@ -4,7 +4,7 @@ const AUTO=fs.readFileSync(path.join(__dirname,'..','auto.js'),'utf8');
  await ctx.addInitScript(()=>{try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n')[1]));let n=50;
  const shot=async(name)=>{await p.waitForTimeout(350);await p.screenshot({path:`shots/${++n}-${name}.png`})};const ev=(f,a)=>p.evaluate(f,a);
- await p.goto('http://localhost:8765/');await p.addScriptTag({content:AUTO});
+ await p.goto('http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
  await ev(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));newLife({first:'Thijmen',last:'de Vries',g:'m',country:'NL',city:'Eindhoven',by:1990,mode:'year',chaos:1});closeModal();show('game');S.m=30*12;S.money=400000;S.edu.stage='klaar';S.edu.lvl='hbo';render()});
  // solliciteren via menu
  const info=await ev(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const o=[];for(let t=0;t<12&&!S.job;t++){document.querySelector('#t-job').click();await sl(20);const r=[...document.querySelectorAll('#sheet-b .mrow')].find(x=>/^Banen/.test(((x.querySelector('b')||x).textContent||'').trim()));r.click();await sl(20);const rows=[...document.querySelectorAll('#sheet-b .mrow:not([disabled])')];const j=rows[t%rows.length];o.push(j.textContent.slice(0,30));j.click();await sl(30);if(t===0)window.__m1=document.querySelector('#modal').textContent.slice(0,300);await AUTO(20000);closeSheet()}return {tries:o.length,job:S.job&&(S.job.t||S.job.id),m1:window.__m1}});console.log('JOB',JSON.stringify(info).slice(0,500));

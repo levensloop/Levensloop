@@ -45,7 +45,7 @@ const SC={
 };
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(warp);await p.goto(URL);await p.addScriptTag({content:AUTO});
+  await p.addInitScript(warp);await p.goto(URL);await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
   const ver=await p.evaluate(()=>typeof APP_VERSION!=='undefined'?APP_VERSION:'?');
   await p.evaluate(()=>{try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}});
   const dump=()=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o});

@@ -24,7 +24,7 @@ const SC=[
 const sl=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch();let fail=0;
   for(const [nm,cc,afk,setup,sheets,pre] of SC){const ctx=await b.newContext({...devices['iPhone 13']});await ctx.addInitScript(()=>{try{localStorage.setItem('levensloop.hint','1');localStorage.setItem('levensloop.uitleg','1')}catch(e){}});
-    const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.addScriptTag({content:AUTO});
+    const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});
     const r=await p.evaluate(async({cc,afk,setup,sheets,pre})=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));
       randomize();CF.country=cc;CF.city=COUNTRIES[cc].cities[0];CF.chaos=1;CF.afk=afk;startCreated();await AUTO(8000);Q.length=0;eval(setup);saveLife();
       const snap=JSON.stringify(S);let rows=0,evs=0;

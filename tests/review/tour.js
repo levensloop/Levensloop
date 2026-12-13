@@ -5,7 +5,7 @@ const AUTO=fs.readFileSync(path.join(__dirname,'..','auto.js'),'utf8');
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));let n=0;const notes=[];
  const shot=async(name)=>{await p.waitForTimeout(350);const f=`shots/${String(++n).padStart(2,'0')}-${name}.png`;await p.screenshot({path:f});notes.push(f)};
  const ev=(f,a)=>p.evaluate(f,a);
- await p.goto('http://localhost:8765/');await p.addScriptTag({content:AUTO});await shot('start-leeg');
+ await p.goto('http://localhost:8765/');await p.waitForFunction(()=>window.BOOTED44,null,{timeout:20000}).catch(()=>{});await p.addScriptTag({content:AUTO});await shot('start-leeg');
  await p.click('#btn-new');await shot('nieuw-leven');await ev(()=>{document.querySelector('#cbody').scrollTop=9999});await shot('nieuw-leven-onder');
  await ev(async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));CF.country='NL';CF.city='Eindhoven';CF.g='m';CF.first='Thijmen';CF.last='de Vries';startCreated();await sl(50)});await shot('geboorte-modal');
  await ev(async()=>{await AUTO(5000)});await shot('spel-baby');
