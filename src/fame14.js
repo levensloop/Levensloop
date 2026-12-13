@@ -58,7 +58,7 @@ function casting(kind){const cp=S.cpi||1;doAct('Casting',()=>{S.acts['cast'+kind
   const txt=kind==='show'?`Je loopt op de Fashion Week van ${fw}.`:kind==='cover'?`Je staat op de cover van ${pick(['Vogue','Elle','Harper\'s Bazaar','Glamour'])}.`:`Je bent het gezicht van de nieuwe campagne van ${pick(['een groot parfummerk','een Italiaans modehuis','een sportmerk','een horlogemerk'])}.`;
   hist14(txt.replace(/^Je /,'').replace(/\.$/,''));hit(q,'mode',kind==='cover'?'je cover':'je werk',fee);return `${txt} Je verdient ${fmt(fee)}.`},true,'📸')}
 // ---------- schrijver ----------
-function writeBook(){const X=P14();doAct('Schrijven',()=>{const m=use('boek');X.book=X.book||{t:mkTitle(),p:0,q:0};const g=Math.round(ri(15,30)*Math.max(.3,m));X.book.p=Math.min(100,X.book.p+g);X.book.q+=Math.round((S.sk.kunst||30)*.3+R()*20);sk('kunst',2);
+function writeBook(){const X=P14();doAct('Schrijven',()=>{const m=use('boek');X.book=X.book||{t:mkTitle(),p:0,q:0};const g=Math.round(ri(15,30)*Math.max(.3,m));X.book.p=Math.min(100,X.book.p+g);X.book.q+=Math.round((S.sk.kunst||30)*.55+R()*25); /* fase 53: met talent kun je nu echt een goed boek schrijven */sk('kunst',2);
   return X.book.p>=100?`Je manuscript "${X.book.t}" is af! Tijd om het uit te geven.`:`Je werkt aan "${X.book.t}" (${X.book.p}% af).`},true,'✍️')}
 function publish(){const X=P14();const b=X.book;if(!b||b.p<100)return;doAct('Uitgeven',()=>{const q=clamp(Math.round(b.q/Math.max(1,b.p/22)+(S.fame||0)*.2+R()*15));const fee=salary()*.5*(q/60)*(1+mgrB());X.book=null;X.books=(X.books||0)+1;
   const list=q>=70;hist14(`Boek "${b.t}": ${star(q)}${list?' · op '+ccL(BSL):''}`);MS(`Schreef het boek "${b.t}"`,1);hit(q,'boek',`"${b.t}"`,fee);

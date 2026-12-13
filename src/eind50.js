@@ -24,9 +24,12 @@ function req50(k){const lv=lvl41(),ot=otSt50(),j=inJail(),w=S.crim.ww;
   if(k==='wereld')return [['De hoogste trede',lv>=4],[`Landen: ${lands50()} van 8`,lands50()>=8],[`Nummer 1 op de ranglijst (nu nummer ${rank50()})`,rank50()===1]];return []}
 const ok50=k=>req50(k).every(r=>r[1]);
 const reqTxt50=k=>req50(k).map(([t,o])=>`${o?'✓':'✗'} ${t}`).join('<br>');
-function sane50(){try{const o=S.crim&&S.crim.org41;if(!o)return;for(const a of AR42())if(a.lt&&!ld42(a.lt))a.lt=null;if(o.rh&&!ld42(o.rh))o.rh=null;if(o.gr50&&!ld42(o.gr50.id))o.gr50=null}catch(e){}}
+function sane50(){try{const E_=S.crim&&S.crim.end50;if(E_&&(E_.k==='uit'||E_.k==='legaal')){const d=S.crim.dr;if(d&&d.on&&!(d.kl>0)){d.on=false;d.run=0}if(S.crim.org&&S.crim.org.type==='bende'&&S.crim.org.turf>0&&!AR42().length)S.crim.org.turf=0}
+  const o=S.crim&&S.crim.org41;if(!o)return;for(const a of AR42())if(a.lt&&!ld42(a.lt))a.lt=null;if(o.rh&&!ld42(o.rh))o.rh=null;if(o.gr50&&!ld42(o.gr50.id))o.gr50=null}catch(e){}}
 function dissolve50(){const g=ORG();for(const a of AR42().slice())drop42(a);for(const e of LD42().filter(e=>e.k!=='fam'))rm42(e);const E_=S.crim.emp40;if(E_){E_.rt=[];E_.gk=[];E_.bg=[];E_.ab=[]}
-  const d=S.crim.dr;if(d){d.kl=0;d.inv={};d.q={}}g.lvl=0;g.ly=year();g.rh=null;g.gr50=null;g.ret50=0;const o=S.crim.ot44;if(o&&o.st>=0){o.st=-1;o.cool=year()+60;o.pts=0}
+  const d=S.crim.dr;if(d){d.kl=0;d.inv={};d.q={};d.on=false;d.run=0}
+  if(S.crim.org&&S.crim.org.type==='bende'){S.crim.org.turf=0;S.crim.org.mem=(S.crim.org.mem||[]).filter(m=>m.fam39m)}
+  if(S.str&&S.str.st==='act')S.str.st='gestopt';g.lvl=0;g.ly=year();g.rh=null;g.gr50=null;g.ret50=0;const o=S.crim.ot44;if(o&&o.st>=0){o.st=-1;o.cool=year()+60;o.pts=0}
   if(S.crim.kt45)for(const k of S.crim.kt45.k)if(k.st!=='oorlog')k.st='rust'}
 
 // ---------- het scherm ----------
@@ -108,3 +111,5 @@ story=(f=>function(){const a=f.apply(this,arguments);try{const E_=S.crim&&S.crim
   if(E_&&E_.k==='legaal')t.push(`${nm} bouwde ${n} in jaren om tot een schoon bedrijvenimperium. De kranten noemden het een succesverhaal.`);
   if(S.crim.dyn50)t.push(`${nm} nam ${n} over van ${S.crim.dyn50.from}.`);
   if(t.length&&Array.isArray(a))a.splice(Math.min(1,a.length),0,t.join(' '))}catch(e){}return a})(story);
+
+loadLife=(f=>function(){const r=f.apply(this,arguments);try{if(S&&S.crim)sane50()}catch(e){}return r})(loadLife);

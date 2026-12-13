@@ -335,8 +335,8 @@ function jobYear(a){
   S.job.mult*=S.job.perf>60?1.012:1;
   if(j.fame)S.fame=clamp(S.fame+S.job.lvl*ri(1,6));
   if(S.job.lvl<j.lad.length-1&&S.job.lyrs>=2&&S.job.perf>=68&&chance(.15+(S.job.perf-68)/90+(j.fame?(S.fame-40)/300:0)+(degSec(j)?.05:0))){promote();return}
-  if(S.job.perf<28&&!S.job.warn51){S.job.warn51=year();if(typeof warn51==='function')warn51();return} /* fase 51: eerst een waarschuwing */
-  if(S.job.perf<16&&S.job.warn51&&year()>S.job.warn51&&chance(.6)){L(`Je bent ontslagen als ${jobTitle().toLowerCase()} wegens slechte prestaties. Je was gewaarschuwd.`,'bad');MS('Werd ontslagen',0);hap(-12);endJob();return}
+  if(!j.fame&&S.job.perf<28&&!S.job.warn51){S.job.warn51=year();if(typeof warn51==='function')warn51();return} /* fase 51: eerst een waarschuwing */
+  if(!j.fame&&S.job.perf<16&&S.job.warn51&&year()>S.job.warn51&&chance(.6)){L(`Je bent ontslagen als ${jobTitle().toLowerCase()} wegens slechte prestaties. Je was gewaarschuwd.`,'bad');MS('Werd ontslagen',0);hap(-12);endJob();return}
   if(j.id==='voetbal'&&a>=34){L('Je lichaam wil niet meer. Je stopt met profvoetbal.','big');MS('Stopte met profvoetbal',1);endJob();return}
   if(j.id==='model'&&a>=33&&chance(.4)){L('Het modellenbureau verlengt je contract niet meer.');endJob()}
 }

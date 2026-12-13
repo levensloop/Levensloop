@@ -1,0 +1,16 @@
+// Fase 53, beroemd 2.0: vijf levens met elk een eigen invalshoek. Gebruik: URL=... node lives.js lives53.js
+const BASE=`window.W={q:{},h:[]};S.settings.mg=0;const op=Q.push;Q.push=function(...a){for(const x of a)if(x)W.q[x.id]=(W.q[x.id]||0)+1;return op.apply(this,a)};
+  window.FR53=async re=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const el=document.createElement('div');document.body.appendChild(el);f14Rows(el);const bs=[...el.querySelectorAll('.mrow')].filter(x=>re.test(x.textContent)&&!x.disabled);el.remove();for(const b of bs){b.click();await sl(30);await AUTO(4000);try{closeModal()}catch(e){}}return bs.length};
+  window.PLAY53=async(re)=>{await FR53(re);await FR53(/interview/);if(S.money>200000)await FR53(/goed doel/);await FR53(/Auditie in Hollywood|wereldtournee|Fashion Week|verfilmen|talkshow pitchen/);if((S.fame||0)>=60&&!S.agt53)await FR53(/topagent/)};
+  window.ST53=()=>ageY()+':'+(S.job?jobTitle():'-')+' f'+Math.round(S.fame||0)+' i'+Math.round(S.img53||0)+' p'+((S.flags&&S.flags.prijs14)||0)+' b'+(S.big53||0);`;
+const SETUP=(x='')=>`async()=>{${BASE};${x}}`;
+const CHK=(min)=>`async()=>({ok:!!S.job&&(S.job.lvl+(S.job.top53||0))>=${min},msg:W.h.join(' · ')+'; doorbraken '+(W.q.f53_door||0)+', schandalen '+(W.q.f53_schandaal||0)+', rivaal '+(W.q.f53_rivaal||0)+', prijzen '+(W.q.f14_prijs||0)+(S.leg53?'; 🏆 '+S.leg53.t:'')})`;
+module.exports=[
+ {name:'Acteur (NL): elk jaar audities, interviews en later Hollywood',cc:'NL',start:20,years:36,nlog:3,setup:SETUP("S.money=10000;S.st.looks=80;S.sk.kunst=60;setJob('acteur',0);"),year:async()=>{if(!S.job)setJob('acteur',0);await PLAY53(/Auditie:/);if(ageY()%4===0)W.h.push(ST53())},check:eval(CHK(2))},
+ {name:'Muzikant (UK): nummers, albums, tours en een wereldtournee',cc:'UK',start:18,years:34,nlog:3,setup:SETUP("S.money=5000;S.sk.muziek=70;S.sk.kunst=60;setJob('muzikant',0);"),year:async()=>{if(!S.job)setJob('muzikant',0);for(let i=0;i<3;i++)await FR53(/nummer schrijven/);await PLAY53(/album uitbrengen|Op tour/);if(ageY()%4===0)W.h.push(ST53())},check:eval(CHK(2))},
+ {name:'Model (FR): castings, covers en Fashion Week in Parijs',cc:'FR',start:17,years:24,nlog:3,setup:SETUP("S.money=5000;S.st.looks=92;setJob('model',0);"),year:async()=>{if(!S.job)setJob('model',0);await PLAY53(/Casting:/);if(ageY()%4===0)W.h.push(ST53())},check:eval(CHK(1))},
+ {name:'Schrijver (DE): boeken schrijven en uitgeven, tot een verfilming',cc:'DE',start:25,years:35,nlog:3,setup:SETUP("S.money=20000;S.st.smarts=85;S.sk.kunst=70;setJob('schrijver',0);"),year:async()=>{if(!S.job)setJob('schrijver',0);for(let i=0;i<3;i++)await FR53(/Schrijven aan|nieuw boek/);await PLAY53(/boek uitgeven/);if(ageY()%5===0)W.h.push(ST53())},check:eval(CHK(1))},
+ {name:'Ster vol schandalen (US): een filmster die elk schandaal ontkent',cc:'US',start:30,years:15,nlog:4,setup:SETUP("S.money=2e6;S.fame=70;S.img53=65;S.st.looks=85;S.sk.kunst=70;setJob('acteur',2);W.ch=EV.f53_schandaal.ch;EV.f53_schandaal.ch=W.ch.slice(1,2);"),
+  year:async()=>{if(!S.job)setJob('acteur',2);await PLAY53(/Auditie:/);W.h.push(Math.round(S.img53))},
+  check:async()=>{EV.f53_schandaal.ch=W.ch;return {ok:(W.q.f53_schandaal||0)>=1,msg:`imago per jaar ${W.h.join(' ')}; schandalen ${W.q.f53_schandaal||0}; nu ${S.job?jobTitle():'-'}, bekendheid ${Math.round(S.fame||0)}`}}},
+];
