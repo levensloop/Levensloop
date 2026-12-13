@@ -32,14 +32,16 @@ const myMoves=()=>{const F=fx();return F.mv.filter(id=>MOVES[id]).concat(ageY()>
 // ---- het gevecht zelf ----
 // o={foe:{first,face,sk,hp},title,cat,em,end:(res,info)=>tekst,next}
 function fightFlow(o){const F=fx();const me={hp:Math.round(55+S.st.health*.45)},foe={hp:o.foe.hp||ri(70,100),max:0};me.max=me.hp;foe.max=foe.hp;
-  const b=snapSt();let round=0,stunned=false,log=[],ko=null,dead=false;const foeMoves=['stomp','duw','schop'].concat(o.foe.sk>=40?['jab','lowkick']:[],o.foe.sk>=65?['hoek','knie']:[]);
+  const b=snapSt();let round=0,stunned=false,log=[],ko=null,dead=false,auto=0;const foeMoves=['stomp','duw','schop'].concat(o.foe.sk>=40?['jab','lowkick']:[],o.foe.sk>=65?['hoek','knie']:[]);
   const hpBar=(n,v,mx,col)=>`<div class="fhp"><span>${he(n)}</span><i><b style="width:${clamp(v/mx*100)}%;background:${col}"></b></i><em>${Math.max(0,Math.round(v))}</em></div>`;
   const finish=res=>{if(dead)return killed(o,b);const lost=me.max-Math.max(0,me.hp);hea(-Math.round(lost/11));if(res==='win'){F.sk=clamp(F.sk+2);hap(4)}else if(res==='lose'){F.sk=clamp(F.sk+1)}
     if(res==='win')S.fights.w++;else if(res==='lose')S.fights.l++;
     const pre=ko==='foe'?'Knock-out! ':ko==='me'?'Je gaat knock-out. ':res==='flee'?'':(foe.hp>0&&me.hp>0?(res==='win'?'Na zeven rondes sta jij er het sterkst voor. ':`Na zeven rondes staat ${midNm(o.foe.first)} er beter voor. `):'');
-    const txt=pre+(o.end(res,{rounds:round,myHp:me.hp,foeHp:foe.hp,ko})||'');if(txt)L(txt,res==='win'?'good':res==='lose'?'bad':'');
+    const txt=(auto?`${round} ${round===1?'ronde':'rondes'} tegen ${midNm(o.foe.first)}. `:'')+pre+(o.end(res,{rounds:round,myHp:me.hp,foeHp:foe.hp,ko})||'');if(txt)L(txt,res==='win'?'good':res==='lose'?'bad':'');
     result(o.title,txt,chipsFrom(b),()=>{refreshSheet();render();saveLife();o.next&&o.next()},{cat:o.cat,em:o.em||'🥊'})};
   const turn=()=>{round++;const mv=myMoves();
+    // minigames uit: het gevecht speelt zichzelf, met dezelfde regels (beste aanval op kans × schade, nooit wegrennen)
+    if(typeof mgOn==='function'&&!mgOn()){auto=1;const best=mv.map(id=>{const M=MOVES[id];return [id,M.sub?(foe.hp<=foe.max*.5?999:0):hitP(M.acc,F.sk,o.foe.sk)*(M.d[0]+M.d[1])/2-(M.self?(M.self[0]+M.self[1])/2:0)]}).sort((x,y)=>y[1]-x[1])[0];return attack(best[0])}
     modal({title:o.title,em:o.em||'🥊',cat:`Ronde ${round}`,html:`<div class="fbox">${hpBar('Jij',me.hp,me.max,'var(--good)')}${hpBar(o.foe.first,foe.hp,foe.max,'var(--bad)')}</div>${log.length?`<p class="flog">${log.slice(-2).map(he).join('<br>')}</p>`:''}<p class="muted" style="margin:4px 0 0;font-size:13px">Kies je aanval · schade · kans op raak · 💫 = kan verdoven</p>`,
       choices:mv.map(id=>{const M=MOVES[id];const hit=hitP(M.acc,F.sk,o.foe.sk);return {t:M.n,ic:M.em,s:`${M.sub?'Afkloppen':M.d[0]+'–'+M.d[1]} · ${Math.round(hit*100)}%${M.stun?' · 💫':''}`,on:()=>attack(id)}}).concat([{t:'🏃 Wegrennen',cls:'ghost',on:()=>{closeModal();if(chance(.6)){finish('flee')}else{log.push(`Je probeert weg te rennen, maar ${midNm(o.foe.first)} grijpt je.`);foeHit();check()}}}])})};
   const attack=id=>{closeModal();const M=MOVES[id];haptic(15);

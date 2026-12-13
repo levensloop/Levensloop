@@ -107,3 +107,6 @@ quizPool=(f=>function(sub){const base=f.apply(this,arguments);const E=S&&S.edu;c
 mgDodge=mgW('mgDodge',mgDodge,'body');mgRhythm=mgW('mgRhythm',mgRhythm,'body');mgReact=mgW('mgReact',mgReact,'body');mgDial=mgW('mgDial',mgDial,'body');mgCode=mgW('mgCode',mgCode,'brain');mgAim=mgW('mgAim',mgAim,'body');
 mgTap=mgW('mgTap',mgTap,'body');mgMemory=mgW('mgMemory',mgMemory,'brain');mgTiming=mgW('mgTiming',mgTiming,'body');mgExam=mgW('mgExam',mgExam,'brain');mgInterview=mgW('mgInterview',mgInterview,'talk');
 mgQuiz=mgW('mgQuiz',mgQuiz,'brain');mgWork=mgW('mgWork',mgWork,'talk');mgDebate=mgW('mgDebate',mgDebate,'talk');mgPenalty=mgW('mgPenalty',mgPenalty,'body');
+// minigames uit: geen 🎮 en geen "je kiest zelf je aanvallen" in keuzes en rijen (het gevecht gaat dan vanzelf)
+modal=(f=>function(o){try{if(typeof mgOn==='function'&&!mgOn()&&o&&Array.isArray(o.choices))for(const c of o.choices)if(c&&typeof c.t==='string')c.t=c.t.replace(/\s*🎮/g,'')}catch(e){}return f.apply(this,arguments)})(modal);
+row=(f=>function(el,o){try{if(typeof mgOn==='function'&&!mgOn()&&o&&typeof o.s==='string')o.s=o.s.replace('Je kiest zelf je aanvallen','Het gevecht gaat vanzelf (minigames staan uit)')}catch(e){}return f.apply(this,arguments)})(row);
