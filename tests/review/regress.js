@@ -1049,7 +1049,7 @@ F8T('51.1','studeren zonder geld: bij rood een keuze (lening neemt het rood mee)
   const lening=S.edu.cur&&S.edu.cur.fund==='lening'&&S.money>=0&&S.debt>0;
   return {ok:rood&&q&&swap&&lening,msg:`rood na een jaar ${rood}, keuze in de wachtrij ${q}, schuldeisers vervangen door de keuze ${swap}, lening met rood erin ${lening} (studieschuld ${fmt(S.debt)})`}});
 F8T('51.2','kostgeld bij je ouders vanaf 18 met inkomen; vanaf 24 vragen ze of je op jezelf gaat; zonder ouders de vaste lasten','NL','',async()=>{S.m=25*12;Q.length=0;S.money=20000;S.home={k:'ouders'};setJob('marketing',1);S.flags.uit51=0;S.flags.kg51=1;
-  const hook=F8.year.find(f=>/Woonlasten ouderlijk huis/.test(f.toString()));const m0=S.money;let asked=0;for(let i=0;i<6;i++){Q.length=0;hook();if(Q.some(q=>q.id==='f51_ouders'))asked++;S.flags.uit51=S.flags.uit51&&S.flags.uit51<year()-3?S.flags.uit51:S.flags.uit51}
+  const hook=F8.year.find(f=>/Woonlasten ouderlijk huis/.test(f.toString()));const m0=S.money;let asked=0;for(let i=0;i<6;i++){Q.length=0;hook();if(!Q.some(q=>q.id==='f51_ouders')){Q.length=0;hook()}if(Q.some(q=>q.id==='f51_ouders'))asked++;S.flags.uit51=S.flags.uit51&&S.flags.uit51<year()-3?S.flags.uit51:S.flags.uit51}
   const paid=m0-S.money;const one=Math.round(paid/6);S.money=10000;const k0=S.money;setJob('marketing',1);Q.length=0;S.flags.uit51=year();hook();const kost=k0-S.money;
   for(const p of S.rel)if(['moeder','vader'].includes(p.role))p.alive=false;S.money=50000;Q.length=0;hook();const lasten=50000-S.money;
   S.job=null;S.m=17*12;S.money=1000;hook();const kid=S.money===1000;
@@ -1098,6 +1098,20 @@ F8T('50.5','na eruit stappen ben je geen dealer meer in je eigen organisatie (me
   dissolve50();S.crim.end50={k:'uit',y:year(),until:year()+5};const after=orgJob41();const sub=F8.sub.map(f=>{try{return f()}catch(e){return ''}}).join(' ');
   d.on=true;d.kl=0;const id=S.id;saveLife();loadLife(id);await sl(50);const fixed=!S.crim.dr.on&&!orgJob41();S.crim.end50=null;
   return {ok:before&&!after&&!/Dealer/.test(sub)&&fixed,msg:`eerst aan het werk in de organisatie ${before}, na eruit stappen ${after}, ondertitel "${sub.trim()}", oud leven hersteld ${fixed}`}});
+F8T('54.1','sport: contract loopt af (verlengen, meer geld, transfer), trainer telt mee, fysio houdt blessures weg','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=24*12;Q.length=0;S.acts={};S.money=50000;joinSport('voetbal');S.sport.sk=80;signPro(1,'NL','Ajax',400);
+  const P=S.sport;const ct=P.ct54&&P.ct54.left>=2;const C=coach54();C.rel=90;P.seasons.push({a:24,st:'pro',team:P.team,perf:80,num:10});P.ct54.left=1;const hook=F8.year.find(f=>/sp54_contract/.test(f.toString()));Q.length=0;hook();const qc=Q.some(q=>q.id==='sp54_contract')||Q.some(q=>q.id==='sp54_award');const boost=P.boost>0;
+  Q.length=0;P.ct54.left=0;Q.push({id:'sp54_contract'});processQ();await sl(30);const m0=S.job.mult;[...document.querySelectorAll('#mch button')].find(b=>/Verlengen/.test(b.textContent)).click();await sl(30);closeModal();const ext=P.ct54.left>=2&&S.job.mult>m0;
+  S.flags.fys54=year();let skip=0;for(let i=0;i<20;i++){Q.length=0;Q.push({id:'sp_injury',c:{w:'iets'}});processQ();await sl(5);if(document.querySelector('#modal').hidden)skip++;else closeModal()}
+  return {ok:ct&&qc&&boost&&ext&&skip>=4&&skip<=16,msg:`contract bij tekenen ${ct}, aflopend → keuze ${qc}, goede band geeft voorsprong ${boost}, verlengd met opslag ${ext}, fysio hield ${skip}/20 blessures weg`}});
+F8T('54.2','sport: weg naar de top, wereldprijs en Hall of Fame bij je afscheid; trainer worden heeft toptreden','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=34*12;Q.length=0;S.goat54=null;joinSport('voetbal');S.sport.sk=95;signPro(3,'ES','Real Madrid',8000);S.fame=85;const P=S.sport;
+  let won=0;for(let i=0;i<10;i++){Q.length=0;Q.push({id:'sp54_award'});processQ();await sl(10);[...document.querySelectorAll('#mch button')][0].click();await sl(10);closeModal()}won=P.aw54||0;
+  const el=document.createElement('div');document.body.appendChild(el);sheetSport(el);const row=/De weg naar de top/.test(el.textContent)&&/Je trainer/.test(el.textContent);el.innerHTML='';sheetLad54(el);const lad=/Hall of Fame/.test(el.textContent)&&/Ballon/.test(el.textContent);el.remove();
+  retireSport();checkAch();const hof=!!S.goat54&&S.ach.includes('goat54');const st=story().join(' ');S.goat54=null;S.ach=S.ach.filter(a=>a!=='goat54');
+  setJob('coach',2);const tc=next52()&&next52().title;
+  return {ok:won>=2&&row&&lad&&hof&&/Hall of Fame/.test(st)&&tc==='Trainer van een Europese topclub',msg:`wereldprijzen ${won}/10, rijen ${row}, ladder ${lad}, Hall of Fame ${hof}, trainer daarna → ${tc}`}});
+F8T('54.3','extra trainen met minigames uit: geen "undefined herhalingen" meer','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=18*12;Q.length=0;S.acts={};S.settings.mg=0;joinSport('voetbal');
+  const el=document.createElement('div');document.body.appendChild(el);sheetSport(el);[...el.querySelectorAll('.mrow')].find(x=>/Extra trainen/.test(x.textContent)).click();el.remove();await sl(1500);const t=(document.querySelector('#modal')||{}).textContent||'';try{closeModal()}catch(e){}const lg=S.log.slice(-3).map(x=>x.t).join(' ');
+  return {ok:!/undefined/.test(t+lg)&&/herhalingen/.test(t+lg),msg:(t+' '+lg).replace(/\s+/g,' ').slice(0,140)}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 

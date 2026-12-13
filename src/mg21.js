@@ -19,7 +19,7 @@ const MGAUTO={
   mgDial:(a,k)=>{const o=a[0]||{},cb=a[1],n=o.rounds||3;mgLater(()=>cb(Math.round(n*mgP(k)),n))},
   mgCode:(a,k)=>{const o=a[0]||{},cb=a[1],n=o.len||4;mgLater(()=>cb(Math.round(n*mgP('brain')),n))},
   mgAim:(a,k)=>{const o=a[0]||{},cb=a[1],n=o.n||3;mgLater(()=>cb(Math.round(n*10*mgP(k)),n*10))},
-  mgTap:(a,k)=>{const cb=a[2];mgLater(()=>cb(mgP(k)))},
+  mgTap:(a,k)=>{const cb=a[2];mgLater(()=>{const p=mgP(k);cb(p,Math.round(12+p*30))})}, /* fase 54: ook een aantal tikken, anders stond er "undefined herhalingen" */
   mgMemory:(a,k)=>{const cb=a[3];const p=mgP('brain');mgLater(()=>cb(p>=.85,p))},
   mgTiming:(a,k)=>{const n=a[2]||3,cb=a[3];mgLater(()=>cb(Math.round(n*mgP(k))))},
   mgExam:(a)=>{const cb=a[0];mgLater(()=>cb(Math.round(6*mgP('brain'))/6))},
