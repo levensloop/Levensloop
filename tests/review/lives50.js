@@ -1,0 +1,34 @@
+// Fase 50, einddoelen: vijf levens met elk een eigen invalshoek. Gebruik: URL=... node lives.js lives50.js
+const BASE=`window.W={q:{},h:[]};S.settings.mg=0;const op=Q.push;Q.push=function(...a){for(const x of a)if(x)W.q[x.id]=(W.q[x.id]||0)+1;return op.apply(this,a)};
+  window.TOP50=(lvl,n)=>{CR().rep=900;S.crim.dirty=2e8;S.money=3e7;S.crim.org41={n:'De Firma',em:'🦈',lvl,y0:year()-15,om:0,kl:{},ly:year()-5};S.crim.org=null;ens42();S.crim.kt45=null;S.crim.end50=null;
+    const L=[];for(let i=0;i<n;i++){const a=mkAr42('stad','Stad '+i,'🏙️',{cc:S.p.country,kl:150,gr:70,pol:40});AR42().push(a);const l=newMem42('straat','lt',a.id);a.lt=l.id;g29p(l).loy=85;L.push(l);for(let j=0;j<3;j++)newMem42('straat','dealer',a.id)}return L};
+  window.ROW50=async re=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const el=document.createElement('div');document.body.appendChild(el);sheetEnd50(el);const b=[...el.querySelectorAll('.mrow')].find(x=>re.test(x.textContent)&&!x.disabled);el.remove();if(!b)return false;b.click();await sl(30);return true};
+  window.MB50=async re=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));const b=[...document.querySelectorAll('#mch button')].find(x=>re.test(x.textContent)&&!x.disabled);if(!b)return false;b.click();await sl(30);return true};
+  window.DN50=()=>{try{closeModal()}catch(e){}try{closeSheet()}catch(e){}Q.length=0};`;
+const SETUP=(extra='')=>`async()=>{${BASE};${extra}}`;
+module.exports=[
+ {name:'Eruit stappen (NL): alles opheffen en vijf jaar uit de buurt blijven van je oude leven',cc:'NL',start:52,years:7,nlog:4,setup:SETUP("if(S.job)S.job=null;TOP50(3,2);S.crim.ot44=null;if(await ROW50(/^🚪Eruit stappen/)){await MB50(/Alles opheffen/);DN50()}W.uit=!!(EN50()&&EN50().k==='uit');"),
+  year:async()=>{const E_=EN50();W.h.push(ageY()+':'+(E_?(E_.done?'vrij':'nog '+Math.max(0,E_.until-year())):S.crim.end50f?'mislukt':'-')+(inJail()?'(cel)':''))},
+  check:async()=>{const E_=EN50();checkAch();return {ok:W.uit&&((E_&&E_.done&&S.ach.includes('eruit'))||!!S.crim.end50f||inJail()||!S.alive),msg:`eruit ${W.uit}; per jaar ${W.h.join(' ')}; verleden: vijand ${W.q.e50_vijand||0}, oude zaak ${W.q.e50_cold||0}, klus ${W.q.e50_klus||0}; ${E_&&E_.done?'vrij, prestatie '+S.ach.includes('eruit'):S.crim.end50f?'mislukt (teruggevallen)':'nog bezig'}`}}},
+ {name:'Doorgeven (MX): een luitenant vier jaar klaarstomen, overdragen en van je deel leven',cc:'MX',start:50,years:9,nlog:4,setup:SETUP("if(S.job)S.job=null;W.L=TOP50(3,2);S.crim.ot44=null;ot44New();"),
+  year:async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.crim.dirty=Math.max(S.crim.dirty,5e7);const E_=EN50();
+   if(!E_){if(!ORG().gr50){pick50();await sl(20);await MB50(/· luitenant/);DN50()}if(await ROW50(/Klaarstomen/)){DN50()}if(ok50('door')&&await ROW50(/^👑Overdragen/)){await MB50(/^Overdragen$/);DN50();W.dy=year()}}
+   W.h.push(ageY()+':'+(EN50()?(ORG().ret50?'pensioen':'terug'):'gr'+(ORG().gr50?ORG().gr50.pts:0))+'/druk'+druk44())},
+  check:async()=>{checkAch();const pen=S.log.filter(x=>/Jouw deel dit jaar/.test(x.t)).length;return {ok:!!W.dy&&S.ach.includes('dynastie'),msg:`overgedragen in ${W.dy||'-'}; per jaar ${W.h.join(' ')}; jaren met jouw deel ${pen}; prestatie ${S.ach.includes('dynastie')}${S.alive?'':' (overleden)'}`}}},
+ {name:'Legaal worden (DE): elk jaar een gebied afbouwen, bedrijven en witwassen, tot je helemaal legaal bent',cc:'DE',start:48,years:9,nlog:4,setup:SETUP("if(S.job)S.job=null;TOP50(3,3);S.crim.ot44=null;S.crim.ww={v:20,cry:0,vg:[],art:[],tot:0};S.biz=(S.biz||[]).concat([{id:'bz50',name:'Firma Holding',type:'consultancy',value:8e6,eq:100,cash:0,emps:[],profit:5e5}]);W.y0=year();"),
+  year:async()=>{const E_=EN50();if(!E_){if(AR42().length&&await ROW50(new RegExp(AR42()[0].n+' afbouwen'))){await MB50(/Afbouwen/);DN50()}
+     const w=S.crim.ww;const x=Math.min(S.crim.dirty,4e7);S.crim.dirty-=x;w.tot+=Math.round(x*.75);S.money+=Math.round(x*.75);w.v=Math.max(0,w.v-5);let bz=S.biz.find(b=>b.id==='bz50');if(!bz){bz={id:'bz50',name:'Firma Holding',type:'consultancy',value:0,eq:100,cash:0,emps:[],profit:5e5};S.biz.push(bz)}bz.value=Math.max(bz.value||0,6e6*(year()-W.y0+1));
+     if(ok50('legaal')&&await ROW50(/^🏢Helemaal legaal/)){await MB50(/Legaal worden/);DN50();W.leg=year()}}
+   W.h.push(ageY()+':'+(EN50()?EN50().k:req50('legaal').filter(r=>r[1]).length+'/6'));W.miss=req50('legaal').filter(r=>!r[1]).map(r=>r[0]).join(' | ')},
+  check:async()=>{checkAch();return {ok:!!W.leg&&EN50()&&EN50().k==='legaal'&&S.ach.includes('legaal50'),msg:`legaal in ${W.leg||'-'}; per jaar ${W.h.join(' ')}; nog legaal aan het eind ${!!(EN50()&&EN50().k==='legaal')}; zwart geld ${fmt(S.crim.dirty||0)}; mist nog: ${W.miss||'-'}`}}},
+ {name:'De hele wereld (US): landen openen en oorlog voeren tot je groter bent dan elk kartel',cc:'US',start:45,years:16,nlog:4,setup:SETUP("if(S.job)S.job=null;TOP50(4,1);S.crim.ot44=null;S.bev48={lw:10,auto:1,sh:5,bunker:1};"),
+  year:async()=>{S.crim.dirty=Math.max(S.crim.dirty,2e8);const have=AR42().filter(a=>a.k==='land').map(a=>a.cc);const nx=Object.keys(COUNTRIES).filter(c=>c!==S.p.country&&!have.includes(c)).slice(0,2);
+   for(const cc of nx){const a=mkAr42('land',COUNTRIES[cc].n,flagOf(cc),{cc,kl:300,gr:70,dr:['coke'],ub:4,ldl:400});AR42().push(a)}const top=KT().k.slice().sort((x,y)=>y.str-x.str)[0];if(top&&rank50()>1){top.st='oorlog';top.str=Math.max(10,top.str-ri(15,30))}W.h.push(ageY()+':'+lands50()+'L/nr'+rank50()+(S.crim.w50?'🌍':''))},
+  check:async()=>{checkAch();return {ok:!!S.crim.w50&&S.ach.includes('wereld50'),msg:`per jaar ${W.h.join(' ')}; gehaald ${S.crim.w50?S.crim.w50.y:'-'}; prestatie ${S.ach.includes('wereld50')}; macht ${macht45()} tegen ${KT().k.map(k=>kmacht45(k)).join('/')}`}}},
+ {name:'Na je dood (BE): je kind is je opvolger, je speelt verder met de hele organisatie; je grafsteen vertelt het',cc:'BE',start:60,years:1,nlog:3,setup:SETUP("if(S.job)S.job=null;TOP50(3,3);S.crim.ot44=null;const k=mkPerson('kind','v',S.m-30*12);k.rel=80;k.money=0;S.rel.push(k);if(typeof succSet39==='function')succSet39(k.id,true);W.kid=k.id;W.n0=AR42().length;S.crim.w50={y:year()-3};"),
+  year:async()=>{},
+  check:async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));if(!S.alive)return {ok:false,msg:'te vroeg overleden'};die('ouderdom');showDeath();await sl(200);const stone=document.querySelector('#death').textContent;const rib=/Wereldheerser/.test(stone);
+   deathView='story';drawDeath();await sl(100);const story_=/machtigste crimineel/.test(document.querySelector('#death').textContent);
+   inherit(W.kid);await sl(400);try{closeModal()}catch(e){}const o=S.crim&&S.crim.org41;
+   return {ok:rib&&story_&&!!o&&(o.ar||[]).length===W.n0,msg:`lint Wereldheerser ${rib}, verhaal ${story_}; verder als ${S.p.first} (${ageY()} jaar): organisatie ${o?o.n:'-'} met ${o?(o.ar||[]).length:0} van ${W.n0} gebieden, trede ${o?o.lvl:'-'}`}}},
+];

@@ -13,14 +13,14 @@
 const EN50=()=>(S.crim&&S.crim.end50)||null;
 const nm50=()=>(typeof name41==='function'?name41():'je organisatie');
 const otSt50=()=>(S.crim&&S.crim.ot44&&S.crim.ot44.st>=0)?S.crim.ot44.st:-1;
-const bizVal50=()=>(S.biz||[]).reduce((t,b)=>t+Math.round((b.value||0)*(b.eq==null?100:b.eq)/100),0);
+const bizVal50=()=>(S.biz||[]).reduce((t,b)=>t+Math.round((b.value||0)*(b.eq==null?100:b.eq)/100),0)+(S.re||[]).reduce((t,p)=>t+Math.max(0,(p.value||0)-(p.mort||0)),0);
 const lands50=()=>AR42().filter(a=>a.k==='land').length;
 const rank50=()=>{if(!S.crim.org41)return 6;const me=macht45();return 1+KT().k.filter(k=>kmacht45(k)>=me).length};
 function cand50(){const o=S.crim.org41||{};return LD42().filter(e=>!vast42(e)&&pAge(e.p)>=18&&(e.k==='fam'||(e.m&&e.m.r==='lt')||o.rh===e.p.id))}
 function req50(k){const lv=lvl41(),ot=otSt50(),j=inJail(),w=S.crim.ww;
   if(k==='uit')return [['Een organisatie van betekenis (trede 2 of hoger)',lv>=2],[`Schoon geld: ${fmt(S.money)} van ${fmt(cpiK(5e6))}`,S.money>=cpiK(5e6)],['Geen grote inval op komst',ot<4],['Niet in de cel',!j]];
   if(k==='door'){const g=(S.crim.org41||{}).gr50,e=g&&ld42(g.id);return [['Trede 4 of hoger',lv>=3],[e?`${e.p.first} klaargestoomd: ${Math.min(100,g.pts)}%`:'Een opvolger kiezen en klaarstomen',!!e&&g.pts>=100],[e?`${e.p.first} is trouw: ${Math.round(loy42(e))}% (60% nodig)`:'Een trouwe opvolger',!!e&&loy42(e)>=60],['Geen grote inval op komst',ot<4],['Niet in de cel',!j]]}
-  if(k==='legaal')return [[`Legale bedrijven: ${fmt(bizVal50())} van ${fmt(cpiK(20e6))}`,bizVal50()>=cpiK(20e6)],[`Gewassen in totaal: ${fmt(w?w.tot:0)} van ${fmt(cpiK(10e6))}`,!!w&&w.tot>=cpiK(10e6)],[`Zwart geld weg: nog ${fmt(S.crim.dirty||0)} (hooguit ${fmt(cpiK(500000))})`,(S.crim.dirty||0)<=cpiK(500000)],[`Alle gebieden afgebouwd: nog ${AR42().length}`,AR42().length===0],[`Niemand op je hielen (team ${ot>=0?'fase '+ot:'weg'}, FIOD ${w?w.v:0}%)`,ot<=1&&(!w||w.v<40)],['Niet in de cel',!j]];
+  if(k==='legaal')return [[`Legale bedrijven en verhuurpanden: ${fmt(bizVal50())} van ${fmt(cpiK(20e6))}`,bizVal50()>=cpiK(20e6)],[`Gewassen in totaal: ${fmt(w?w.tot:0)} van ${fmt(cpiK(10e6))}`,!!w&&w.tot>=cpiK(10e6)],[`Zwart geld weg: nog ${fmt(S.crim.dirty||0)} (hooguit ${fmt(cpiK(500000))})`,(S.crim.dirty||0)<=cpiK(500000)],[`Alle gebieden afgebouwd: nog ${AR42().length}`,AR42().length===0],[`Niemand op je hielen (team ${ot>=0?'fase '+ot:'weg'}, FIOD ${w?w.v:0}%)`,ot<=1&&(!w||w.v<40)],['Niet in de cel',!j]];
   if(k==='wereld')return [['De hoogste trede',lv>=4],[`Landen: ${lands50()} van 8`,lands50()>=8],[`Nummer 1 op de ranglijst (nu nummer ${rank50()})`,rank50()===1]];return []}
 const ok50=k=>req50(k).every(r=>r[1]);
 const reqTxt50=k=>req50(k).map(([t,o])=>`${o?'✓':'✗'} ${t}`).join('<br>');
@@ -89,8 +89,9 @@ F8.year.push(()=>{try{if(!S.alive||!S.crim)return;sane50();const E_=EN50();
     if(chance(.05)){o.ret50=0;L(`🚔 ${E_.n} wordt opgepakt. Je moet terugkomen om ${nm50()} te redden.`,'bad')}}}
   if(!S.crim.w50&&S.crim.org41&&ok50('wereld')){S.crim.w50={y:year()};hap(15);S.fame=clamp((S.fame||0)+10);MS('Werd de machtigste crimineel ter wereld',2);L(`🌍 Geen kartel is nog groter dan ${nm50()}. Je bent de machtigste crimineel ter wereld.`,'good big')}}catch(e){console.warn(e)}});
 
-// ---------- je zaak gaat mee naar je opvolger ----------
+// ---------- je zaak gaat mee naar je opvolger (reserve: meestal doet extra42 dit al) ----------
 F8.inherit.push((old,n,ch,age)=>{const oc=old.crim;if(!oc||!oc.org41||!ch||!n.crim)return;const E_=oc.end50,F=oc.fam39;if(!((E_&&E_.k==='door'&&E_.to===ch.id)||(F&&F.succ===ch.id)))return;
+  n.crim.dyn50={from:old.p.first,y:year()};if(n.crim.org41){n.crim.org41.ret50=0;n.crim.org41.gr50=null;n.crim.end50=null;return} // extra42 nam alles al mee
   const J=o=>o?JSON.parse(JSON.stringify(o)):o;const g=J(oc.org41);g.ret50=0;g.gr50=null;if(g.rh===ch.id)g.rh=null;if(g.ext)delete g.ext[ch.id];g.ly=year();n.crim.org41=g;
   if(oc.emp40)n.crim.emp40=J(oc.emp40);if(oc.kt45)n.crim.kt45=J(oc.kt45);if(oc.ot44){const t=J(oc.ot44);if(t.st>=0)t.pts=Math.round((t.pts||0)*.5);n.crim.ot44=t}
   n.crim.dyn50={from:old.p.first,y:year()};n.log=n.log||[];n.log.push({a:age,y:year(),t:`${g.em||'🦈'} ${g.n||'De organisatie'} is nu van jou, zoals ${old.p.first} hem achterliet: ${(g.ar||[]).length} gebieden en alles wat erbij hoort.`,c:'big'})});
