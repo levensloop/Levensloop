@@ -42,7 +42,7 @@ function migLand43(a){const old=Math.max((a.inc||0)/.55,(a.kl||0)*3200*(S.cpi||1
   a.ub=ub;a.ldl=Math.max(a.ldl||0,need43(a,ub));a.om=Math.round(Math.max(old,a.y<year()?T43(a,ub)*.8:0));a.kl=Math.round(a.om/(3000*(S.cpi||1)))}
 function yrLand43(a,jl,LD){if(a.ub==null)migLand43(a);if(!Array.isArray(a.dr)||!a.dr.length)a.dr=['coke'];
   if(a.stil>=year()){a.inc=0;a.om=Math.round((a.om||0)*.6);a.ink=a.vast=a.lon=a.verl=0;a.pol=clamp(a.pol-15);a.kl=Math.round(a.om/(3000*(S.cpi||1)));return 0}
-  const lt=lt42(a,LD),rv=rv42(a),lead=!!(lt||a.pn),sp=sp42(a,LD).length,run=jl?(lead?.75:.3):1;
+  const lt=lt42(a,LD),rv=rv42(a),lead=!!(lt||a.pn),sp=sp42(a,LD).length,run=jl?(lead?.75:(typeof rhOk46==='function'&&rhOk46()?.6:.3)):1;
   const cap=ppl43(a,LD)*2.5e6*(S.cpi||1);const tgt=Math.min(T43(a),cap)*PL43[a.pr];
   const press=rv?rv.str/400*PP43[a.pr]*(a.tr>=year()?.4:1):0;
   let om=a.om||0;om+=(tgt-om)*(lead?.35:.12);om*=1-press;if(jl&&!lead)om*=.8;a.om=Math.round(Math.max(0,om));a.kl=Math.round(a.om/(3000*(S.cpi||1)));

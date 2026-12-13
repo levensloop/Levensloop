@@ -63,7 +63,7 @@ E('g29_maffia',{sys:1,need:()=>!inJail()&&S.crim.org&&S.crim.org.type==='bende'&
 F8.year.push(()=>{if(!S.alive||!S.crim)return;const o=S.crim.org;if(!o)return;
   if(o.type==='maffia'){if(o.rank>=2&&!G29().wk.some(w=>w.own==='fam')){const w=G29().wk.find(x=>!x.own)||G29().wk[0];w.own='fam';L(`De familie geeft jou ${w.n.toLowerCase()} om te beheren.`,'sys')}return}
   if(o.type!=='bende')return;sync29();const g=G29();
-  if(inJail()){const j=S.crim.jail;if(j&&j.left>=24&&!o.away){o.away=1;const s=o.mem.find(m=>m.id===o.succ);if(s){L(`${s.first} leidt ${o.name} zolang jij vastzit.`,'sys')}else{L(`Zonder leider valt ${o.name} uit elkaar terwijl jij vastzit.`,'bad');S.crim.org=null}}return}o.away=0;
+  if(inJail()){const j=S.crim.jail;if(j&&j.left>=24&&!o.away){o.away=1;const g41=S.crim.org41;const s=o.mem.find(m=>m.id===o.succ)||(g41&&((g41.rh&&o.mem.find(m=>m.id===g41.rh))||o.mem.find(m=>m.o42&&m.o42.r==='lt'&&!(m.jail&&m.jail.until>S.m))));if(s){L(`${s.first} leidt ${o.name} zolang jij vastzit.`,'sys')}else{L(`Zonder leider valt ${o.name} uit elkaar terwijl jij vastzit.`,'bad');S.crim.org=null}}return}o.away=0;
   if(o.fam===1){const t=Math.round(myWk().reduce((a,w)=>a+w.v,0)*600*(S.cpi||1));S.crim.dirty=Math.max(0,(S.crim.dirty||0)-t)}
   for(const p of o.mem){const x=g29p(p);x.loy=clamp(x.loy+(o.rep>50?1:-2)+(x.rk?1:0)-(o.fam===1?1:0))}
   for(const r of g.rv)r.str=clamp(r.str+ri(-3,5),10,95);
