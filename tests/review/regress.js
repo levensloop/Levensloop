@@ -911,6 +911,24 @@ F8T('44.3','de inval en het megaproces: beslag, straf, met opvolger gaat de zaak
     const r=megaproces44(keus);r.go();closeModal();Q.length=0;const out={ar:AR42().length,lvl:ORG().lvl,jail:S.crim.jail&&Math.round(S.crim.jail.total/12),dirty:S.crim.dirty,cool:S.crim.ot44.st===-1&&S.crim.ot44.cool>year()};S.crim.jail=null;return out};
   const a=run(true,'zwijgen'),b=run(false,'zwijgen'),c=run(true,'kroon');
   return {ok:a.ar===2&&b.ar===0&&a.lvl===3&&b.lvl===2&&a.jail>=8&&c.jail<a.jail&&a.dirty>0&&a.dirty<1e7&&a.cool,msg:`met opvolger: ${a.ar} gebieden, trede ${a.lvl+1}, ${a.jail} jaar, zwart geld over ${fmt(a.dirty)}; zonder: ${b.ar} gebieden, trede ${b.lvl+1}; kroongetuige ${c.jail} jaar; team daarna in rust ${a.cool}`}});
+F8T('45.1','kartels: pas vanaf trede 3 met steden of landen, een eis met vier keuzes, oorlog kost greep, schatting kost geld, verbond levert op','NL','',async()=>{S.m=45*12;Q.length=0;CR().rep=700;S.crim.dirty=5e7;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:3,y0:year()-10,om:0,kl:{},ly:year()-5};S.crim.org=null;S.crim.kt45=null;ens42();
+  const a=mkAr42('land','Mexico','🇲🇽',{cc:'MX',ub:2,om:60e6,ldl:30,pn:'Rosa',gr:70});AR42().push(a);a.inc=12e6;const K=KT();const five=K.k.length===5&&K.k.every(k=>k.cc!=='NL');
+  const hook=F8.year.find(f=>/k45_eis/.test(f.toString()));let eis=0;for(let i=0;i<30&&!eis;i++){Q.length=0;hook();if(Q.some(q=>q.id==='k45_eis'))eis=1}const k=kt45(Q.find(q=>q.id==='k45_eis').c.k);Q.length=0;
+  let err=0;for(let i=0;i<4;i++){k.st='rust';if(!AR42().includes(a))AR42().push(a);try{const r=EV.k45_eis.ch[i][1]({k:k.id});if(typeof r!=='string')err++}catch(x){err++;console.log(x.message)}}if(!AR42().includes(a))AR42().push(a);
+  k.st='oorlog';const g0=a.gr=70;Q.length=0;hook();const war=a.gr<g0;
+  k.st='schatting';k.tr=.2;const d0=S.crim.dirty;Q.length=0;hook();const paid=S.crim.dirty<d0;
+  k.st='bond';const d1=S.crim.dirty;Q.length=0;hook();const bond=S.crim.dirty>d1;Q.length=0;
+  return {ok:five&&eis&&!err&&war&&paid&&bond,msg:`vijf kartels ${five}, eis kwam ${!!eis}, keuzes fouten ${err}, oorlog kost greep ${war} (${a.gr}%), schatting betaald ${paid}, verbond levert op ${bond}`}});
+F8T('45.2','kartels: aanslag (beveiliging helpt), terugslaan, vrede kopen, baas omleggen, verraad; ranglijst met jouw plek','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=45*12;Q.length=0;CR().rep=700;S.crim.dirty=5e8;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:4,y0:year()-10,om:0,kl:{},ly:year()-5,rk43:{om:800e6}};S.crim.org=null;S.crim.kt45=null;ens42();for(let i=0;i<10;i++)newMem42('straat','spierballen');
+  const a=mkAr42('land','Mexico','🇲🇽',{cc:'MX',ub:2,om:60e6,ldl:30,pn:'Rosa'});AR42().push(a);const K=KT();const k=K.k[0];k.st='oorlog';
+  let died=0,hurt=0;const h0=S.st.health;for(let i=0;i<200;i++){S.alive=true;const t=aanslag45(k,0);if(!S.alive)died++;if(/geraakt/.test(t))hurt++;S.st.health=h0}S.alive=true;
+  window.bev48=()=>.9;let died2=0;for(let i=0;i<200;i++){S.alive=true;aanslag45(k,0);if(!S.alive)died2++}S.alive=true;delete window.bev48;
+  const s0=k.str;kartelMenu45(k);await sl(30);[...document.querySelectorAll('#mch button')].find(b=>/Terugslaan/.test(b.textContent)).click();await sl(40);closeModal();const tried=!!S.acts['kt45'+k.id];
+  S.acts={};kartelMenu45(k);await sl(30);[...document.querySelectorAll('#mch button')].find(b=>/Vrede kopen/.test(b.textContent)).click();await sl(40);closeModal();const peace=k.st==='rust';
+  S.acts={};kartelMenu45(k);await sl(30);[...document.querySelectorAll('#mch button')].find(b=>/baas laten omleggen/.test(b.textContent)).click();await sl(40);closeModal();Q.length=0;const boss=!!S.acts['kt45'+k.id];
+  k.st='bond';k.y=year()-3;const r=EV.k45_verraad.ch[0][1]({k:k.id});const betr=k.st==='oorlog'&&typeof r==='string';
+  const el=document.createElement('div');sheetKt45(el);const rank=/staat op plek 1 van 6/.test(el.textContent);
+  return {ok:died>0&&died2<died&&tried&&peace&&boss&&betr&&rank,msg:`aanslagen: dood ${died}/200 zonder, ${died2}/200 met beveiliging, gewond ${hurt}; terugslaan ${tried} (${s0} → ${k.str}); vrede ${peace}; baas ${boss}; verraad ${betr}; ranglijst plek 1 ${rank}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
