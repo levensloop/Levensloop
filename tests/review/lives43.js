@@ -1,0 +1,26 @@
+// Fase 43, trager omhoog en groter is duurder: vijf levens met elk een eigen invalshoek. Gebruik: URL=... node lives.js lives43.js
+const BASE=`window.W={q:{}};S.settings.mg=0;
+  window.ORG43=(lvl,ly)=>{S.crim.org41={n:'Clan',em:'🦈',lvl,y0:year(),om:0,kl:{},ly:ly==null?year():ly};S.crim.org=null;ens42()};
+  window.CITY=(n,kl,lt)=>{const a=mkAr42('stad',n,'🏙️',{cc:S.p.country,kl,gr:70,pol:20,dr:['coke','wiet'],rv:null});AR42().push(a);if(lt){const l=newMem42('straat','lt',a.id);a.lt=l.id}for(let i=0;i<6;i++)newMem42('straat','dealer',a.id);if(lt)newMem42('straat','spierballen',a.id);return a};
+  window.KLUS=async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));ORG().kl={};const el=document.createElement('div');sheetLadder41(el);const b=[...el.querySelectorAll('.mrow')].find(x=>/De klus/.test(x.textContent));if(!b||b.disabled)return false;b.click();await sl(40);for(let i=0;i<4;i++){const bs=[...document.querySelectorAll('#mch button')].filter(x=>!x.disabled);if(!bs.length)break;bs[0].click();await sl(40)}try{closeModal()}catch(e){}Q.length=0;if(inJail())S.crim.jail=null;return true};`;
+const SETUP=(extra='')=>`async()=>{${BASE};${extra}}`;
+module.exports=[
+ {name:'Van straat naar de top (NL): ook met alles op orde kom je pas met de jaren en de leeftijd omhoog',cc:'NL',start:17,years:32,nlog:4,setup:SETUP("if(S.job)S.job=null;ORG43(0);const d=D27();d.on=1;d.area='station';W.t={};"),
+  year:async()=>{if(inJail())S.crim.jail=null;const d=D27();d.on=1;d.kl=900;d.run=5;CR().rep=900;ORG().om=9e6;S.money=1e7;for(let i=LD42().length;i<45;i++)newMem42('straat','spierballen');const l0=ORG().lvl;await KLUS();if(ORG().lvl>l0)W.t[ORG().lvl]=ageY()},
+  check:async()=>({ok:W.t[1]>=18&&(W.t[2]||99)>=25&&(W.t[3]||99)>=33&&(W.t[4]||99)>=43&&!!W.t[4],msg:`omhoog op leeftijd: ${Object.entries(W.t).map(([k,v])=>LAD41[k][0]+' '+v).join(', ')}`})},
+ {name:'Al aan de top (UK): landen houden minstens hun omzet, de rekening klopt, je houdt netto over',cc:'UK',start:50,years:4,nlog:4,setup:SETUP("if(S.job)S.job=null;CR().rep=900;S.crim.dirty=5e7;S.crim.org41={n:'The Firm',em:'🐺',lvl:4,y0:year()-20,om:2e7,kl:{}};S.crim.org=null;ens42();CITY('Manchester',180,1);for(const [cc,n,f] of [['ES','Spanje','🇪🇸'],['US','Verenigde Staten','🇺🇸'],['NL','Nederland','🇳🇱']]){const a=mkAr42('land',n,f,{cc,pn:'X',ldl:12,kl:300,inc:6.3e6,y:year()-3});AR42().push(a)}W.o0=6.3e6/.55;"),
+  year:async()=>{if(inJail()){W.j=1;return}mig42();const L_=AR42().filter(a=>a.k==='land');W.min=Math.min(...L_.map(a=>a.om));W.l=L_.map(a=>a.cc+' '+fmt(a.om)).join(', ');const r=ORG().rk43;if(r){W.net=r.net-(ORG().sal42||0);W.om=r.om}},
+  check:async()=>({ok:W.min>=W.o0*.6&&W.net>0,msg:`landen nu: ${W.l}; laatste jaar omzet ${fmt(W.om||0)}, netto na lonen ${fmt(W.net||0)}${W.j?', ooit vast':''}`})},
+ {name:'Een land uitbouwen (US): van één havenstad naar het hele land, met steeds meer lokale mensen',cc:'US',start:45,years:12,nlog:4,setup:SETUP("if(S.job)S.job=null;CR().rep=900;S.crim.dirty=2e8;ORG43(4,year()-5);const a=mkAr42('land','Mexico','🇲🇽',{cc:'MX',ub:0,om:0,ldl:0,kl:0,pn:'Rosa Díaz'});AR42().push(a);W.id=a.id;"),
+  year:async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));if(inJail()){W.j=1;return}S.crim.dirty=Math.max(S.crim.dirty,1e8);const a=ar42(W.id);if(!a)return;
+    for(let i=0;i<30&&ppl43(a)<need43(a,Math.min(4,a.ub+1));i++){const el=document.createElement('div');document.body.appendChild(el);sheetAr42(el,a.id);const b=[...el.querySelectorAll('button')].find(x=>/Meer lokale mensen/.test(x.getAttribute('aria-label')||''));el.remove();if(!b)break;b.click()}
+    const el=document.createElement('div');document.body.appendChild(el);sheetAr42(el,a.id);const b=[...el.querySelectorAll('.mrow')].find(x=>/Uitbreiden naar/.test(x.textContent)&&!x.disabled);el.remove();if(b){b.click();await sl(30);try{closeModal()}catch(e){}}
+    W.h=(W.h||[]);W.h.push(a.ub+':'+Math.round(a.om/1e6))},
+  check:async()=>{const a=ar42(W.id);return {ok:!!a&&a.ub===4&&a.om>100e6,msg:`per jaar uitbouw:omzet (miljoen) ${W.h.join(' ')}${W.j?', ooit vast':''}`}}},
+ {name:'Slecht bestuur (DE): steden zonder luitenant lekken geld vergeleken met goed bestuurde steden',cc:'DE',start:40,years:4,nlog:3,setup:SETUP("if(S.job)S.job=null;CR().rep=500;S.crim.dirty=1e7;ORG43(3);W.g=CITY('Hamburg',150,1).id;W.b=CITY('Keulen',150,0).id;"),
+  year:async()=>{if(inJail()){W.j=1;return}const g=ar42(W.g),b=ar42(W.b);if(!g||!b)return;if(g.y<year()){W.r=(W.r||[]);W.r.push(`${fmt(g.inc)} / ${fmt(b.inc)}`);W.ok=(W.ok??true)&&g.inc>b.inc&&b.vast>g.vast}},
+  check:async()=>({ok:(W.r||[]).length>=2&&W.ok,msg:`netto goed bestuurd / zonder luitenant: ${(W.r||[]).join(', ')}${W.j?', ooit vast':''}`})},
+ {name:'Veel steden als kartelbaas (MX): lonen ×1,6, verzadiging, toch winst',cc:'MX',start:48,years:4,nlog:3,setup:SETUP("if(S.job)S.job=null;CR().rep=900;S.crim.dirty=1e7;ORG43(4,year()-3);for(const c of ['Guadalajara','Monterrey','Puebla','Tijuana','León','Juárez','Cancún','Mérida'])CITY(c,180,1);"),
+  year:async()=>{if(inJail()){W.j=1;return}const o=ORG();W.sat=sat43();W.wm=wm43();if(o.rk43){W.net=o.rk43.net-(o.sal42||0);W.sal=o.sal42;W.om=o.rk43.om}},
+  check:async()=>({ok:W.wm===1.6&&W.sat<1&&W.net>0,msg:`lonen ×${W.wm}, verzadiging ${Math.round((W.sat||1)*100)}%, omzet ${fmt(W.om||0)}, lonen ${fmt(W.sal||0)}, netto ${fmt(W.net||0)}${W.j?', ooit vast':''}`})},
+];

@@ -83,3 +83,9 @@ Niet alleen voor criminelen. Eerst bekijk ik wat er al is (beleggen, vastgoed, s
 - **Legaal worden**: in jaren je imperium ombouwen tot echte bedrijven, met als doel een schoon bedrijvenimperium.
 - **De hele wereld**: elke stad en elk land beheersen, en nummer 1 worden op de ranglijst.
 - Elk einddoel geeft een eigen prestatie en een eigen slot op je doodscherm.
+
+## Stand
+
+| Fase | Stand |
+|---|---|
+| 43 Trager omhoog, groter is duurder | Klaar en online (`top43.js`, aanpassingen in `org42.js` en `org41.js`). Treden vragen jaren op de vorige trede (2/4/6/8) en een leeftijd (18/25/33/43); hogere eisen (Kartelbaas: 700 klanten, € 5 miljoen omzet, 650 reputatie, 40 mensen). Lonen ×1 tot ×1,6 met je trede, vaste lasten per gebied (12% van de omzet plus huur; zonder luitenant de helft meer), verzadiging vanaf 5 wijken en steden. Landen: eigen markt (Nederland 50 tot VS 300 miljoen), uitbouw in vijf stappen met lokale mensen (ieder ±2,5 miljoen), kosten inkoop 45%, smokkel en omkoping 25%, lonen en vangsten: netto ±25%. De rekening van vorig jaar in het overzicht. |

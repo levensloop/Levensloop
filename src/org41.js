@@ -63,7 +63,7 @@ function sheetMen41(el){const s=sec(el,'Jouw mensen');const g=S.crim.org,cw=CW()
 function sheetLadder41(el){const l=lvl41();let S_=null;
   for(let i=0;i<5;i++){const L_=LAD41[i];if(i===l+1){const r=L_[3],rq=req41(r);const s=sec(el,`Naar trede ${i+1} · ${L_[0]}`);
       card(s,`<span class="muted">Opent: ${he(L_[2].toLowerCase())}</span>${rq.map(x=>`<div class="stat"><span>${x.ic} ${x.t}</span><span></span><span class="v">${x.money?fmt(x.v):x.v} / ${x.money?fmt(x.n):x.n}${x.ok?' ✓':''}</span>${bar(Math.min(100,Math.round(x.v/Math.max(1,x.n)*100)),x.ok?'var(--good)':'var(--brand)')}</div>`).join('')}`);
-      const all=rq.every(x=>x.ok),tried=ORG().kl[i]===year();row(s,{ic:'🎬',t:`De klus: ${r.k}`,s:!all?'Eerst de vier eisen hierboven':tried?'Dit jaar al geprobeerd':KLUS41[i].s,dis:!all||tried,dots:true,on:()=>{closeSheet();ORG().kl[i]=year();if(i===4){klus4_41();return}Q.unshift({id:'k41_'+i,c:{}});processQ()}})}
+      const all=rq.every(x=>x.ok),tried=ORG().kl[i]===year();row(s,{ic:'🎬',t:`De klus: ${r.k}`,s:!all?'Eerst de eisen hierboven':tried?'Dit jaar al geprobeerd':KLUS41[i].s,dis:!all||tried,dots:true,on:()=>{closeSheet();ORG().kl[i]=year();if(i===4){klus4_41();return}Q.unshift({id:'k41_'+i,c:{}});processQ()}})}
     else{if(i===0||i===l+2)S_=sec(el,i===0?'De ladder':'Daarna');row(S_,{ic:L_[1],t:`${i+1} · ${L_[0]}${i===l?' · nu':''}`,s:i<=l?L_[2]:`🔒 ${L_[2]}`,cls:i===l?'cur':''})}}}
 
 // ---------- 41.2 de klussen ----------
