@@ -696,7 +696,7 @@ html body #app{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset
 <div id="toast" role="status"></div>
 <script>
 "use strict";
-const APP_VERSION='20261213-0118';
+const APP_VERSION='20261213-0130';
 document.documentElement.lang='nl';
 /* ================= DATA ================= */
 const NAMES={
@@ -3013,7 +3013,7 @@ function fightFlow(o){const F=fx();const me={hp:Math.round(55+S.st.health*.45)},
     if(res==='win')S.fights.w++;else if(res==='lose')S.fights.l++;
     const pre=ko==='foe'?'Knock-out! ':ko==='me'?'Je gaat knock-out. ':res==='flee'?'':(foe.hp>0&&me.hp>0?(res==='win'?'Na zeven rondes sta jij er het sterkst voor. ':`Na zeven rondes staat ${midNm(o.foe.first)} er beter voor. `):'');
     const txt=(auto?`${round} ${round===1?'ronde':'rondes'} tegen ${midNm(o.foe.first)}. `:'')+pre+(o.end(res,{rounds:round,myHp:me.hp,foeHp:foe.hp,ko})||'');if(txt)L(txt,res==='win'?'good':res==='lose'?'bad':'');
-    result(o.title,txt,chipsFrom(b),()=>{refreshSheet();render();saveLife();o.next&&o.next()},{cat:o.cat,em:o.em||'🥊'})};
+    result(o.title,txt,chipsFrom(b),()=>{refreshSheet();render();(typeof saveSoon==='function'?saveSoon:saveLife)();o.next&&o.next()},{cat:o.cat,em:o.em||'🥊'})};
   const turn=()=>{round++;const mv=myMoves();
     // minigames uit: het gevecht speelt zichzelf, met dezelfde regels (beste aanval op kans × schade, nooit wegrennen)
     if(typeof mgOn==='function'&&!mgOn()){auto=1;const best=mv.map(id=>{const M=MOVES[id];return [id,M.sub?(foe.hp<=foe.max*.5?999:0):hitP(M.acc,F.sk,o.foe.sk)*(M.d[0]+M.d[1])/2-(M.self?(M.self[0]+M.self[1])/2:0)]}).sort((x,y)=>y[1]-x[1])[0];return attack(best[0])}
@@ -3256,7 +3256,7 @@ function chipsFrom(b){const a=snapSt(),out=[];for(const [k,n] of [['h','Geluk'],
   const dm=a.m-b.m;if(Math.abs(dm)>=1)out.push(`<span class="chip ${dm>0?'up':'dn'}">${dm>0?'+':'-'}${fmt(Math.abs(dm))}</span>`);return out.join('')}
 function result(title,text,chips,next,o={}){modal({title,text,chips,cat:o.cat,em:o.em,person:o.person,green:o.green,choices:[{t:'OK',cls:'go',on:()=>{closeModal();next&&next()}}]})}
 const curCat=()=>sheetStack.length?sheetStack[sheetStack.length-1].title:'';
-function doAct(title,fn,logIt=true,em){const cat=curCat();const b=snapSt();let r;BUY=1;try{r=fn()}catch(e){BUY=0;if(e===NOMONEY){toast(S.money<=0?'Je hebt geen geld. Dit kun je niet betalen.':`Te duur: je hebt maar ${fmt(S.money)}.`);haptic(30);return}throw e}BUY=0;if(r==null)return;if(logIt&&r)L(r);const ch=chipsFrom(b);checkAch();result(title,r,ch,()=>{if(!S.alive){closeSheet();afterQ();return}refreshSheet();render();saveLife();if(afterModal){const f=afterModal;afterModal=null;f()}},{cat,em})}
+function doAct(title,fn,logIt=true,em){const cat=curCat();const b=snapSt();let r;BUY=1;try{r=fn()}catch(e){BUY=0;if(e===NOMONEY){toast(S.money<=0?'Je hebt geen geld. Dit kun je niet betalen.':`Te duur: je hebt maar ${fmt(S.money)}.`);haptic(30);return}throw e}BUY=0;if(r==null)return;if(logIt&&r)L(r);const ch=chipsFrom(b);checkAch();result(title,r,ch,()=>{if(!S.alive){closeSheet();afterQ();return}refreshSheet();render();(typeof saveSoon==='function'?saveSoon:saveLife)();if(afterModal){const f=afterModal;afterModal=null;f()}},{cat,em})}
 function ask(title,text,yes,fn,cls,em){modal({title,text,em,cat:curCat(),choices:[{t:yes,cls:cls||'bad',on:()=>{closeModal();fn()}},{t:'Annuleren',cls:'ghost',on:closeModal}]})}
 
 /* ---------- gebeurtenissen ---------- */
@@ -13775,6 +13775,28 @@ sheetLaunder=(f=>function(el){const r=f.apply(this,arguments);try{if(!S.crim.org
   if(!B.length){row(s,{ic:'🧮',t:'Je hebt geen boekhouder',s:'Neem er een aan bij Leden (een prof is het best), of geef een lid of familielid die rol',dis:true});return r}
   for(const e of B){const left=bkLeft42(e);row(s,{ic:faceOf(e.p),t:`${e.p.first} · 🧮 boekhouder`,s:vast42(e)?'🔒 Zit vast':`Nog ${fmt(left)} dit jaar · ${bkTxt42(e)}${loy42(e)<35?' · ⚠️ trouw '+loy42(e)+'%':''}`,dis:vast42(e)||!left||(S.crim.dirty||0)<100||inJail(),dots:true,on:()=>wash42(e)});
     row(s,{ic:'🔁',t:`Automatisch: ${e.m.auto?'aan':'uit'}`,s:e.m.auto?`${e.p.first} wast elk jaar vanzelf het maximum · tik om uit te zetten`:`Laat ${e.p.first} elk jaar vanzelf het maximum wassen`,cls:e.m.auto?'cur':'',on:()=>autoSet42(e,!e.m.auto)})}}catch(x){}return r})(sheetLaunder);
+/* ================= Sneller na een tik op OK (13 dec, melding Thijmen: "het spel reageert traag") =================
+   1. Het logboek wordt niet meer elke keer helemaal opnieuw opgebouwd (tot 700 regels): nieuwe regels worden er alleen
+      achteraan bijgezet. Bij een ander leven, terugspoelen of een ingekort logboek: gewoon helemaal opnieuw.
+   2. Na een gewone actie (doAct) en een gevecht wordt er net ná het bijwerken van het scherm opgeslagen in plaats van
+      ervoor (saveSoon). Vóór alles wat van leven wisselt (nieuw leven, terugspoelen, verder als kind, ander leven laden)
+      en bij het wegklikken van de app wordt er altijd eerst opgeslagen. saveLife zelf blijft direct opslaan. */
+let LOGR={id:null,n:0,last:null,start:0,age:null,el:null};
+renderLog=(full=>function(){const el=$('#log');const lg=S.log||[];
+  try{if(LOGR.id===S.id&&LOGR.el===el&&el.isConnected&&LOGR.n>0&&lg.length>=LOGR.n&&lg[LOGR.n-1]===LOGR.last&&el.lastElementChild&&lg.length-LOGR.start<=900){
+    if(lg.length>LOGR.n){const fresh=LOGR.n;let grp=el.lastElementChild,html='';const flush=()=>{if(html){grp.insertAdjacentHTML('beforeend',html);html=''}};
+      for(let i=fresh;i<lg.length;i++){const e=lg[i];if(e.a!==LOGR.age){flush();grp=document.createElement('div');grp.className='agegrp';grp.innerHTML=`<div class="age-h"><b>Leeftijd: ${e.a} jaar</b><span>${e.y}</span></div>`;el.appendChild(grp);LOGR.age=e.a}
+        html+=`<p class="ln ${e.c} new" style="animation-delay:${Math.min(8,i-fresh)*45}ms">${e.mo!=null?`<span class="mo">${MONTHS[e.mo]}</span>`:''}${he(e.t)}</p>`}
+      flush();LOGR.n=lg.length;LOGR.last=lg[lg.length-1];logSeen={id:S.id,n:lg.length};el.scrollTop=el.scrollHeight}
+    return}}catch(x){}
+  full.apply(this,arguments);LOGR={id:S.id,n:lg.length,last:lg[lg.length-1]||null,start:Math.max(0,lg.length-700),age:lg.length?lg[lg.length-1].a:null,el}})(renderLog);
+
+// opslaan net na het tekenen: alleen na een gewone actie (doAct) en na een gevecht; saveLife zelf blijft direct opslaan
+let SAVEP=0;
+function flushSave(){if(!SAVEP)return;const p=SAVEP;SAVEP=0;if(S===p.s)try{saveLife()}catch(e){console.warn(e)}}
+function saveSoon(){if(!S)return;if(SAVEP&&SAVEP.s===S)return;flushSave();const p={s:S};SAVEP=p;requestAnimationFrame(()=>setTimeout(()=>{if(SAVEP===p)flushSave()},0))}
+for(const n of ['newLife','rewind','inherit','loadLife','saveLife'])try{const f=window[n];if(typeof f==='function')window[n]=n==='saveLife'?function(){SAVEP=0;return f.apply(this,arguments)}:function(){flushSave();return f.apply(this,arguments)}}catch(e){}
+addEventListener('pagehide',flushSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
 /* ================= MEETSCHERM (verbeterplan 2.1) =================
    Verborgen: tik 5 keer op het versienummer onderaan het hoofdmenu.
    Toont schermmaten en hulplijnen. De proefstanden A-E zijn weg: stand B staat sinds 11-11-2026 vast in src/pwa/fix.css.
