@@ -205,7 +205,7 @@ function sheetEdu(el){const a=ageY(),E=S.edu;
 function clubPick(){const o=[['🎸','Schoolband','muziek'],['⚽','Sportteam','sport'],['🗣️','Debatclub','sociaal'],['🍳','Kookclub','koken'],['💻','Programmeerclub','tech'],['🎭','Toneelclub','kunst'],['💼','Ondernemersclub','zaken']];
   modal({title:'Naschoolse club',em:'🎭',cat:'School',text:'Welke club kies je dit jaar?',choices:opts(o.map(([e,n,k])=>({t:`${e} ${n}`,dis:!!S.acts.club,on:()=>{closeModal();doAct(n,()=>{S.acts.club=1;sk(k,ri(5,10));hap(2);if(chance(.3))addFriend();return `Je doet mee met de ${n.toLowerCase()}. ${SKN[k]} gaat vooruit.`},true,e)}})))})}
 function sheetMyJob(el){if(!S.job){empty(el,'Je hebt geen baan.');return}if(S.job.id==='prosport'){sheetSport(el);return}const j=JOB(S.job.id),a=ageY();
-  card(el,`<h3>${he(jobTitle())}</h3><span class="muted">${S.job.co?he(S.job.co)+' · ':''}${S.job.yrs} jaar in dienst</span>${kv([['Salaris',fmt(salary())+' per jaar'],['Niveau',`${S.job.lvl+1} van ${j.lad.length}`]])}<div class="stat"><span>Prestaties</span><span></span><span class="v">${Math.round(S.job.perf)}%</span>${bar(S.job.perf)}</div>`);
+  card(el,`<h3>${he(jobTitle())}</h3><span class="muted">${S.job.co?he(S.job.co)+' · ':''}${S.job.yrs} jaar in dienst</span>${kv([['Salaris',fmt(salary())+' per jaar'],['Niveau',typeof lvlTxt52==='function'?lvlTxt52():`${S.job.lvl+1} van ${j.lad.length}`]])}<div class="stat"><span>Prestaties</span><span></span><span class="v">${Math.round(S.job.perf)}%</span>${bar(S.job.perf)}</div>`);
   circRow(el,'work');
   const s=sec(el,'Acties');
   row(s,{ic:jobEm(S.job.id),t:'Werkdag',s:'Minigame · los situaties op je werk op',dots:true,on:workDay});

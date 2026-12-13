@@ -1064,6 +1064,26 @@ F8T('51.4','Activiteiten opgeruimd: gokken in één rij, misdaad in één rij vo
   CR().rep=50;S.crim.dirty=5000;const r2=rows();const crookFull=r2.some(t=>/Overval plannen/.test(t))&&r2.some(t=>/Witwassen/.test(t));
   CR().rep=0;S.crim.dirty=0;S.m=7*12;const r3=rows();const kid=!r3.some(t=>/Cosmetische chirurgie|Testament|Adoptie/.test(t));S.m=30*12;
   return {ok:gok&&mis&&wit0&&crookFull&&kid&&r1.length<r2.length,msg:`gewone volwassene ${r1.length} rijen (gokken samen ${gok}, misdaad samen ${mis}, geen witwassen ${wit0}); crimineel ${r2.length} rijen, alles zichtbaar ${crookFull}; kind van 7: ${r3.length} rijen, geen 18+ ${kid}`}});
+F8T('52.1','toptreden: titel, salaris en niveau boven de oude ladder','NL','',async()=>{S.m=40*12;Q.length=0;setJob('marketing',3);const n=next52();const s0=salary();S.job.top52=1;const t1=jobTitle(),s1=salary(),l1=lvlTxt52();S.job.top52=3;const t3=jobTitle();
+  setJob('rechter',2);const r=tops52('rechter');setJob('kassa',0);const part=!job52();
+  return {ok:n&&n.title==='Directeur'&&t1==='Directeur'&&Math.round(s1/s0*100)===145&&l1==='5 van 7'&&t3==='CEO'&&r[2]==='President van de Hoge Raad'&&part,msg:`volgende ${n&&n.title}, ${t1} ${fmt(s1)} (×${(s1/s0).toFixed(2)}), niveau ${l1}, top ${t3}; rechter → ${r.join(' → ')}; bijbaan zonder toptreden ${part}`}});
+F8T('52.2','promotie naar niveau 4+ wordt een vacature tegen je rivaal; winnen of verliezen','NL','',async()=>{S.m=38*12;Q.length=0;setJob('dev',2);S.job.lyrs=5;const l0=S.job.lvl;promote();const blocked=S.job.lvl===l0&&S.job.vac52===1&&Q.some(q=>q.id==='r52_vac');Q.length=0;
+  S.net52=60;S.job.perf=95;let won=0,lost=0;for(let i=0;i<40;i++){setJob('dev',2);S.job.lyrs=5;S.job.perf=95;S.job.rv52=null;rv52();const t=res52(0);if(S.job.lvl===3)won++;else if(S.job.boss52)lost++}
+  setJob('dev',2);S.job.lyrs=0;S.job.perf=40;S.net52=0;const nok=!ok52();
+  return {ok:blocked&&won>20&&lost>=1&&nok,msg:`kanspromotie tegengehouden ${blocked}; met goede papieren 40 vacatures: ${won} gewonnen, ${lost} verloren (rivaal wordt baas); zonder eisen niet klaar ${nok}`}});
+F8T('52.3','werkscherm: ladder, netwerk, rivaal en afdeling met werkende acties','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=38*12;Q.length=0;S.acts={};S.money=50000;setJob('accountant',2);S.job.tm52={n:8,sat:50,q:50};S.net52=10;
+  const el=document.createElement('div');document.body.appendChild(el);sheetMyJob(el);const secs=['Je loopbaan','Je netwerk','Je rivaal','Je afdeling'].every(t=>el.textContent.includes(t));
+  const click=async re=>{el.innerHTML='';sheetMyJob(el);const b=[...el.querySelectorAll('.mrow')].find(x=>re.test(x.textContent)&&!x.disabled);if(b){b.click();await sl(30);closeModal()}return !!b};
+  await click(/netwerkevenement/);const n1=S.net52;await click(/teamuitje/i);const sat=S.job.tm52.sat;el.innerHTML='';sheetLad52(el);const steps=el.querySelectorAll('.mrow').length;el.remove();
+  return {ok:secs&&n1===15&&sat===60&&steps>=totalSteps52(),msg:`secties ${secs}, netwerk 10 → ${n1}, tevredenheid 50 → ${sat}, ladder ${steps} rijen (${totalSteps52()} treden)`}});
+F8T('52.4','jaarhaak: afdeling telt mee, rivaal groeit, vacature als je klaar bent; headhunter laat je overstappen','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=40*12;Q.length=0;setJob('consultant',2);S.job.tm52={n:8,sat:90,q:90};S.job.perf=60;rv52();const sc0=S.job.rv52.sc;
+  const hook=F8.year.find(f=>/h52_head/.test(f.toString()));hook();const p1=S.job.perf,sc1=S.job.rv52.sc;
+  setJob('consultant',3);S.job.lyrs=6;S.job.perf=90;S.net52=80;S.job.tm52={n:9,sat:80,q:70};S.edu.deg=(S.edu.deg||[]).concat([{ty:'master',f:'economie'}]);let vac=0;for(let i=0;i<10&&!vac;i++){Q.length=0;S.job.vac52=0;S.job.vy52=0;hook();if(Q.some(q=>q.id==='r52_vac'))vac=1}
+  Q.length=0;const co0=S.job.co;const m0=S.job.mult;S.job.ho52={co:'Testgroep',title:jobTitle(),sal:salary()*1.2,m:1.2,up:false};Q.push({id:'h52_head'});processQ();await sl(30);[...document.querySelectorAll('#mch button')].find(b=>/Overstappen/.test(b.textContent)).click();await sl(30);closeModal();
+  return {ok:p1>60&&sc1>sc0&&vac&&S.job.co==='Testgroep'&&S.job.mult>m0,msg:`prestaties met een sterke afdeling 60 → ${p1}, rivaal ${sc0} → ${sc1}, vacature ${!!vac}, overgestapt naar ${S.job.co} (mult ${m0.toFixed(2)} → ${S.job.mult.toFixed(2)})`}});
+F8T('52.5','einddoel: de hoogste toptrede geeft een prestatie, lint en alinea','NL','',async()=>{S.m=50*12;Q.length=0;setJob('advocaat',3);S.job.top52=2;S.top52=null;S.job.lyrs=9;S.job.perf=95;S.net52=90;S.job.tm52={n:20,sat:90,q:90};
+  up52();const top=jobTitle();checkAch();S.cause='ouderdom';S.died=ageY();const rib=epithet();const st=story().join(' ');S.top52=null;S.ach=S.ach.filter(a=>a!=='top52');
+  return {ok:top==='Landsadvocaat'&&/de top van/.test(st)&&['Topper','Steenrijk','Gelukzalig','Familiemens','Heilige','Taai','Legende'].includes(rib),msg:`titel ${top}, lint ${rib}, alinea ${/de top van/.test(st)}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
