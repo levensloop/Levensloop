@@ -946,6 +946,20 @@ F8T('46.2','verraad: greep naar de macht als je zwak staat (vier keuzes), in de 
 F8T('42.11','ledenlimiet per trede omhoog (10/25/60/120/200) en meer aannemen per jaar op hogere treden','NL','',async()=>{S.m=40*12;Q.length=0;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:0,y0:year(),om:0,kl:{}};S.crim.org=null;ens42();
   const caps=CAP42.join('/');const h0=hireMax42();ORG().lvl=4;const h4=hireMax42();const el=document.createElement('div');sheetMen41(el);const txt=/plek voor 200 mensen/.test(el.textContent);
   return {ok:caps==='10/25/60/120/200'&&h0===5&&h4===30&&txt,msg:`limieten ${caps}, aannemen per jaar ${h0} → ${h4}, in het scherm ${txt}`}});
+F8T('47.1','macht: vijf nieuwe soorten in je netwerk, met effect op druk, routes, straf en politie','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=50*12;Q.length=0;CR().rep=800;S.crim.dirty=5e8;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:4,y0:year()-10,om:0,kl:{},ly:year()-5};S.crim.org=null;S.crim.net38=[];ens42();ot44New();
+  recruitMenu38();await sl(30);const mt=document.querySelector('#modal').textContent;const listed=['burgemeester','korpschef','havenbaas','Hoge Raad','minister'].every(t=>mt.includes(t));closeModal();
+  const add=k=>{const q=mkPerson('x','m',S.m-50*12);NET38().push({k,id:q.id,first:q.first,last:q.last,g:'m',y:year(),loy:80})};
+  const d0=druk44();const r={w:'container',ins:0};const rt0=rtRisk40({w:'container',ins:0,l:'coke'});add('korpschef');add('minister');const d1=druk44();add('havenbaas');const rt1=rtRisk40({w:'container',ins:0,l:'coke'});
+  const a=mkAr42('stad','Den Haag','🏙️',{cc:'NL',pol:60});AR42().push(a);add('burgemeester');const hook=F8.year.find(f=>/p47_schandaal/.test(f.toString()));Q.length=0;hook();Q.length=0;const pol=a.pol<60;
+  add('hoogrechter');jail(100,'test');const j=S.crim.jail.total;S.crim.jail=null;
+  return {ok:listed&&d1<d0&&rt1<rt0&&pol&&j<=70,msg:`in het wervingsmenu ${listed}; druk ${d0} → ${d1}; route-risico ${rt0.toFixed(2)} → ${rt1.toFixed(2)}; politie 60 → ${a.pol}; 100 maanden wordt ${j}`}});
+F8T('47.2','macht: wetten veranderen via je minister (wiet, straffen), een onderzoek stoppen, schandaal met drie keuzes','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=50*12;Q.length=0;CR().rep=800;S.crim.dirty=5e8;S.acts={};S.crim.org41={n:'Clan',em:'🦈',lvl:4,y0:year()-10,om:0,kl:{},ly:year()-5};S.crim.org=null;S.crim.net38=[];ens42();
+  const el0=document.createElement('div');sheetNet38(el0);const noMin=[...el0.querySelectorAll('.mrow')].find(b=>/Wiet legaal maken/.test(b.textContent)).disabled;
+  const q=mkPerson('x','v',S.m-50*12);NET38().push({k:'minister',id:q.id,first:q.first,last:q.last,g:'v',y:year(),loy:80});let tries=0;
+  while(typeof law==='function'&&law('wiet')!==1&&tries<20){tries++;S.acts={};const el=document.createElement('div');sheetNet38(el);[...el.querySelectorAll('.mrow')].find(b=>/Wiet legaal maken/.test(b.textContent)).click();await sl(30);closeModal();Q.length=0;if(!NET38().some(x=>x.k==='minister'&&!x.out)){NET38().forEach(x=>x.out=0)}}
+  const wiet=law('wiet')===1;ot44New();OT().st=4;let st=4,t2=0;while(OT().st>=4&&t2<20){t2++;S.acts={};S.crim.stop47=0;stop47();await sl(20);closeModal();Q.length=0;NET38().forEach(x=>x.out=0)}const stopped=OT().st<=2;
+  let err=0;for(let i=0;i<3;i++){NET38().forEach(x=>x.out=0);try{const r=EV.p47_schandaal.ch[i][1]({id:q.id});if(typeof r!=='string')err++}catch(x){err++;console.log(x.message)}}const fell=NET38().find(x=>x.id===q.id).out==='ontslagen';
+  return {ok:noMin&&wiet&&stopped&&!err&&fell,msg:`zonder minister dicht ${noMin}; wiet legaal na ${tries} poging(en) ${wiet}; onderzoek gestopt ${stopped} (stap ${OT().st+1}); schandaal fouten ${err}, contact gevallen ${fell}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 

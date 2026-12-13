@@ -47,7 +47,7 @@ function yrLand43(a,jl,LD){if(a.ub==null)migLand43(a);if(!Array.isArray(a.dr)||!
   const press=rv?rv.str/400*PP43[a.pr]*(a.tr>=year()?.4:1):0;
   let om=a.om||0;om+=(tgt-om)*(lead?.35:.12);om*=1-press;if(jl&&!lead)om*=.8;a.om=Math.round(Math.max(0,om));a.kl=Math.round(a.om/(3000*(S.cpi||1)));
   const rev=a.om*run;const ink=rev*(a.src42==='voorraad'&&useStock42()?.4:.45),vast=rev*.25+cpiK(300000)*(lead?1:1.5),lon=(a.ldl||0)*cpiK(30000)*wm43();
-  let verl=0;if(rev>0&&chance(.12+a.pol/500)){verl=Math.round(rev*ri(5,15)/100);a.vang43=year()}
+  let verl=0;if(rev>0&&chance((.12+a.pol/500)*(hasNet('havenbaas')?.5:1))){verl=Math.round(rev*ri(5,15)/100);a.vang43=year()}
   const g=Math.round(rev-ink-vast-lon-verl);a.inc=g;a.ink=Math.round(ink);a.vast=Math.round(vast);a.lon=Math.round(lon);a.verl=verl;
   a.pol=clamp(Math.round(a.pol+(a.ub||0)*2+(a.pr===0?2:0)-6-(hasNet('politie')?3:0)-(a.omk>=year()-1?12:0)),5,95);
   a.gr=clamp(Math.round(a.gr+(lead?4:-6)+sp*3-(rv?rv.str/12:0)),0,100);
