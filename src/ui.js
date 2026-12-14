@@ -171,6 +171,7 @@ function sheetJob(el){
   if(a>=18)row(s,{ic:'💼',t:'Banen',s:'Fulltime vacatures',on:()=>openSheet('Banen',el=>sheetOpenings(el,'full'),true)});
   if(a>=12)row(s,{ic:'🕐',t:'Bijbanen',s:'Parttime vacatures',on:()=>openSheet('Bijbanen',el=>sheetOpenings(el,'part'),true)});
   if(a>=8)row(s,{ic:'🧢',t:'Freelance',s:'Losse klusjes voor snel geld',on:()=>openSheet('Freelance',sheetGigs,true)});
+  if(a>=16&&!S.pol)row(s,{ic:'🏛️',t:'Politiek',s:`Word lid van een partij · van gemeenteraad tot ${typeof polT==='function'?polT('mp').toLowerCase():'premier'}`,on:()=>openSheet('Politiek',sheetPol,true)});
   if(a>=5)row(s,{ic:'⭐',t:'Speciale carrières',s:'Sport, ondernemen, roem en politiek',cls:'special',on:()=>openSheet('Speciale carrières',sheetSpecial,true)});
   if(a>=17)row(s,{ic:'🪖',t:'Defensie',s:S.mil?milTitle():'Landmacht, Marine, Luchtmacht of Marechaussee',on:()=>openSheet('Defensie',sheetMil,true)});
   if(a>=16&&!E.cur&&E.stage!=='basis'&&E.stage!=='middel')row(s,{ic:'🎓',t:'Opleiding',s:'Mbo, hbo, universiteit of avondschool',on:()=>openSheet('Opleiding',sheetEdu,true)});
@@ -182,7 +183,7 @@ function sheetSpecial(el){const a=ageY();const s=sec(el,'');
   row(s,{ic:'🥋',t:'Vechtsportschool',s:a<6?'Vanaf 6 jaar':fightSub(),dis:a<6,on:()=>openSheet('Vechtsport',sheetFight,true)});
   row(s,{ic:'🏛️',t:'Politiek',s:a<12?'Vanaf 12 jaar':S.pol?`${polT(S.pol.lvl)} · ${PTY(S.pol.party).n}`:'Word lid van een partij',dis:a<12,cls:'special',on:()=>openSheet('Politiek',sheetPol,true)});
   const SPN={muzikant:'Muzikant',acteur:'Acteur',model:'Model',politiek:'Politicus'};
-  for(const j of JOBS.filter(j=>!j.hide&&j.id!=='voetbal'&&(j.fame||j.pol))){const min=j.req.age[0];
+  for(const j of JOBS.filter(j=>!j.hide&&j.id!=='voetbal'&&(j.fame||(j.pol&&S.job&&S.job.id===j.id)))){const min=j.req.age[0];
     row(s,{ic:jobEm(j.id),t:SPN[j.id]||cap(j.lad[0]),s:a<min?`Vanaf ${min} jaar`:S.job&&S.job.id===j.id?'Dit doe je nu':`Begin als ${j.lad[0].toLowerCase()} · ${fmt(jsal(j,0))} per jaar`,dis:a<min||(S.job&&S.job.id===j.id),cls:'special',on:()=>applyJob(j)})}
   if(typeof f8Special==='function')f8Special(s,a)}
 function sheetEdu(el){const a=ageY(),E=S.edu;
