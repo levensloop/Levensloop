@@ -164,7 +164,7 @@ function sheetJob(el){
   if(S.mil){any=1;row(top,{ic:MSPEC(S.mil.spec).em,t:milTitle(),s:`${MBR[S.mil.br].k} · ${fmt(milSal())} per jaar`,cls:'cur',on:()=>openSheet('Defensie',sheetMil,true)})}
   if(S.pol){polMigrate();any=1;const p=PTY(S.pol.party);row(top,{ic:'🏛️',t:polT(S.pol.lvl),s:`${p.n}${POLO[S.pol.lvl].sal?' · '+fmt(polSal())+' per jaar':''}`,cls:'cur',on:()=>openSheet('Politiek',sheetPol,true)})}
   if(typeof f8JobRows==='function'&&f8JobRows(top))any=1;
-  if(S.pension&&!S.job){any=1;row(top,{ic:'🏖️',t:'Met pensioen',s:`${fmt(S.pension)} per jaar`,cls:'cur'})}
+  if(S.pension&&!S.job){any=1;row(top,{ic:'🏖️',t:'Met pensioen',s:`${fmt(S.pension)} per jaar${typeof sheetPens58==='function'?' · reizen, vrijwilligerswerk, oppassen':''}`,cls:'cur',on:typeof sheetPens58==='function'?()=>openSheet('Je pensioen',sheetPens58,true):null})}
   if(!any&&a<4){empty(el,'Je bent nog te jong voor school of werk.');return}
   // daaronder: de mogelijkheden
   const s=sec(el,any?'':'');

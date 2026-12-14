@@ -1160,6 +1160,24 @@ F8T('57.3','nalatenschap: familienaam over generaties, motto, kind in het famili
   S.gens.push({name:'D',by:1990,age:80,score:75});checkAch();const dyn=!S.ach.includes('dyn57');S.gens[2].score=62;checkAch();const dyn2=S.ach.includes('dyn57');
   const sm=S.st.smarts;const n={st:{smarts:50,happy:50},karma:55,sk:{},biz:[b]};for(const f of F8.inherit)try{f(S,n,k,25)}catch(e){}
   return {ok:fam&&mot&&inz&&k.fx57===5&&dyn&&dyn2&&n.st.smarts===55&&n.sk.zaken>=25&&b.g57===3,msg:`familienaam ${fam}, motto ${mot}, kind in de zaak ${inz} (${k.fx57} jaar), dynastie pas bij 4 sterke ${dyn}/${dyn2}, erfgenaam slimmer ${n.st.smarts} en zakeninstinct ${n.sk.zaken}, generatie bedrijf ${b.g57}`}});
+F8T('58.1','pensioen: de rij Met pensioen opent Je pensioen met reizen, vrijwilligerswerk, oppassen, leren, overwinteren en memoires','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=68*12;Q.length=0;S.acts={};S.job=null;S.pension=24000;S.money=1e5;
+  const c=mkPerson('kind','v',S.m-40*12,{rel:70});S.rel.push(c);const g=mkPerson('kleinkind','m',S.m-6*12,{rel:60});g.par=c.id;S.rel.push(g);
+  const el=document.createElement('div');document.body.appendChild(el);sheetJob(el);const r=[...el.querySelectorAll('.mrow')].find(x=>/Met pensioen/.test(x.textContent));const click=!!(r&&r.onclick);
+  el.innerHTML='';sheetPens58(el);const rows=['grote reis','Vrijwilligerswerk','oppasdag','nieuws leren','zon','memoires'].every(w=>new RegExp(w,'i').test(el.textContent));
+  const B=re=>[...el.querySelectorAll('.mrow')].find(x=>re.test(x.textContent));
+  B(/grote reis/).click();await sl(20);[...document.querySelectorAll('#mch button')][0].click();await sl(30);closeModal();const trip=(S.r58||[]).length===1;
+  el.innerHTML='';sheetPens58(el);B(/Vrijwilligerswerk/).click();await sl(20);[...document.querySelectorAll('#mch button')].find(x=>/Voedselbank/.test(x.textContent)).click();await sl(20);const vw=S.vw58&&S.vw58.k==='voedselbank';
+  el.innerHTML='';sheetPens58(el);B(/oppasdag/).click();const op=S.op58===1;el.innerHTML='';sheetPens58(el);B(/zon/).click();const ow=S.ow58===1;
+  for(let i=0;i<6;i++){S.acts.mem58=0;el.innerHTML='';sheetPens58(el);const b=B(/memoires/);if(b&&!b.disabled){b.click();await sl(20);closeModal()}}const mem=S.mem58>=100&&!!S.mtt58;el.remove();
+  return {ok:click&&rows&&trip&&vw&&op&&ow&&mem,msg:`rij klikbaar ${click}, alle onderdelen ${rows}, reis ${trip}, vrijwilliger ${vw}, oppasdag ${op}, overwinteren ${ow}, memoires "${S.mtt58}"`}});
+F8T('58.2','pensioen: elk jaar effect (vrijwilliger, oppassen, zon, gouden jaren); tweede liefde voor wie alleen is','NL','',async()=>{const sl=ms=>new Promise(r=>setTimeout(r,ms));S.m=66*12;Q.length=0;S.job=null;S.pension=24000;S.money=1e5;S.flags.l58=0;
+  for(const p of S.rel)if(p.role==='partner')p.role='ex';const w=mkPerson('partner','v',S.m-66*12);w.alive=false;w.wid=1;S.rel.push(w);
+  const c=mkPerson('kind','v',S.m-40*12,{rel:50});S.rel.push(c);const g=mkPerson('kleinkind','m',S.m-6*12,{rel:50});g.par=c.id;S.rel.push(g);
+  S.vw58={k:'asiel',y0:year(),yrs:0};S.op58=1;S.ow58=1;S.st.happy=80;S.gy58=0;const k0=S.karma,h0=S.st.health,m0=S.money;const hook=F8.year.find(f=>/o58_liefde/.test(f.toString()));
+  let love=0;for(let i=0;i<10;i++){Q.length=0;S.st.happy=80;hook();if(Q.some(q=>q.id==='o58_liefde'))love++}
+  const eff=S.vw58.yrs===10&&g.rel>50&&S.karma>k0&&S.money<m0&&S.gy58===10;for(let i=0;i<25&&!love;i++){S.m+=12;Q.length=0;hook();if(Q.some(q=>q.id==='o58_liefde'))love++}S.flags.l58=0;Q.length=0;Q.push({id:'o58_liefde',c:{w:'de dansavond'}});processQ();await sl(20);const t=document.querySelector('#modal').textContent;[...document.querySelectorAll('#mch button')][0].click();await sl(20);closeModal();
+  const pt=partner();checkAch();
+  return {ok:eff&&love>=1&&!!pt&&pAge(pt)>=58&&!/undefined/.test(t)&&S.ach.includes('vw58')&&S.ach.includes('goud58'),msg:`effecten ${eff} (kleinkind ${g.rel}, karma ${k0}→${S.karma}), liefde aangeboden ${love}/10 jaar, nieuwe partner ${pt?pt.first+' '+pAge(pt):'-'}, prestaties ${S.ach.filter(a=>/58$/.test(a)).join(',')}`}});
 F8T('16.3','nieuwe misdrijven en een nieuwe start','NL','',async()=>{S.m=25*12;S.sk.tech=50;const ids=['hacken','afpersing','heling'].every(id=>CRIMES.some(c=>c.id===id)&&CRIMEPLAN[id]);S.crim.rec.push({w:'Inbreken',a:20});const el=document.createElement('div');sheetCrime(el);
   return {ok:ids&&/nieuwe start/.test(el.textContent),msg:`misdrijven ${ids}`}});
 
